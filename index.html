@@ -8,30 +8,115 @@
   <style>
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; background: #edf2f7; color: #1d3045; font: 16px/1.6 Arial, sans-serif; }
-    .wrap { max-width: 1080px; margin: auto; padding: 0 18px; }
-    header, footer { background: #173450; color: white; }
-    .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 17px 0; }
-    #siteName { color: white; font-size: 23px; font-weight: bold; text-decoration: none; }
-    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
-    nav a { color: white; text-decoration: none; }
-    .login { background: #2563eb; border-radius: 8px; padding: 10px 15px; }
-    .hero { padding: 68px 18px; background: #24496b; color: white; text-align: center; }
-    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); }
-    .hero p { max-width: 760px; margin: auto; color: #ecf3fa; font-size: 18px; }
-    main { padding-top: 26px !important; padding-bottom: 28px !important; }
-    .panel { padding: 26px; margin-bottom: 25px; background: white; border-radius: 12px; box-shadow: 0 3px 16px #1734500d; }
-    h2 { margin-top: 0; color: #173450; }
-    .muted { color: #64748b; }
-    .preline { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-    /* ZEHN KATEGORIEN AUF EINER ZEILE */
+    body {
+      margin: 0;
+      background: #edf2f7;
+      color: #1d3045;
+      font: 16px/1.6 Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: auto;
+      padding: 0 18px;
+    }
+
+    header, footer {
+      background: #173450;
+      color: white;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 17px 0;
+    }
+
+    #siteName {
+      color: white;
+      font-size: 23px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .login {
+      background: #2563eb;
+      border-radius: 8px;
+      padding: 10px 15px;
+    }
+
+    .hero {
+      padding: 68px 18px;
+      background: #24496b;
+      color: white;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 44px);
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: auto;
+      color: #ecf3fa;
+      font-size: 18px;
+    }
+
+    main {
+      padding-top: 26px !important;
+      padding-bottom: 28px !important;
+    }
+
+    .panel {
+      padding: 26px;
+      margin-bottom: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 16px #1734500d;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #173450;
+    }
+
+    .muted {
+      color: #64748b;
+    }
+
+    .preline {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* ZEHN KATEGORIEN IN EINER ZEILE */
+
     .filters {
       display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(10, minmax(0, 1fr));
       gap: 5px;
       margin: 18px 0;
     }
+
     .filters button {
       min-width: 0;
       padding: 9px 3px;
@@ -44,11 +129,18 @@
       font-size: 13px;
       white-space: nowrap;
     }
-    .filters button.active { background: #2563eb; color: white; }
+
+    .filters button.active {
+      background: #2563eb;
+      color: white;
+    }
+
     .filters button:focus-visible {
       outline: 3px solid #f59e0b;
       outline-offset: 2px;
     }
+
+    /* AUF DEM NATEL SEITLICH VERSCHIEBBAR */
 
     @media (max-width: 950px) {
       .filters {
@@ -58,6 +150,7 @@
         padding-bottom: 8px;
         scrollbar-width: thin;
       }
+
       .filters button {
         flex: 0 0 auto;
         padding: 9px 13px;
@@ -65,11 +158,15 @@
       }
     }
 
+    /* BILDERGALERIE */
+
     .gallery {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
+
     .photo {
       border: 1px solid #d9e2ec;
       border-radius: 10px;
@@ -77,6 +174,7 @@
       margin: 0;
       background: #f9fbfd;
     }
+
     .photo-button {
       display: block;
       width: 100%;
@@ -85,6 +183,7 @@
       background: transparent;
       cursor: zoom-in;
     }
+
     .photo img {
       display: block;
       width: 100%;
@@ -92,8 +191,15 @@
       object-fit: cover;
       image-orientation: from-image;
     }
-    .photo figcaption { padding: 12px 14px; }
-    .photo strong { display: block; }
+
+    .photo figcaption {
+      padding: 12px 14px;
+    }
+
+    .photo strong {
+      display: block;
+    }
+
     .photo p {
       margin: 4px 0 0;
       font-size: 14px;
@@ -101,20 +207,36 @@
       white-space: pre-wrap;
     }
 
+    /* NEWS */
+
     .news {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns:
+        repeat(auto-fit, minmax(230px, 1fr));
       gap: 15px;
     }
+
     .news article {
       padding: 17px;
       border: 1px solid #d9e2ec;
       background: #f9fbfd;
       border-radius: 10px;
     }
-    .news h3 { margin: 0 0 6px; }
-    .news time { color: #64748b; font-size: 13px; }
-    .news p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .news h3 {
+      margin: 0 0 6px;
+    }
+
+    .news time {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .news p {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
     .more {
       display: block;
       margin: 20px auto 0;
@@ -127,7 +249,7 @@
       cursor: pointer;
     }
 
-    /* AUTOMATISCHE ANPASSUNG BEIM DREHEN DES NATELS */
+    /* GROSSES FOTO PASST SICH AN DAS NATEL AN */
 
     .viewer {
       border: 0;
@@ -146,35 +268,40 @@
       flex-direction: column;
     }
 
-    .viewer::backdrop { background: #000d; }
+    .viewer::backdrop {
+      background: #000d;
+    }
+
+    /* NUR KLEINES X ZUM SCHLIESSEN */
 
     .viewer-controls {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 10px;
+      justify-content: flex-end;
+      margin-bottom: 6px;
     }
 
-    .viewer button {
-      padding: 9px 12px;
+    .viewer .close-button {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      padding: 0;
       color: white;
-      background: #173450;
+      background: #64748b;
       border: 0;
       border-radius: 8px;
       cursor: pointer;
-      font: inherit;
+      font-size: 22px;
+      line-height: 1;
       touch-action: manipulation;
     }
 
-    .viewer button:focus-visible {
+    .viewer .close-button:focus-visible {
       outline: 3px solid #60a5fa;
       outline-offset: 2px;
     }
-
-    .viewer button:disabled { opacity: .5; }
-    .viewer button.close-button { background: #64748b; }
 
     .viewer-photo-area {
       position: relative;
@@ -206,84 +333,126 @@
       color: #64748b;
     }
 
-    /* QUERFORMAT AUF DEM NATEL */
+    /* QUERFORMAT DES NATELS */
 
-    @media (orientation: landscape) and (max-height: 600px) {
+    @media (orientation: landscape)
+           and (max-height: 600px) {
       .viewer {
         padding: 7px;
         width: min(99vw, 1250px);
         max-width: 99vw;
         max-height: 99dvh;
       }
+
       .viewer-controls {
-        gap: 4px;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
       }
-      .viewer button {
-        padding: 5px 8px;
-        font-size: 12px;
+
+      .viewer-hint {
+        display: none;
       }
-      .viewer-hint { display: none; }
-      .viewer-photo-area { height: 75dvh; }
+
+      .viewer-photo-area {
+        height: 75dvh;
+      }
     }
 
-    [hidden] { display: none !important; }
-    footer { text-align: center; padding: 24px 12px; }
-    footer p { margin: 3px 0; }
+    [hidden] {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    footer p {
+      margin: 3px 0;
+    }
 
     @media (max-width: 750px) {
-      .gallery { grid-template-columns: repeat(2, 1fr); }
-      .top, nav { justify-content: center; }
+      .gallery {
+        grid-template-columns:
+          repeat(2, 1fr);
+      }
+
+      .top, nav {
+        justify-content: center;
+      }
     }
 
     @media (max-width: 510px) {
-      .gallery { grid-template-columns: 1fr; }
-      .panel { padding: 18px; }
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 18px;
+      }
     }
+
   </style>
 </head>
 
 <body>
+
   <header>
     <div class="wrap top">
-      <a id="siteName" href="#start">Meine Webseite</a>
+
+      <a id="siteName" href="#start">
+        Meine Webseite
+      </a>
+
       <nav aria-label="Hauptnavigation">
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-        <a class="login" href="/login.html">Anmelden</a>
+        <a class="login" href="/login.html">
+          Anmelden
+        </a>
       </nav>
+
     </div>
   </header>
 
   <section class="hero" id="start">
     <div class="wrap">
+
       <h1>Herzlich willkommen</h1>
+
       <p class="preline" id="welcome">
         Willkommen auf meiner Webseite!
       </p>
+
     </div>
   </section>
 
   <main class="wrap">
+
     <section class="panel" id="ueber">
       <h2>Über diese Webseite</h2>
+
       <p class="preline" id="intro">
-        Hier findest du Neuigkeiten, Informationen und Fotos.
+        Hier findest du Neuigkeiten,
+        Informationen und Fotos.
       </p>
     </section>
 
     <section class="panel" id="news">
       <h2>Aktuelles und News</h2>
+
       <div class="news" id="newsList">
-        <p class="muted">News werden geladen ...</p>
+        <p class="muted">
+          News werden geladen ...
+        </p>
       </div>
     </section>
 
     <section class="panel" id="bilder">
       <h2>Bildergalerie</h2>
+
       <p class="muted">
         Wähle eine Kategorie. Es erscheinen nur Fotos,
         die im Administratorbereich zugeordnet wurden.
@@ -295,7 +464,10 @@
         aria-label="Bilderkategorien">
       </div>
 
-      <p class="muted" id="galleryStatus" role="status">
+      <p
+        class="muted"
+        id="galleryStatus"
+        role="status">
         Bilder werden geladen ...
       </p>
 
@@ -308,62 +480,59 @@
         hidden>
         Weitere Bilder anzeigen
       </button>
+
     </section>
 
     <section class="panel" id="kontakt">
       <h2>Kontakt</h2>
+
       <p class="preline" id="contact">
         Kontaktinformationen folgen.
       </p>
     </section>
+
   </main>
 
-  <!-- FOTOANSICHT MIT AUTOMATISCHER ANPASSUNG -->
+  <!-- GROSSES FOTO: KEINE DREHKNÖPFE -->
 
   <dialog
     id="viewer"
     class="viewer"
-    aria-label="Foto vergrössert und drehen">
+    aria-label="Foto vergrössert">
 
     <div class="viewer-controls">
-      <button
-        id="rotateLeft"
-        type="button"
-        aria-label="Foto 90 Grad nach links drehen">
-        ↶ Links drehen
-      </button>
-
-      <button
-        id="rotateRight"
-        type="button"
-        aria-label="Foto 90 Grad nach rechts drehen">
-        ↷ Rechts drehen
-      </button>
-
-      <button id="resetRotation" type="button">
-        Zurücksetzen
-      </button>
 
       <button
         id="closeViewer"
         type="button"
-        class="close-button">
-        ✕ Schliessen
+        class="close-button"
+        aria-label="Foto schliessen"
+        title="Schliessen">
+        ×
       </button>
+
     </div>
 
-    <div class="viewer-photo-area" id="photoStage">
+    <div
+      class="viewer-photo-area"
+      id="photoStage">
+
       <img id="largePhoto" alt="Foto">
+
     </div>
 
     <p class="viewer-hint">
-      Beim Drehen des Natels passt sich das Foto automatisch an.
-      Die Drehknöpfe sind bei Bedarf zusätzlich verfügbar.
+      Das Foto passt sich automatisch an,
+      wenn du das Natel drehst.
     </p>
+
   </dialog>
 
   <footer>
-    <p id="footerName">Meine Webseite</p>
+    <p id="footerName">
+      Meine Webseite
+    </p>
+
     <p>
       © <span id="year"></span>
       Alle Rechte vorbehalten.
@@ -375,16 +544,26 @@
     const $ = id =>
       document.getElementById(id);
 
-    const text = (value, fallback = "") =>
+    const text = (
+      value,
+      fallback = ""
+    ) =>
       typeof value === "string"
         ? value
         : fallback;
 
-    const node = (tag, content = "") => {
-      const el = document.createElement(tag);
+    const node = (
+      tag,
+      content = ""
+    ) => {
+      const el =
+        document.createElement(tag);
+
       el.textContent = content;
       return el;
     };
+
+    /* ZEHN BILDERKATEGORIEN */
 
     const categories = [
       "Food",
@@ -413,9 +592,7 @@
     let loaded = false;
     let loadError = false;
 
-    let rotation = 0;
-
-    // FOTO AUTOMATISCH AN HOCH- UND QUERFORMAT ANPASSEN
+    /* AUTOMATISCHE ANPASSUNG ANS NATEL */
 
     function fitViewerPhoto() {
       const img = $("largePhoto");
@@ -432,18 +609,9 @@
       const w = img.naturalWidth;
       const h = img.naturalHeight;
 
-      const quarterTurn =
-        Math.abs(rotation % 180) === 90;
-
-      const rotatedWidth =
-        quarterTurn ? h : w;
-
-      const rotatedHeight =
-        quarterTurn ? w : h;
-
       const scale = Math.min(
-        stage.clientWidth / rotatedWidth,
-        stage.clientHeight / rotatedHeight,
+        stage.clientWidth / w,
+        stage.clientHeight / h,
         1
       );
 
@@ -451,16 +619,7 @@
       img.style.height = h + "px";
 
       img.style.transform =
-        `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
-    }
-
-    // MANUELLE DREHUNG BEI BEDARF
-
-    function turnPhoto(degrees) {
-      rotation =
-        (rotation + degrees + 360) % 360;
-
-      fitViewerPhoto();
+        `translate(-50%, -50%) scale(${scale})`;
     }
 
     $("largePhoto").addEventListener(
@@ -468,25 +627,7 @@
       fitViewerPhoto
     );
 
-    $("rotateLeft").addEventListener(
-      "click",
-      () => turnPhoto(-90)
-    );
-
-    $("rotateRight").addEventListener(
-      "click",
-      () => turnPhoto(90)
-    );
-
-    $("resetRotation").addEventListener(
-      "click",
-      () => {
-        rotation = 0;
-        fitViewerPhoto();
-      }
-    );
-
-    // AUTOMATISCHE ANPASSUNG BEIM DREHEN DES NATELS
+    /* BILDSCHIRMDREHUNG ERKENNEN */
 
     let fitFrame = 0;
 
@@ -514,7 +655,8 @@
     );
 
     if (
-      window.screen?.orientation?.addEventListener
+      window.screen?.orientation
+        ?.addEventListener
     ) {
       window.screen.orientation.addEventListener(
         "change",
@@ -530,7 +672,8 @@
     }
 
     if (
-      typeof ResizeObserver !== "undefined"
+      typeof ResizeObserver !==
+      "undefined"
     ) {
       new ResizeObserver(
         scheduleFit
@@ -540,13 +683,13 @@
     $("year").textContent =
       new Date().getFullYear();
 
-    // BILDERGALERIE
-    // NUR EXPLIZIT ZUGEORDNETE FOTOS
+    /* BILDERGALERIE */
 
     function renderGallery() {
       const matching = images.filter(
         image =>
-          image.category === selectedCategory
+          image.category ===
+          selectedCategory
       );
 
       $("gallery").replaceChildren();
@@ -557,11 +700,17 @@
           imageLimit
         )
       ) {
-        const figure = node("figure");
+        const figure =
+          node("figure");
+
         figure.className = "photo";
 
-        const button = node("button");
-        button.className = "photo-button";
+        const button =
+          node("button");
+
+        button.className =
+          "photo-button";
+
         button.type = "button";
 
         button.setAttribute(
@@ -570,18 +719,21 @@
         );
 
         const img = node("img");
-        img.src = "/" + image.path;
+
+        img.src =
+          "/" + image.path;
+
         img.loading = "lazy";
+
         img.alt =
-          text(image.title).trim() || "Foto";
+          text(image.title).trim() ||
+          "Foto";
 
         button.append(img);
 
         button.addEventListener(
           "click",
           () => {
-            rotation = 0;
-
             $("largePhoto").alt =
               text(image.title).trim() ||
               "Foto";
@@ -604,9 +756,8 @@
           text(image.description).trim();
 
         if (title || description) {
-          const caption = node(
-            "figcaption"
-          );
+          const caption =
+            node("figcaption");
 
           if (title) {
             caption.append(
@@ -616,7 +767,10 @@
 
           if (description) {
             caption.append(
-              node("p", description)
+              node(
+                "p",
+                description
+              )
             );
           }
 
@@ -638,9 +792,13 @@
               ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
               : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
+      /* KATEGORIE-BUTTONS */
+
       $("filters").replaceChildren();
 
-      for (const category of categories) {
+      for (
+        const category of categories
+      ) {
         const button = node(
           "button",
           displayName(category)
@@ -656,7 +814,8 @@
         button.setAttribute(
           "aria-pressed",
           String(
-            category === selectedCategory
+            category ===
+            selectedCategory
           )
         );
 
@@ -673,6 +832,8 @@
       }
     }
 
+    /* WEITERE FOTOS ANZEIGEN */
+
     $("more").addEventListener(
       "click",
       () => {
@@ -680,6 +841,8 @@
         renderGallery();
       }
     );
+
+    /* FOTO SCHLIESSEN */
 
     $("closeViewer").addEventListener(
       "click",
@@ -689,7 +852,9 @@
     $("viewer").addEventListener(
       "click",
       event => {
-        if (event.target === $("viewer")) {
+        if (
+          event.target === $("viewer")
+        ) {
           $("viewer").close();
         }
       }
@@ -697,7 +862,7 @@
 
     renderGallery();
 
-    // NEWS
+    /* NEWS ANZEIGEN */
 
     function renderNews(documents) {
       $("newsList").replaceChildren();
@@ -718,11 +883,13 @@
             "Noch keine News vorhanden."
           )
         );
+
         return;
       }
 
       for (const item of items) {
-        const article = node("article");
+        const article =
+          node("article");
 
         article.append(
           node(
@@ -752,14 +919,17 @@
         }
 
         article.append(
-          node("p", text(item.body))
+          node(
+            "p",
+            text(item.body)
+          )
         );
 
         $("newsList").append(article);
       }
     }
 
-    // FIREBASE
+    /* FIREBASE VERBINDEN */
 
     try {
       const [
@@ -767,6 +937,7 @@
         appApi,
         fs
       ] = await Promise.all([
+
         import(
           "./firebase-config.js"
         ),
@@ -778,6 +949,7 @@
         import(
           "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
         )
+
       ]);
 
       const app =
@@ -790,7 +962,7 @@
       const db =
         fs.getFirestore(app);
 
-      // TEXTE DER STARTSEITE
+      /* TEXTE */
 
       fs.onSnapshot(
         fs.doc(
@@ -823,7 +995,7 @@
           )
       );
 
-      // EINSTELLUNGEN
+      /* EINSTELLUNGEN */
 
       fs.onSnapshot(
         fs.doc(
@@ -862,7 +1034,7 @@
           )
       );
 
-      // NEWS
+      /* NEWS */
 
       fs.onSnapshot(
         fs.collection(
@@ -889,7 +1061,7 @@
         }
       );
 
-      // ÖFFENTLICHE BILDERGALERIE
+      /* ÖFFENTLICHE BILDERGALERIE */
 
       fs.onSnapshot(
         fs.collection(
@@ -924,7 +1096,8 @@
                 )
             );
 
-          const seen = new Set();
+          const seen =
+            new Set();
 
           images = items.filter(
             data => {
@@ -932,9 +1105,7 @@
                 !categories.includes(
                   data.category
                 ) ||
-                seen.has(
-                  data.path
-                )
+                seen.has(data.path)
               ) {
                 return false;
               }
@@ -983,6 +1154,7 @@
         )
       );
     }
+
   </script>
 </body>
 </html>
