@@ -4,152 +4,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142a45">
 <title>Administration</title>
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#edf2f7;color:#1d3045;font:16px/1.6 Arial,sans-serif}
-header{background:#173450;color:white;padding:18px}
-.top{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
-.top h1{margin:0;font-size:23px}.top a{color:white}
-main{max-width:1100px;margin:25px auto;padding:0 16px}
-.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #17345012}
-.gate{max-width:620px;margin:45px auto}
-.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px}
-.menu button{width:100%;text-align:left;margin:4px 0;background:#e2e8f0;color:#173450}
-.menu button.active,.filterbar button.active{background:#2563eb;color:white}
-h2,h3{color:#173450}label{display:block;font-weight:bold;margin:13px 0 4px}
-input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-textarea{min-height:100px;resize:vertical}input[readonly]{background:#f1f5f9}
-button{border:0;background:#2563eb;color:white;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+:root{--navy:#142a45;--navy2:#244d70;--blue:#2563eb;--text:#20334b;--soft:#64748b;--border:#dce5ef;--bg:#f1f5fa;--white:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;color:white;background:var(--blue);font-weight:650;transition:transform .15s,background .15s}
+button:hover:not(:disabled){background:#1d4ed8;transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
 button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#64748b}.danger{background:#b91c1c}.muted{color:#64748b}
-.status{background:#f1f5f9;border-radius:8px;padding:12px;overflow-wrap:anywhere}
-.actions,.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.filterbar button{background:#e2e8f0;color:#173450}
-.item{border:1px solid #d9e2ec;border-radius:10px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
-.item p{margin:4px 0;white-space:pre-wrap}
-.photo-item{display:flex;gap:14px;align-items:flex-start}
-.photo-item img{width:110px;height:90px;object-fit:cover;border-radius:8px;flex-shrink:0}
-.photo-item>div{min-width:0;flex:1}.small{font-size:13px}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.menu{display:flex;flex-wrap:wrap;gap:6px}.menu button{width:auto}.photo-item{flex-wrap:wrap}}
+a{color:#1d4ed8}
+header{background:linear-gradient(115deg,#142a45,#1d496b);color:#fff}
+.header-inner{max-width:1320px;padding:17px 22px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff36;border-radius:13px;width:44px;height:44px;font-size:22px}
+.brand-title{font-size:20px;font-weight:800;line-height:1.2}
+.brand-subtitle{font-size:12px;color:#c9dfec}
+.header-link{color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:9px;padding:9px 14px;white-space:nowrap;font-size:14px}
+.header-link:hover{background:#ffffff1c}
+main{max-width:1320px;margin:auto;padding:26px 22px 60px}
+.gate{max-width:530px;margin:7vh auto;background:white;border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:0 14px 36px #142a4517}
+.gate h2{margin:0 0 10px}
+.dashboard-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#3b6d99;margin:0 0 4px}
+.dashboard-intro h1{font-size:clamp(26px,3vw,35px);letter-spacing:-.03em;margin:0 0 4px;color:var(--navy)}
+.dashboard-intro p{margin:0;color:var(--soft)}
+.account{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.account-user{padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:white;font-size:13px;color:#395068;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+.menu{background:white;border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 6px 24px #142a4507;position:sticky;top:18px}
+.menu-label{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:var(--soft);padding:9px 12px 13px}
+.menu button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:5px;padding:12px 13px;background:transparent;color:#4a6078;font-weight:650;border-radius:10px}
+.menu button:hover:not(:disabled){background:#eef4ff;color:#1d4ed8;transform:none}
+.menu button.active{background:#e8f0ff;color:#1d4ed8;box-shadow:inset 3px 0 #2563eb}
+.menu .nav-icon{width:22px;text-align:center;font-size:19px;line-height:1}
+.workspace{background:white;border:1px solid var(--border);border-radius:17px;box-shadow:0 8px 32px #142a4508;padding:26px;min-width:0}
+h2,h3,h4{color:var(--navy)}h2{font-size:25px;letter-spacing:-.025em;margin:0 0 7px}h3{font-size:19px;margin:0 0 8px}
+.section-subtitle{margin:0 0 23px;color:var(--soft);max-width:850px}
+.status{padding:11px 14px;background:#edf7f3;border:1px solid #c9e8d9;border-radius:10px;color:#166534;margin:0 0 22px;overflow-wrap:anywhere;font-size:14px}
+.panel{border:1px solid var(--border);border-radius:14px;background:#fbfdff;padding:22px;margin:17px 0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.muted{color:var(--soft)}.small{font-size:13px}
+label{display:block;font-weight:700;font-size:14px;margin:15px 0 7px;color:#334b64}
+input,textarea,select{display:block;width:100%;border:1px solid #cdd9e6;border-radius:10px;background:white;color:var(--text);padding:11px 12px;min-width:0}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input[readonly]{background:#f1f5f9;color:#536c84}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 0}
+.secondary{background:#e8eef5;color:#24425e}.secondary:hover:not(:disabled){background:#dae6f1}
+.danger{background:#fff0f0;color:#af3030;border:1px solid #f1c3c3}.danger:hover:not(:disabled){background:#fee2e2}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.stat{border:1px solid var(--border);border-radius:14px;padding:17px;background:linear-gradient(145deg,#fff,#f6f9fe)}
+.stat-head{font-size:13px;color:#64748b;margin:0 0 6px}
+.stat-value{display:block;font-size:31px;font-weight:800;line-height:1.25;color:var(--navy)}
+.stat.blue .stat-value{color:#1d4ed8}.stat.orange .stat-value{color:#a65a13}
+.number-strip{background:#eff6ff;border:1px solid #cfe0ff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+.number-strip strong{color:#1e40af;font-size:18px}
+#numberStatus{font-size:13px;color:#52667c;margin:8px 0 0}
+.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}
+.filterbar button{background:#eef3f9;color:#3f536d;border:1px solid #dce5ef;padding:9px 13px;font-size:13px}
+.filterbar button.active{background:#2563eb;color:white;border-color:#2563eb}
+.filterbar button:hover:not(:disabled){transform:none}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
+.photo-card{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #172d4310;min-width:0}
+.photo-preview{position:relative;aspect-ratio:4/3;background:#e4edf6}
+.photo-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-badge{position:absolute;bottom:10px;left:10px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;font-size:11px;font-weight:750;padding:5px 10px;box-shadow:0 2px 9px #1018283b}
+.photo-badge.published{background:#dcfce7;color:#166534}
+.photo-badge.unpublished{background:#fef3c7;color:#92400e}
+.photo-info{padding:14px}.photo-name{margin:0 0 3px;font-size:15px;overflow-wrap:anywhere}
+.photo-path{font-size:11px;color:#708097;margin:0 0 10px;overflow-wrap:anywhere}
+.photo-title{font-weight:700;margin:7px 0 0}.photo-description{font-size:13px;color:#64748b;margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.photo-edit{width:100%;margin-top:14px;padding:9px 12px;background:#eaf1ff;color:#1e40af;font-size:13px}
+.photo-edit:hover:not(:disabled){background:#dae7ff}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0}
+.empty-state{grid-column:1/-1;padding:30px 18px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;text-align:center}
+.list-item{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+.list-item p{margin:6px 0;white-space:pre-wrap}
+.list-item .actions{margin-top:11px}
+.transfer{margin-top:28px;border:1px solid var(--border);border-radius:14px;background:#fafcff;padding:0 19px}
+.transfer summary{padding:16px 0;font-weight:750;color:#29435e;cursor:pointer}
+.transfer-content{padding:0 0 22px}
+.transfer p{color:#64748b}
+#moreAdminImages{margin:16px auto;display:block}
+@media(max-width:1100px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:195px minmax(0,1fr)}}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.menu{position:static;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;padding:8px}.menu-label{display:none}.menu button{width:auto;flex:0 0 auto;margin:0;padding:10px 12px}.workspace{padding:20px}}
+@media(max-width:540px){main{padding:19px 13px 38px}.header-inner{padding:14px}.brand-title{font-size:18px}.header-link{font-size:12px;padding:8px}.dashboard-intro h1{font-size:26px}.workspace{padding:17px}.panel{padding:16px}.photo-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat-value{font-size:25px}.stat-head{font-size:11px}.account{width:100%}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:hover:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Administration</h1><a href="/">Zur Startseite</a></div></header>
+<header>
+  <div class="header-inner">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">▦</div>
+      <div><div class="brand-title">Administration</div><div class="brand-subtitle">Deine Webseite verwalten</div></div>
+    </div>
+    <a class="header-link" href="/">↗ Webseite ansehen</a>
+  </div>
+</header>
 <main>
-  <div id="gate" class="card gate">
+  <div id="gate" class="gate">
     <h2>Administrator-Anmeldung</h2>
+    <p class="muted">Dein Zugang wird sicher über Firebase geprüft.</p>
     <p id="gateStatus" class="status" role="status">Zugang wird geprüft ...</p>
     <p><a href="/login.html">Zur Anmeldung</a></p>
   </div>
+
   <div id="dashboard" hidden>
-    <p><strong id="userName"></strong> <button id="logout" type="button" class="secondary">Abmelden</button></p>
+    <div class="dashboard-intro">
+      <div><p class="eyebrow">Verwaltungsbereich</p><h1>Dein Dashboard</h1><p>Texte, Fotos und Neuigkeiten an einem Ort bearbeiten.</p></div>
+      <div class="account"><span class="account-user" id="userName"></span><button id="logout" type="button" class="secondary">Abmelden</button></div>
+    </div>
     <div class="layout">
-      <nav class="card menu" aria-label="Administrator-Menü">
-        <button type="button" class="active" data-tab="texte">Texte</button>
-        <button type="button" data-tab="bilder">Bilder</button>
-        <button type="button" data-tab="news">News</button>
-        <button type="button" data-tab="benutzer">Benutzer</button>
-        <button type="button" data-tab="einstellungen">Einstellungen</button>
+      <nav class="menu" aria-label="Administrator-Menü">
+        <div class="menu-label">Menü</div>
+        <button type="button" class="active" data-tab="texte"><span class="nav-icon" aria-hidden="true">✎</span>Texte</button>
+        <button type="button" data-tab="bilder"><span class="nav-icon" aria-hidden="true">▧</span>Bilder</button>
+        <button type="button" data-tab="news"><span class="nav-icon" aria-hidden="true">☷</span>News</button>
+        <button type="button" data-tab="benutzer"><span class="nav-icon" aria-hidden="true">♙</span>Benutzer</button>
+        <button type="button" data-tab="einstellungen"><span class="nav-icon" aria-hidden="true">⚙</span>Einstellungen</button>
       </nav>
-      <div class="card">
+      <div class="workspace">
         <p id="status" class="status" role="status" aria-live="polite">Bereit.</p>
 
         <section id="tab-texte">
-          <h2>Texte bearbeiten</h2>
-          <form id="textForm">
+          <p class="eyebrow">Inhalte</p><h2>Texte bearbeiten</h2>
+          <p class="section-subtitle">Ändere die Texte deiner Startseite. Die Änderungen erscheinen automatisch auf der öffentlichen Webseite.</p>
+          <form id="textForm" class="panel">
             <label for="welcome">Begrüssungstext</label><textarea id="welcome"></textarea>
             <label for="intro">Über diese Webseite</label><textarea id="intro"></textarea>
-            <p><button type="submit">Texte speichern</button></p>
+            <div class="actions"><button type="submit">✓ Texte speichern</button></div>
           </form>
         </section>
 
         <section id="tab-bilder" hidden>
-          <h2>Bilder verwalten</h2>
-          <p>Hier siehst du die Originaldateinamen. <strong>Nur Fotos mit einer gespeicherten Kategorie werden öffentlich angezeigt.</strong></p>
-          <p class="muted">Bilder auf GitHub in <code>webseite/bilder/</code> hochladen.
-          Nummeriere <strong>über alle Ordner hinweg</strong> fortlaufend: <code>Bild1.jpg</code>,
-          <code>Bild2.jpg</code>, <code>Bild3.jpg</code> usw. Jeder Ordner darf mit einer anderen Nummer beginnen.
-          Danach auf «Fotos neu einlesen» klicken.</p>
-          <form id="imageForm">
-            <label for="imagePath">Originaldatei (nur im Admin sichtbar)</label>
-            <input id="imagePath" readonly required placeholder="Unten ein Foto mit Bearbeiten auswählen">
-            <label for="imageCategory">Kategorie / Veröffentlichung</label>
-            <select id="imageCategory">
-              <option value="">Nicht zugeordnet – öffentlich unsichtbar</option>
-              <option value="Food">Food</option>
-              <option value="Drinks">Drinks</option>
-              <option value="Citys">City’s</option>
-              <option value="Comics">Comics</option>
-              <option value="Nature">Nature</option>
-              <option value="Art">Art</option>
-              <option value="Sport">Sport</option>
-              <option value="Animals">Animals</option>
-              <option value="Jokes">Jokes</option>
-              <option value="Diverses">Diverses</option>
-            </select>
-            <label for="imageTitle">Öffentlicher Bildtitel (optional)</label>
-            <input id="imageTitle" maxlength="150" placeholder="Zum Beispiel: Ein lustiger Moment">
-            <label for="imageDescription">Öffentliche Beschreibung (optional)</label>
-            <textarea id="imageDescription" maxlength="3000"></textarea>
-            <div class="actions">
-              <button type="submit">Kategorie und Beschreibung speichern</button>
-              <button id="hideImage" type="button" class="danger">Zuordnung entfernen</button>
-              <button id="imageReset" type="button" class="secondary">Auswahl aufheben</button>
-            </div>
-          </form>
-          <h3>Fotos auf GitHub</h3>
-          <p id="photoStatus" class="muted" role="status">Fotos werden beim Öffnen gesucht.</p>
-          <p id="numberStatus" class="muted" role="status"></p>
-          <div class="filterbar">
-            <button type="button" class="active" data-photo-filter="unassigned">Nicht zugeordnet</button>
-            <button type="button" data-photo-filter="assigned">Zugeordnet</button>
-            <button type="button" data-photo-filter="all">Alle im Admin</button>
+          <p class="eyebrow">Medienverwaltung</p><h2>Bilder verwalten</h2>
+          <p class="section-subtitle">Alle zehn Kategorien bleiben erhalten. Nur ausdrücklich zugeordnete Fotos erscheinen in der öffentlichen Galerie.</p>
+          <div class="stats" aria-label="Bildübersicht">
+            <div class="stat"><p class="stat-head">Alle Bilder</p><strong class="stat-value" id="countAll">–</strong></div>
+            <div class="stat blue"><p class="stat-head">Zugeordnet</p><strong class="stat-value" id="countAssigned">–</strong></div>
+            <div class="stat orange"><p class="stat-head">Nicht zugeordnet</p><strong class="stat-value" id="countUnassigned">–</strong></div>
           </div>
-          <button type="button" id="reloadImages" class="secondary">Fotos neu einlesen</button>
-          <div id="images"></div>
+          <div class="number-strip"><span>Nächster Dateiname für ein neues Bild</span><strong id="nextNumber">–</strong></div>
+          <p id="numberStatus" role="status"></p>
+          <div class="panel">
+            <h3>Foto bearbeiten</h3>
+            <p class="muted small">Wähle unten ein Foto aus. Du kannst die Kategorie unabhängig vom GitHub-Ordner ändern.</p>
+            <form id="imageForm">
+              <label for="imagePath">Originaldatei (nur im Admin sichtbar)</label>
+              <input id="imagePath" readonly required placeholder="Unten ein Foto auswählen">
+              <div class="form-grid"><div>
+                <label for="imageCategory">Kategorie / Veröffentlichung</label>
+                <select id="imageCategory">
+                  <option value="">Nicht zugeordnet – öffentlich unsichtbar</option>
+                  <option value="Food">Food</option><option value="Drinks">Drinks</option>
+                  <option value="Citys">City’s</option><option value="Comics">Comics</option>
+                  <option value="Nature">Nature</option><option value="Art">Art</option>
+                  <option value="Sport">Sport</option><option value="Animals">Animals</option>
+                  <option value="Jokes">Jokes</option><option value="Diverses">Diverses</option>
+                </select></div><div>
+                <label for="imageTitle">Öffentlicher Bildtitel (optional)</label>
+                <input id="imageTitle" maxlength="150" placeholder="Zum Beispiel: Herbst im Wald">
+              </div></div>
+              <label for="imageDescription">Öffentliche Beschreibung (optional)</label>
+              <textarea id="imageDescription" maxlength="3000"></textarea>
+              <div class="actions"><button type="submit">✓ Kategorie und Beschreibung speichern</button>
+                <button id="hideImage" type="button" class="danger">Zuordnung entfernen</button>
+                <button id="imageReset" type="button" class="secondary">Auswahl aufheben</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel-head"><div><h3>Fotos auf GitHub</h3><p class="muted small" id="photoStatus" role="status">Fotos werden beim Öffnen gesucht.</p></div>
+            <button type="button" id="reloadImages" class="secondary">↻ Fotos neu einlesen</button></div>
+          <p class="muted small">Dateien in <code>webseite/bilder/</code> ablegen und über alle Ordner hinweg fortlaufend benennen: <code>Bild1.jpg</code>, <code>Bild2.jpg</code> usw.</p>
+          <div class="toolbar"><div class="filterbar" aria-label="Fotofilter">
+              <button type="button" class="active" data-photo-filter="unassigned">Nicht zugeordnet</button>
+              <button type="button" data-photo-filter="assigned">Zugeordnet</button>
+              <button type="button" data-photo-filter="all">Alle im Admin</button>
+            </div><span class="small muted" id="filterCount"></span></div>
+          <div class="photo-grid" id="images"></div>
           <button type="button" id="moreAdminImages" class="secondary" hidden>Weitere Fotos anzeigen</button>
-
-          <div class="item">
-            <h3>Nach einer Umbenennung: Bildzuordnung übertragen</h3>
-            <p class="muted">Wenn du eine Bilddatei auf GitHub umbenannt hast, kannst du hier
-            ihre bestehende Kategorie, ihren Titel und ihre Beschreibung dem neuen Pfad zuordnen.
-            Dabei werden keine Dateien verändert.</p>
-            <label for="oldPhotoPath">Alter Dateipfad (auf GitHub nicht mehr vorhanden)</label>
-            <select id="oldPhotoPath"></select>
-            <label for="newPhotoPath">Neuer Dateipfad (auf GitHub vorhanden)</label>
-            <select id="newPhotoPath"></select>
-            <p><button type="button" id="migratePhoto" class="secondary">Gespeicherte Zuordnung übertragen</button></p>
-            <p class="muted" id="migrationStatus"></p>
-          </div>
+          <details class="transfer">
+            <summary>Nach einer Umbenennung: Bildzuordnung übertragen</summary>
+            <div class="transfer-content">
+              <p>Wenn du ein Bild auf GitHub umbenennst, kannst du die bestehende Kategorie, den Titel und die Beschreibung auf den neuen Pfad übertragen. Die Bilddatei selbst wird dabei nicht verändert.</p>
+              <label for="oldPhotoPath">Alter Dateipfad (nicht mehr auf GitHub vorhanden)</label><select id="oldPhotoPath"></select>
+              <label for="newPhotoPath">Neuer Dateipfad (auf GitHub vorhanden)</label><select id="newPhotoPath"></select>
+              <div class="actions"><button type="button" id="migratePhoto" class="secondary">Gespeicherte Zuordnung übertragen</button></div>
+              <p id="migrationStatus" class="small muted"></p>
+            </div>
+          </details>
         </section>
 
         <section id="tab-news" hidden>
-          <h2>News verwalten</h2>
-          <form id="newsForm">
-            <input id="newsId" type="hidden">
-            <label for="newsTitle">Titel</label><input id="newsTitle" required maxlength="160">
-            <label for="newsBody">Mitteilung</label><textarea id="newsBody" required></textarea>
-            <div class="actions"><button type="submit">News speichern</button>
+          <p class="eyebrow">Mitteilungen</p><h2>News verwalten</h2>
+          <p class="section-subtitle">Neue Meldungen erstellen, bestehende bearbeiten oder löschen.</p>
+          <form id="newsForm" class="panel">
+            <input type="hidden" id="newsId">
+            <label for="newsTitle">Titel</label><input id="newsTitle" maxlength="160" required placeholder="Titel der Mitteilung">
+            <label for="newsBody">Mitteilung</label><textarea id="newsBody" required placeholder="Hier den Nachrichtentext eingeben ..."></textarea>
+            <div class="actions"><button type="submit">✓ News speichern</button>
               <button type="button" id="newsReset" class="secondary">Neue Eingabe</button></div>
           </form>
           <h3>Gespeicherte News</h3><div id="newsItems"></div>
         </section>
 
         <section id="tab-benutzer" hidden>
-          <h2>Benutzerrollen</h2>
-          <p class="muted">Konten und Passwörter verwaltest du weiterhin in Firebase Authentication.
-          Hier siehst du die Rollen aus Firestore.</p>
-          <button type="button" id="reloadUsers">Benutzer neu laden</button>
+          <p class="eyebrow">Konten</p><h2>Benutzerrollen</h2>
+          <p class="section-subtitle">Passwörter und neue Konten verwaltest du weiterhin in Firebase Authentication. Hier siehst du die aktuellen Firestore-Rollen.</p>
+          <div class="actions"><button type="button" id="reloadUsers" class="secondary">↻ Benutzer neu laden</button></div>
           <div id="users"></div>
         </section>
 
         <section id="tab-einstellungen" hidden>
-          <h2>Einstellungen</h2>
-          <form id="settingsForm">
+          <p class="eyebrow">Webseite</p><h2>Einstellungen</h2>
+          <p class="section-subtitle">Ändere den angezeigten Webseitentitel und die Kontaktinformationen.</p>
+          <form id="settingsForm" class="panel">
             <label for="siteTitle">Webseitentitel</label><input id="siteTitle" maxlength="120">
             <label for="contact">Kontaktinformationen</label><textarea id="contact"></textarea>
-            <p><button type="submit">Einstellungen speichern</button></p>
+            <div class="actions"><button type="submit">✓ Einstellungen speichern</button></div>
           </form>
         </section>
       </div>
@@ -251,8 +327,8 @@ async function discoverPhotos(force = false) {
   const duplicates = [...numbers.entries()]
     .filter(([, count]) => count > 1).map(([n]) => `Bild${n}.jpg`);
   const missingCount = highest - numbers.size;
+  $("nextNumber").textContent = `Bild${highest + 1}.jpg`;
   $("numberStatus").textContent =
-    `Nächste Bildnummer: Bild${highest + 1}.jpg. ` +
     (missingCount ? `${missingCount} Nummer(n) fehlen. ` : "Keine Nummernlücken. ") +
     (duplicates.length ? `Doppelte Nummern: ${duplicates.join(", ")}.` : "Keine doppelten Nummern.");
 }
@@ -285,39 +361,65 @@ function editPhoto(photo) {
   $("imageCategory").focus({ preventScroll: true });
 }
 function showPhotos() {
+  const assignedCount = photos.filter(photo => Boolean(categoryFor(photo.path))).length;
+  $("countAll").textContent = String(photos.length);
+  $("countAssigned").textContent = String(assignedCount);
+  $("countUnassigned").textContent = String(photos.length - assignedCount);
+
   $("images").replaceChildren();
   const filtered = photos.filter(photo => {
     const assigned = Boolean(categoryFor(photo.path));
     return photoFilter === "all" ||
       (photoFilter === "assigned" ? assigned : !assigned);
   });
+  $("filterCount").textContent = `${filtered.length} Foto(s) in dieser Auswahl`;
+
   for (const photo of filtered.slice(0, photoLimit)) {
     const data = metadata.get(photo.path)?.data || {};
     const category = categoryFor(photo.path);
-    const article = node("article"); article.className = "item photo-item";
+    const article = node("article");
+    article.className = "photo-card";
+
+    const preview = node("div");
+    preview.className = "photo-preview";
     const image = node("img");
     image.src = "/" + photo.path;
-    image.alt = "Vorschau";
+    image.alt = "Bildvorschau";
     image.loading = "lazy";
-    const content = node("div");
-    content.append(
-      node("strong", photo.path.split("/").pop()),
-      node("p", category ? "Zugeordnet: " + displayName(category) :
-        "Nicht zugeordnet – öffentlich unsichtbar")
-    );
-    const path = node("p", "GitHub-Pfad: " + photo.path);
-    path.className = "muted small";
-    content.append(path);
-    if (text(data.title).trim()) content.append(node("p", "Titel: " + data.title));
-    if (text(data.description).trim()) content.append(node("p", data.description));
-    const button = node("button", "Bearbeiten");
+    const badge = node("span", category ? displayName(category) : "Nicht zugeordnet");
+    badge.className = category ? "photo-badge published" : "photo-badge unpublished";
+    preview.append(image, badge);
+
+    const info = node("div");
+    info.className = "photo-info";
+    const filename = node("h4", photo.path.split("/").pop());
+    filename.className = "photo-name";
+    const path = node("p", photo.path);
+    path.className = "photo-path";
+    info.append(filename, path);
+    if (text(data.title).trim()) {
+      const title = node("p", data.title);
+      title.className = "photo-title";
+      info.append(title);
+    }
+    if (text(data.description).trim()) {
+      const description = node("p", data.description);
+      description.className = "photo-description";
+      info.append(description);
+    }
+    const button = node("button", "Foto bearbeiten");
+    button.className = "photo-edit";
     button.type = "button";
     button.addEventListener("click", () => editPhoto(photo));
-    content.append(button);
-    article.append(image, content);
+    info.append(button);
+    article.append(preview, info);
     $("images").append(article);
   }
-  if (!filtered.length) $("images").append(node("p", "Keine Fotos in dieser Auswahl."));
+  if (!filtered.length) {
+    const empty = node("p", "Hier sind momentan keine Fotos vorhanden. Wähle einen anderen Filter.");
+    empty.className = "empty-state";
+    $("images").append(empty);
+  }
   $("moreAdminImages").hidden = filtered.length <= photoLimit;
 }
 
@@ -366,7 +468,7 @@ async function loadNews() {
     (b.data().createdAt?.seconds || 0) - (a.data().createdAt?.seconds || 0));
   for (const document of docs) {
     const data = document.data();
-    const article = node("article"); article.className = "item";
+    const article = node("article"); article.className = "list-item";
     article.append(node("strong", text(data.title)), node("p", text(data.body)));
     const actions = node("div"); actions.className = "actions";
     const edit = node("button", "Bearbeiten"); edit.type = "button";
@@ -397,7 +499,7 @@ async function loadUsers() {
   const snapshot = await fs.getDocs(fs.collection(db, "users"));
   $("users").replaceChildren();
   snapshot.forEach(document => {
-    const article = node("div"); article.className = "item";
+    const article = node("div"); article.className = "list-item";
     article.append(node("p", "Benutzer-ID: " + document.id),
                    node("p", "Rolle: " + text(document.data().role)));
     $("users").append(article);
