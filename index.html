@@ -5,9 +5,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meine Webseite</title>
+
   <style>
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
       margin: 0;
@@ -22,7 +28,8 @@
       padding: 0 18px;
     }
 
-    header, footer {
+    header,
+    footer {
       background: #173450;
       color: white;
     }
@@ -107,12 +114,11 @@
       overflow-wrap: anywhere;
     }
 
-    /* ZEHN KATEGORIEN IN EINER ZEILE */
+    /* ZEHN BILDERKATEGORIEN IN EINER ZEILE */
 
     .filters {
       display: grid;
-      grid-template-columns:
-        repeat(10, minmax(0, 1fr));
+      grid-template-columns: repeat(10, minmax(0, 1fr));
       gap: 5px;
       margin: 18px 0;
     }
@@ -162,8 +168,7 @@
 
     .gallery {
       display: grid;
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -211,8 +216,7 @@
 
     .news {
       display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 15px;
     }
 
@@ -249,7 +253,7 @@
       cursor: pointer;
     }
 
-    /* GROSSES FOTO PASST SICH AN DAS NATEL AN */
+    /* GROSSES FOTO: AUTOMATISCHE ANPASSUNG */
 
     .viewer {
       border: 0;
@@ -272,7 +276,10 @@
       background: #000d;
     }
 
-    /* NUR KLEINES X ZUM SCHLIESSEN */
+    /*
+      NUR EIN KLEINES X ZUM SCHLIESSEN.
+      KEINE DREHKNÖPFE.
+    */
 
     .viewer-controls {
       display: flex;
@@ -333,10 +340,9 @@
       color: #64748b;
     }
 
-    /* QUERFORMAT DES NATELS */
+    /* QUERFORMAT AUF DEM NATEL */
 
-    @media (orientation: landscape)
-           and (max-height: 600px) {
+    @media (orientation: landscape) and (max-height: 600px) {
       .viewer {
         padding: 7px;
         width: min(99vw, 1250px);
@@ -372,11 +378,11 @@
 
     @media (max-width: 750px) {
       .gallery {
-        grid-template-columns:
-          repeat(2, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
 
-      .top, nav {
+      .top,
+      nav {
         justify-content: center;
       }
     }
@@ -390,7 +396,6 @@
         padding: 18px;
       }
     }
-
   </style>
 </head>
 
@@ -398,10 +403,7 @@
 
   <header>
     <div class="wrap top">
-
-      <a id="siteName" href="#start">
-        Meine Webseite
-      </a>
+      <a id="siteName" href="#start">Meine Webseite</a>
 
       <nav aria-label="Hauptnavigation">
         <a href="#start">Start</a>
@@ -409,23 +411,17 @@
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-        <a class="login" href="/login.html">
-          Anmelden
-        </a>
+        <a class="login" href="/login.html">Anmelden</a>
       </nav>
-
     </div>
   </header>
 
   <section class="hero" id="start">
     <div class="wrap">
-
       <h1>Herzlich willkommen</h1>
-
       <p class="preline" id="welcome">
         Willkommen auf meiner Webseite!
       </p>
-
     </div>
   </section>
 
@@ -433,10 +429,8 @@
 
     <section class="panel" id="ueber">
       <h2>Über diese Webseite</h2>
-
       <p class="preline" id="intro">
-        Hier findest du Neuigkeiten,
-        Informationen und Fotos.
+        Hier findest du Neuigkeiten, Informationen und Fotos.
       </p>
     </section>
 
@@ -444,9 +438,7 @@
       <h2>Aktuelles und News</h2>
 
       <div class="news" id="newsList">
-        <p class="muted">
-          News werden geladen ...
-        </p>
+        <p class="muted">News werden geladen ...</p>
       </div>
     </section>
 
@@ -480,7 +472,6 @@
         hidden>
         Weitere Bilder anzeigen
       </button>
-
     </section>
 
     <section class="panel" id="kontakt">
@@ -493,7 +484,10 @@
 
   </main>
 
-  <!-- GROSSES FOTO: KEINE DREHKNÖPFE -->
+  <!--
+    VERGRÖSSERTE FOTOANSICHT
+    NUR KLEINES X ZUM SCHLIESSEN
+  -->
 
   <dialog
     id="viewer"
@@ -501,24 +495,18 @@
     aria-label="Foto vergrössert">
 
     <div class="viewer-controls">
-
       <button
         id="closeViewer"
         type="button"
         class="close-button"
         aria-label="Foto schliessen"
-        title="Schliessen">
-        ×
-      </button>
-
+        title="Schliessen">×</button>
     </div>
 
     <div
       class="viewer-photo-area"
       id="photoStage">
-
       <img id="largePhoto" alt="Foto">
-
     </div>
 
     <p class="viewer-hint">
@@ -529,10 +517,7 @@
   </dialog>
 
   <footer>
-    <p id="footerName">
-      Meine Webseite
-    </p>
-
+    <p id="footerName">Meine Webseite</p>
     <p>
       © <span id="year"></span>
       Alle Rechte vorbehalten.
@@ -544,21 +529,13 @@
     const $ = id =>
       document.getElementById(id);
 
-    const text = (
-      value,
-      fallback = ""
-    ) =>
+    const text = (value, fallback = "") =>
       typeof value === "string"
         ? value
         : fallback;
 
-    const node = (
-      tag,
-      content = ""
-    ) => {
-      const el =
-        document.createElement(tag);
-
+    const node = (tag, content = "") => {
+      const el = document.createElement(tag);
       el.textContent = content;
       return el;
     };
@@ -579,9 +556,7 @@
     ];
 
     const displayName = category =>
-      category === "Citys"
-        ? "City’s"
-        : category;
+      category === "Citys" ? "City’s" : category;
 
     const pathPattern =
       /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
@@ -592,7 +567,10 @@
     let loaded = false;
     let loadError = false;
 
-    /* AUTOMATISCHE ANPASSUNG ANS NATEL */
+    /*
+      AUTOMATISCHE ANPASSUNG AN DAS NATEL
+      KEINE MANUELLE BILDDREHUNG
+    */
 
     function fitViewerPhoto() {
       const img = $("largePhoto");
@@ -627,7 +605,7 @@
       fitViewerPhoto
     );
 
-    /* BILDSCHIRMDREHUNG ERKENNEN */
+    /* HOCH- UND QUERFORMAT ERKENNEN */
 
     let fitFrame = 0;
 
@@ -636,12 +614,10 @@
         cancelAnimationFrame(fitFrame);
       }
 
-      fitFrame = requestAnimationFrame(
-        () => {
-          fitFrame = 0;
-          fitViewerPhoto();
-        }
-      );
+      fitFrame = requestAnimationFrame(() => {
+        fitFrame = 0;
+        fitViewerPhoto();
+      });
     }
 
     window.addEventListener(
@@ -655,8 +631,7 @@
     );
 
     if (
-      window.screen?.orientation
-        ?.addEventListener
+      window.screen?.orientation?.addEventListener
     ) {
       window.screen.orientation.addEventListener(
         "change",
@@ -671,46 +646,31 @@
       );
     }
 
-    if (
-      typeof ResizeObserver !==
-      "undefined"
-    ) {
-      new ResizeObserver(
-        scheduleFit
-      ).observe($("photoStage"));
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(scheduleFit)
+        .observe($("photoStage"));
     }
 
     $("year").textContent =
       new Date().getFullYear();
 
-    /* BILDERGALERIE */
+    /* BILDERGALERIE ANZEIGEN */
 
     function renderGallery() {
       const matching = images.filter(
-        image =>
-          image.category ===
-          selectedCategory
+        image => image.category === selectedCategory
       );
 
       $("gallery").replaceChildren();
 
       for (
-        const image of matching.slice(
-          0,
-          imageLimit
-        )
+        const image of matching.slice(0, imageLimit)
       ) {
-        const figure =
-          node("figure");
-
+        const figure = node("figure");
         figure.className = "photo";
 
-        const button =
-          node("button");
-
-        button.className =
-          "photo-button";
-
+        const button = node("button");
+        button.className = "photo-button";
         button.type = "button";
 
         button.setAttribute(
@@ -719,15 +679,11 @@
         );
 
         const img = node("img");
-
-        img.src =
-          "/" + image.path;
-
+        img.src = "/" + image.path;
         img.loading = "lazy";
 
         img.alt =
-          text(image.title).trim() ||
-          "Foto";
+          text(image.title).trim() || "Foto";
 
         button.append(img);
 
@@ -735,8 +691,7 @@
           "click",
           () => {
             $("largePhoto").alt =
-              text(image.title).trim() ||
-              "Foto";
+              text(image.title).trim() || "Foto";
 
             $("largePhoto").src =
               "/" + image.path;
@@ -756,8 +711,7 @@
           text(image.description).trim();
 
         if (title || description) {
-          const caption =
-            node("figcaption");
+          const caption = node("figcaption");
 
           if (title) {
             caption.append(
@@ -767,10 +721,7 @@
 
           if (description) {
             caption.append(
-              node(
-                "p",
-                description
-              )
+              node("p", description)
             );
           }
 
@@ -792,13 +743,11 @@
               ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
               : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
-      /* KATEGORIE-BUTTONS */
+      /* KATEGORIEN ERSTELLEN */
 
       $("filters").replaceChildren();
 
-      for (
-        const category of categories
-      ) {
+      for (const category of categories) {
         const button = node(
           "button",
           displayName(category)
@@ -813,10 +762,7 @@
 
         button.setAttribute(
           "aria-pressed",
-          String(
-            category ===
-            selectedCategory
-          )
+          String(category === selectedCategory)
         );
 
         button.addEventListener(
@@ -832,7 +778,7 @@
       }
     }
 
-    /* WEITERE FOTOS ANZEIGEN */
+    /* WEITERE BILDER */
 
     $("more").addEventListener(
       "click",
@@ -842,19 +788,22 @@
       }
     );
 
-    /* FOTO SCHLIESSEN */
+    /*
+      KLEINES X SCHLIESST DIE FOTOANSICHT.
+      AUCH ESC UND KLICK AUSSERHALB SIND MÖGLICH.
+    */
 
     $("closeViewer").addEventListener(
       "click",
-      () => $("viewer").close()
+      () => {
+        $("viewer").close();
+      }
     );
 
     $("viewer").addEventListener(
       "click",
       event => {
-        if (
-          event.target === $("viewer")
-        ) {
+        if (event.target === $("viewer")) {
           $("viewer").close();
         }
       }
@@ -862,7 +811,7 @@
 
     renderGallery();
 
-    /* NEWS ANZEIGEN */
+    /* NEWS */
 
     function renderNews(documents) {
       $("newsList").replaceChildren();
@@ -878,51 +827,35 @@
 
       if (!items.length) {
         $("newsList").append(
-          node(
-            "p",
-            "Noch keine News vorhanden."
-          )
+          node("p", "Noch keine News vorhanden.")
         );
-
         return;
       }
 
       for (const item of items) {
-        const article =
-          node("article");
+        const article = node("article");
 
         article.append(
           node(
             "h3",
-            text(
-              item.title,
-              "Mitteilung"
-            )
+            text(item.title, "Mitteilung")
           )
         );
 
         if (item.createdAt?.toDate) {
-          const date =
-            item.createdAt.toDate();
+          const date = item.createdAt.toDate();
 
           const time = node(
             "time",
-            date.toLocaleDateString(
-              "de-CH"
-            )
+            date.toLocaleDateString("de-CH")
           );
 
-          time.dateTime =
-            date.toISOString();
-
+          time.dateTime = date.toISOString();
           article.append(time);
         }
 
         article.append(
-          node(
-            "p",
-            text(item.body)
-          )
+          node("p", text(item.body))
         );
 
         $("newsList").append(article);
@@ -937,10 +870,7 @@
         appApi,
         fs
       ] = await Promise.all([
-
-        import(
-          "./firebase-config.js"
-        ),
+        import("./firebase-config.js"),
 
         import(
           "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
@@ -949,15 +879,12 @@
         import(
           "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
         )
-
       ]);
 
       const app =
         appApi.getApps().length
           ? appApi.getApp()
-          : appApi.initializeApp(
-              firebaseConfig
-            );
+          : appApi.initializeApp(firebaseConfig);
 
       const db =
         fs.getFirestore(app);
@@ -965,15 +892,10 @@
       /* TEXTE */
 
       fs.onSnapshot(
-        fs.doc(
-          db,
-          "content",
-          "homepage"
-        ),
+        fs.doc(db, "content", "homepage"),
 
         snapshot => {
-          const data =
-            snapshot.data() || {};
+          const data = snapshot.data() || {};
 
           $("welcome").textContent =
             text(
@@ -988,36 +910,23 @@
             );
         },
 
-        error =>
-          console.error(
-            "Texte:",
-            error
-          )
+        error => console.error("Texte:", error)
       );
 
       /* EINSTELLUNGEN */
 
       fs.onSnapshot(
-        fs.doc(
-          db,
-          "content",
-          "settings"
-        ),
+        fs.doc(db, "content", "settings"),
 
         snapshot => {
-          const data =
-            snapshot.data() || {};
+          const data = snapshot.data() || {};
 
           const title =
             text(data.titel).trim() ||
             "Meine Webseite";
 
-          $("siteName").textContent =
-            title;
-
-          $("footerName").textContent =
-            title;
-
+          $("siteName").textContent = title;
+          $("footerName").textContent = title;
           document.title = title;
 
           $("contact").textContent =
@@ -1027,30 +936,23 @@
             );
         },
 
-        error =>
-          console.error(
-            "Einstellungen:",
-            error
-          )
+        error => console.error(
+          "Einstellungen:",
+          error
+        )
       );
 
-      /* NEWS */
+      /* NEWS AUS FIREBASE */
 
       fs.onSnapshot(
-        fs.collection(
-          db,
-          "news"
-        ),
+        fs.collection(db, "news"),
 
         snapshot => {
           renderNews(snapshot.docs);
         },
 
         error => {
-          console.error(
-            "News:",
-            error
-          );
+          console.error("News:", error);
 
           $("newsList").replaceChildren(
             node(
@@ -1064,10 +966,7 @@
       /* ÖFFENTLICHE BILDERGALERIE */
 
       fs.onSnapshot(
-        fs.collection(
-          db,
-          "gallery"
-        ),
+        fs.collection(db, "gallery"),
 
         snapshot => {
           const items = snapshot.docs
@@ -1075,11 +974,8 @@
 
             .filter(
               data =>
-                typeof data.path ===
-                  "string" &&
-                pathPattern.test(
-                  data.path
-                )
+                typeof data.path === "string" &&
+                pathPattern.test(data.path)
             )
 
             .sort(
@@ -1096,24 +992,19 @@
                 )
             );
 
-          const seen =
-            new Set();
+          const seen = new Set();
 
-          images = items.filter(
-            data => {
-              if (
-                !categories.includes(
-                  data.category
-                ) ||
-                seen.has(data.path)
-              ) {
-                return false;
-              }
-
-              seen.add(data.path);
-              return true;
+          images = items.filter(data => {
+            if (
+              !categories.includes(data.category) ||
+              seen.has(data.path)
+            ) {
+              return false;
             }
-          );
+
+            seen.add(data.path);
+            return true;
+          });
 
           loaded = true;
           loadError = false;
@@ -1156,5 +1047,6 @@
     }
 
   </script>
+
 </body>
 </html>
