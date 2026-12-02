@@ -8,321 +8,160 @@
   <style>
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: #edf2f7;
-      color: #1d3045;
-      font: 16px/1.6 Arial, sans-serif;
-    }
+    body { margin: 0; background: #edf2f7; color: #1d3045; font: 16px/1.6 Arial, sans-serif; }
+    .wrap { max-width: 1080px; margin: auto; padding: 0 18px; }
+    header, footer { background: #173450; color: white; }
+    .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 17px 0; }
+    #siteName { color: white; font-size: 23px; font-weight: bold; text-decoration: none; }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+    nav a { color: white; text-decoration: none; }
+    .login { background: #2563eb; border-radius: 8px; padding: 10px 15px; }
+    .hero { padding: 68px 18px; background: #24496b; color: white; text-align: center; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); }
+    .hero p { max-width: 760px; margin: auto; color: #ecf3fa; font-size: 18px; }
+    main { padding-top: 26px !important; padding-bottom: 28px !important; }
+    .panel { padding: 26px; margin-bottom: 25px; background: white; border-radius: 12px; box-shadow: 0 3px 16px #1734500d; }
+    h2 { margin-top: 0; color: #173450; }
+    .muted { color: #64748b; }
+    .preline { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-    .wrap {
-      max-width: 1080px;
-      margin: auto;
-      padding: 0 18px;
-    }
+    /* ZEHN KATEGORIEN: AM COMPUTER EXAKT EINE ZEILE */
+    .filters { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 18px 0; }
+    .filters button { min-width: 0; padding: 9px 3px; background: #e2e8f0; color: #173450; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+    .filters button.active { background: #2563eb; color: white; }
+    .filters button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
-    header, footer {
-      background: #173450;
-      color: white;
-    }
-
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 15px;
-      padding: 17px 0;
-    }
-
-    #siteName {
-      color: white;
-      font-size: 23px;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-    }
-
-    .login {
-      background: #2563eb;
-      border-radius: 8px;
-      padding: 10px 15px;
-    }
-
-    .hero {
-      padding: 68px 18px;
-      background: #24496b;
-      color: white;
-      text-align: center;
-    }
-
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(30px, 5vw, 44px);
-    }
-
-    .hero p {
-      max-width: 760px;
-      margin: auto;
-      color: #ecf3fa;
-      font-size: 18px;
-    }
-
-    main {
-      padding-top: 26px !important;
-      padding-bottom: 28px !important;
-    }
-
-    .panel {
-      padding: 26px;
-      margin-bottom: 25px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 3px 16px #1734500d;
-    }
-
-    h2 {
-      margin-top: 0;
-      color: #173450;
-    }
-
-    .muted {
-      color: #64748b;
-    }
-
-    .preline {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    /* ZEHN KATEGORIEN AUF EINER ZEILE */
-
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 5px;
-      margin: 18px 0;
-    }
-
-    .filters button {
-      min-width: 0;
-      padding: 9px 3px;
-      background: #e2e8f0;
-      color: #173450;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      font: inherit;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    .filters button.active {
-      background: #2563eb;
-      color: white;
-    }
-
-    .filters button:focus-visible {
-      outline: 3px solid #f59e0b;
-      outline-offset: 2px;
-    }
-
-    /* HANDY UND TABLET:
-       EINE ZEILE, SEITLICH VERSCHIEBBAR */
-
+    /* HANDY/TABLET: EINE ZEILE, SEITLICH VERSCHIEBBAR */
     @media (max-width: 950px) {
-      .filters {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 8px;
-        scrollbar-width: thin;
-      }
-
-      .filters button {
-        flex: 0 0 auto;
-        padding: 9px 13px;
-        font-size: 14px;
-      }
+      .filters { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+      .filters button { flex: 0 0 auto; padding: 9px 13px; font-size: 14px; }
     }
 
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .photo { border: 1px solid #d9e2ec; border-radius: 10px; overflow: hidden; margin: 0; background: #f9fbfd; }
+    .photo-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+    .photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
+    .photo figcaption { padding: 12px 14px; }
+    .photo strong { display: block; }
+    .photo p { margin: 4px 0 0; font-size: 14px; color: #64748b; white-space: pre-wrap; }
+    .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    .news article { padding: 17px; border: 1px solid #d9e2ec; background: #f9fbfd; border-radius: 10px; }
+    .news h3 { margin: 0 0 6px; }
+    .news time { color: #64748b; font-size: 13px; }
+    .news p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .more { display: block; margin: 20px auto 0; padding: 11px 18px; background: #2563eb; color: white; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
 
-    .photo {
-      border: 1px solid #d9e2ec;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 0;
-      background: #f9fbfd;
-    }
-
-    .photo-button {
-      display: block;
-      width: 100%;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: zoom-in;
-    }
-
-    .photo img {
-      display: block;
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-    }
-
-    .photo figcaption {
-      padding: 12px 14px;
-    }
-
-    .photo strong {
-      display: block;
-    }
-
-    .photo p {
-      margin: 4px 0 0;
-      font-size: 14px;
-      color: #64748b;
-      white-space: pre-wrap;
-    }
-
-    .news {
-      display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(230px, 1fr));
-      gap: 15px;
-    }
-
-    .news article {
-      padding: 17px;
-      border: 1px solid #d9e2ec;
-      background: #f9fbfd;
-      border-radius: 10px;
-    }
-
-    .news h3 {
-      margin: 0 0 6px;
-    }
-
-    .news time {
-      color: #64748b;
-      font-size: 13px;
-    }
-
-    .news p {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .more {
-      display: block;
-      margin: 20px auto 0;
-      padding: 11px 18px;
-      background: #2563eb;
-      color: white;
-      border: 0;
-      border-radius: 8px;
-      font: inherit;
-      cursor: pointer;
-    }
+    /* GROSSES FOTO: AUCH AUF DEM NATEL UM 90 GRAD DREHBAR */
 
     .viewer {
       border: 0;
-      border-radius: 12px;
-      padding: 18px;
-      max-width: min(96vw, 1000px);
-      max-height: 95vh;
+      border-radius: 14px;
+      padding: 12px;
+      width: min(96vw, 1050px);
+      max-width: 96vw;
+      max-height: 96vh;
+      max-height: 96dvh;
+      overflow: hidden;
+      background: #fff;
     }
 
     .viewer::backdrop {
-      background: #000c;
+      background: #000d;
     }
 
-    .viewer img {
-      display: block;
-      max-width: 100%;
-      max-height: 76vh;
-      object-fit: contain;
-      margin: 10px auto;
+    .viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
     .viewer button {
-      padding: 8px 14px;
+      padding: 9px 12px;
       color: white;
       background: #173450;
       border: 0;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
+      font: inherit;
+      touch-action: manipulation;
     }
 
-    [hidden] {
-      display: none !important;
+    .viewer button:focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 2px;
     }
+
+    .viewer button:disabled {
+      opacity: .5;
+    }
+
+    .viewer button.close-button {
+      background: #64748b;
+    }
+
+    .viewer-photo-area {
+      position: relative;
+      width: 100%;
+      height: min(71vh, 720px);
+      height: min(71dvh, 720px);
+      overflow: hidden;
+      border-radius: 9px;
+      background: #17202c;
+    }
+
+    #largePhoto {
+      display: block;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      max-width: none;
+      max-height: none;
+      transform-origin: center center;
+      /* Drehwinkel und Skalierung werden dynamisch berechnet. */
+    }
+
+    .viewer-hint {
+      text-align: center;
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    [hidden] { display: none !important; }
 
     footer {
       text-align: center;
       padding: 24px 12px;
     }
 
-    footer p {
-      margin: 3px 0;
-    }
+    footer p { margin: 3px 0; }
 
     @media (max-width: 750px) {
-      .gallery {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .top, nav {
-        justify-content: center;
-      }
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+      .top, nav { justify-content: center; }
     }
 
     @media (max-width: 510px) {
-      .gallery {
-        grid-template-columns: 1fr;
-      }
-
-      .panel {
-        padding: 18px;
-      }
+      .gallery { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
     }
   </style>
 </head>
 
 <body>
-
   <header>
     <div class="wrap top">
-      <a id="siteName" href="#start">
-        Meine Webseite
-      </a>
-
+      <a id="siteName" href="#start">Meine Webseite</a>
       <nav aria-label="Hauptnavigation">
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-        <a class="login" href="/login.html">
-          Anmelden
-        </a>
+        <a class="login" href="/login.html">Anmelden</a>
       </nav>
     </div>
   </header>
@@ -330,41 +169,30 @@
   <section class="hero" id="start">
     <div class="wrap">
       <h1>Herzlich willkommen</h1>
-
-      <p class="preline" id="welcome">
-        Willkommen auf meiner Webseite!
-      </p>
+      <p class="preline" id="welcome">Willkommen auf meiner Webseite!</p>
     </div>
   </section>
 
   <main class="wrap">
-
     <section class="panel" id="ueber">
       <h2>Über diese Webseite</h2>
-
       <p class="preline" id="intro">
-        Hier findest du Neuigkeiten,
-        Informationen und Fotos.
+        Hier findest du Neuigkeiten, Informationen und Fotos.
       </p>
     </section>
 
     <section class="panel" id="news">
       <h2>Aktuelles und News</h2>
-
       <div class="news" id="newsList">
-        <p class="muted">
-          News werden geladen ...
-        </p>
+        <p class="muted">News werden geladen ...</p>
       </div>
     </section>
 
     <section class="panel" id="bilder">
       <h2>Bildergalerie</h2>
-
       <p class="muted">
-        Wähle eine Kategorie.
-        Es erscheinen nur Fotos, die im
-        Administratorbereich zugeordnet wurden.
+        Wähle eine Kategorie. Es erscheinen nur Fotos,
+        die im Administratorbereich zugeordnet wurden.
       </p>
 
       <div
@@ -373,48 +201,73 @@
         aria-label="Bilderkategorien">
       </div>
 
-      <p
-        class="muted"
-        id="galleryStatus"
-        role="status">
+      <p class="muted" id="galleryStatus" role="status">
         Bilder werden geladen ...
       </p>
 
       <div class="gallery" id="gallery"></div>
 
-      <button
-        id="more"
-        class="more"
-        type="button"
-        hidden>
+      <button id="more" class="more" type="button" hidden>
         Weitere Bilder anzeigen
       </button>
     </section>
 
     <section class="panel" id="kontakt">
       <h2>Kontakt</h2>
-
       <p class="preline" id="contact">
         Kontaktinformationen folgen.
       </p>
     </section>
   </main>
 
+  <!-- VERGRÖSSERTES BILD MIT DREHFUNKTION -->
+
   <dialog
     id="viewer"
     class="viewer"
-    aria-label="Foto vergrössert">
+    aria-label="Foto vergrössert und drehen">
 
-    <button id="closeViewer" type="button">
-      Schliessen
-    </button>
+    <div class="viewer-controls">
 
-    <img id="largePhoto" alt="Foto">
+      <button
+        id="rotateLeft"
+        type="button"
+        aria-label="Foto 90 Grad nach links drehen">
+        ↶ Links drehen
+      </button>
+
+      <button
+        id="rotateRight"
+        type="button"
+        aria-label="Foto 90 Grad nach rechts drehen">
+        ↷ Rechts drehen
+      </button>
+
+      <button id="resetRotation" type="button">
+        Zurücksetzen
+      </button>
+
+      <button
+        id="closeViewer"
+        type="button"
+        class="close-button">
+        ✕ Schliessen
+      </button>
+
+    </div>
+
+    <div class="viewer-photo-area" id="photoStage">
+      <img id="largePhoto" alt="Foto">
+    </div>
+
+    <p class="viewer-hint">
+      Du kannst das Bild auf dem Natel drehen.
+      Die Originaldatei bleibt unverändert.
+    </p>
   </dialog>
 
   <footer>
     <p id="footerName">Meine Webseite</p>
-
     <p>
       © <span id="year"></span>
       Alle Rechte vorbehalten.
@@ -437,7 +290,7 @@
       return el;
     };
 
-    // DIE ZEHN BILDERKATEGORIEN
+    // ALLE ZEHN KATEGORIEN
 
     const categories = [
       "Food",
@@ -466,11 +319,93 @@
     let loaded = false;
     let loadError = false;
 
+    // NEU: BILDDREHUNG
+
+    let rotation = 0;
+
+    // Das Bild wird so verkleinert, dass auch nach
+    // einer 90-Grad-Drehung nichts abgeschnitten wird.
+
+    function fitViewerPhoto() {
+      const img = $("largePhoto");
+      const stage = $("photoStage");
+
+      if (
+        !img.naturalWidth ||
+        !img.naturalHeight ||
+        !$("viewer").open
+      ) {
+        return;
+      }
+
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+
+      const quarterTurn =
+        Math.abs(rotation % 180) === 90;
+
+      const rotatedWidth =
+        quarterTurn ? h : w;
+
+      const rotatedHeight =
+        quarterTurn ? w : h;
+
+      const scale = Math.min(
+        stage.clientWidth / rotatedWidth,
+        stage.clientHeight / rotatedHeight,
+        1
+      );
+
+      img.style.width = w + "px";
+      img.style.height = h + "px";
+
+      img.style.transform =
+        `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
+    }
+
+    function turnPhoto(degrees) {
+      rotation =
+        (rotation + degrees + 360) % 360;
+
+      fitViewerPhoto();
+    }
+
+    $("largePhoto").addEventListener(
+      "load",
+      fitViewerPhoto
+    );
+
+    $("rotateLeft").addEventListener(
+      "click",
+      () => turnPhoto(-90)
+    );
+
+    $("rotateRight").addEventListener(
+      "click",
+      () => turnPhoto(90)
+    );
+
+    $("resetRotation").addEventListener(
+      "click",
+      () => {
+        rotation = 0;
+        fitViewerPhoto();
+      }
+    );
+
+    // Auch beim Drehen des ganzen Natels
+    // wird das Bild an den Bildschirm angepasst.
+
+    window.addEventListener(
+      "resize",
+      fitViewerPhoto
+    );
+
     $("year").textContent =
       new Date().getFullYear();
 
-    // NUR ZUGEORDNETE BILDER ANZEIGEN
-    // ORIGINALDATEINAMEN NICHT ANZEIGEN
+    // ÖFFENTLICHE BILDERGALERIE
+    // Nur Fotos mit gespeicherter Kategorie.
 
     function renderGallery() {
       const matching = images.filter(
@@ -499,27 +434,33 @@
         );
 
         const img = node("img");
-
         img.src = "/" + image.path;
         img.loading = "lazy";
-
         img.alt =
-          text(image.title).trim() ||
-          "Foto";
+          text(image.title).trim() || "Foto";
 
         button.append(img);
 
         button.addEventListener(
           "click",
           () => {
-            $("largePhoto").src =
-              "/" + image.path;
+            // Beim Öffnen eines neuen Fotos
+            // wird der Drehwinkel zurückgesetzt.
+
+            rotation = 0;
 
             $("largePhoto").alt =
               text(image.title).trim() ||
               "Foto";
 
+            $("largePhoto").src =
+              "/" + image.path;
+
             $("viewer").showModal();
+
+            requestAnimationFrame(
+              fitViewerPhoto
+            );
           }
         );
 
@@ -565,8 +506,7 @@
               ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
               : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
-      // KATEGORIE-BUTTONS OHNE ZAHLEN
-      // DAMIT ALLE IN EINE ZEILE PASSEN
+      // KATEGORIEN IN EINER ZEILE
 
       $("filters").replaceChildren();
 
@@ -585,7 +525,9 @@
 
         button.setAttribute(
           "aria-pressed",
-          String(category === selectedCategory)
+          String(
+            category === selectedCategory
+          )
         );
 
         button.addEventListener(
@@ -601,8 +543,6 @@
       }
     }
 
-    // MEHR BILDER ANZEIGEN
-
     $("more").addEventListener(
       "click",
       () => {
@@ -611,7 +551,7 @@
       }
     );
 
-    // VERGRÖSSERTE BILDER SCHLIESSEN
+    // VERGRÖSSERTES BILD SCHLIESSEN
 
     $("closeViewer").addEventListener(
       "click",
@@ -659,7 +599,10 @@
         article.append(
           node(
             "h3",
-            text(item.title, "Mitteilung")
+            text(
+              item.title,
+              "Mitteilung"
+            )
           )
         );
 
@@ -669,7 +612,9 @@
 
           const time = node(
             "time",
-            date.toLocaleDateString("de-CH")
+            date.toLocaleDateString(
+              "de-CH"
+            )
           );
 
           time.dateTime =
@@ -679,7 +624,10 @@
         }
 
         article.append(
-          node("p", text(item.body))
+          node(
+            "p",
+            text(item.body)
+          )
         );
 
         $("newsList").append(article);
@@ -694,7 +642,9 @@
         appApi,
         fs
       ] = await Promise.all([
-        import("./firebase-config.js"),
+        import(
+          "./firebase-config.js"
+        ),
 
         import(
           "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
@@ -708,12 +658,14 @@
       const app =
         appApi.getApps().length
           ? appApi.getApp()
-          : appApi.initializeApp(firebaseConfig);
+          : appApi.initializeApp(
+              firebaseConfig
+            );
 
       const db =
         fs.getFirestore(app);
 
-      // STARTSEITENTEXTE
+      // BEGRÜSSUNG UND ÜBER DIESE WEBSEITE
 
       fs.onSnapshot(
         fs.doc(
@@ -740,7 +692,10 @@
         },
 
         error =>
-          console.error("Texte:", error)
+          console.error(
+            "Texte:",
+            error
+          )
       );
 
       // EINSTELLUNGEN
@@ -760,8 +715,12 @@
             text(data.titel).trim() ||
             "Meine Webseite";
 
-          $("siteName").textContent = title;
-          $("footerName").textContent = title;
+          $("siteName").textContent =
+            title;
+
+          $("footerName").textContent =
+            title;
+
           document.title = title;
 
           $("contact").textContent =
@@ -781,13 +740,20 @@
       // NEWS
 
       fs.onSnapshot(
-        fs.collection(db, "news"),
+        fs.collection(
+          db,
+          "news"
+        ),
 
-        snapshot =>
-          renderNews(snapshot.docs),
+        snapshot => {
+          renderNews(snapshot.docs);
+        },
 
         error => {
-          console.error("News:", error);
+          console.error(
+            "News:",
+            error
+          );
 
           $("newsList").replaceChildren(
             node(
@@ -798,23 +764,26 @@
         }
       );
 
-      // ÖFFENTLICHE BILDERGALERIE
-      // NUR MIT GESPEICHERTER KATEGORIE
+      // BILDERGALERIE
+      // NUR EXPLIZIT ZUGEORDNETE FOTOS
 
       fs.onSnapshot(
-        fs.collection(db, "gallery"),
+        fs.collection(
+          db,
+          "gallery"
+        ),
 
         snapshot => {
           const items = snapshot.docs
             .map(doc => doc.data())
-
             .filter(
               data =>
                 typeof data.path ===
                   "string" &&
-                pathPattern.test(data.path)
+                pathPattern.test(
+                  data.path
+                )
             )
-
             .sort(
               (a, b) =>
                 (
@@ -831,20 +800,23 @@
 
           const seen = new Set();
 
-          images = items.filter(data => {
-            if (
-              !categories.includes(
-                data.category
-              ) ||
-              seen.has(data.path)
-            ) {
-              return false;
+          images = items.filter(
+            data => {
+              if (
+                !categories.includes(
+                  data.category
+                ) ||
+                seen.has(
+                  data.path
+                )
+              ) {
+                return false;
+              }
+
+              seen.add(data.path);
+              return true;
             }
-
-            seen.add(data.path);
-
-            return true;
-          });
+          );
 
           loaded = true;
           loadError = false;
