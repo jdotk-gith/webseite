@@ -25,33 +25,109 @@
     .muted { color: #64748b; }
     .preline { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-    /* ZEHN KATEGORIEN: AM COMPUTER EXAKT EINE ZEILE */
-    .filters { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 18px 0; }
-    .filters button { min-width: 0; padding: 9px 3px; background: #e2e8f0; color: #173450; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+    /* ZEHN KATEGORIEN AUF EINER ZEILE */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+      margin: 18px 0;
+    }
+    .filters button {
+      min-width: 0;
+      padding: 9px 3px;
+      background: #e2e8f0;
+      color: #173450;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      white-space: nowrap;
+    }
     .filters button.active { background: #2563eb; color: white; }
-    .filters button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-    /* HANDY/TABLET: EINE ZEILE, SEITLICH VERSCHIEBBAR */
-    @media (max-width: 950px) {
-      .filters { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
-      .filters button { flex: 0 0 auto; padding: 9px 13px; font-size: 14px; }
+    .filters button:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
     }
 
-    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .photo { border: 1px solid #d9e2ec; border-radius: 10px; overflow: hidden; margin: 0; background: #f9fbfd; }
-    .photo-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-    .photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
+    @media (max-width: 950px) {
+      .filters {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+      }
+      .filters button {
+        flex: 0 0 auto;
+        padding: 9px 13px;
+        font-size: 14px;
+      }
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .photo {
+      border: 1px solid #d9e2ec;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0;
+      background: #f9fbfd;
+    }
+    .photo-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      image-orientation: from-image;
+    }
     .photo figcaption { padding: 12px 14px; }
     .photo strong { display: block; }
-    .photo p { margin: 4px 0 0; font-size: 14px; color: #64748b; white-space: pre-wrap; }
-    .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-    .news article { padding: 17px; border: 1px solid #d9e2ec; background: #f9fbfd; border-radius: 10px; }
+    .photo p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #64748b;
+      white-space: pre-wrap;
+    }
+
+    .news {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 15px;
+    }
+    .news article {
+      padding: 17px;
+      border: 1px solid #d9e2ec;
+      background: #f9fbfd;
+      border-radius: 10px;
+    }
     .news h3 { margin: 0 0 6px; }
     .news time { color: #64748b; font-size: 13px; }
     .news p { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .more { display: block; margin: 20px auto 0; padding: 11px 18px; background: #2563eb; color: white; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+    .more {
+      display: block;
+      margin: 20px auto 0;
+      padding: 11px 18px;
+      background: #2563eb;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+    }
 
-    /* GROSSES FOTO: AUCH AUF DEM NATEL UM 90 GRAD DREHBAR */
+    /* AUTOMATISCHE ANPASSUNG BEIM DREHEN DES NATELS */
 
     .viewer {
       border: 0;
@@ -65,9 +141,12 @@
       background: #fff;
     }
 
-    .viewer::backdrop {
-      background: #000d;
+    .viewer[open] {
+      display: flex;
+      flex-direction: column;
     }
+
+    .viewer::backdrop { background: #000d; }
 
     .viewer-controls {
       display: flex;
@@ -94,19 +173,16 @@
       outline-offset: 2px;
     }
 
-    .viewer button:disabled {
-      opacity: .5;
-    }
-
-    .viewer button.close-button {
-      background: #64748b;
-    }
+    .viewer button:disabled { opacity: .5; }
+    .viewer button.close-button { background: #64748b; }
 
     .viewer-photo-area {
       position: relative;
       width: 100%;
       height: min(71vh, 720px);
       height: min(71dvh, 720px);
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: hidden;
       border-radius: 9px;
       background: #17202c;
@@ -120,7 +196,7 @@
       max-width: none;
       max-height: none;
       transform-origin: center center;
-      /* Drehwinkel und Skalierung werden dynamisch berechnet. */
+      image-orientation: from-image;
     }
 
     .viewer-hint {
@@ -130,13 +206,29 @@
       color: #64748b;
     }
 
-    [hidden] { display: none !important; }
+    /* QUERFORMAT AUF DEM NATEL */
 
-    footer {
-      text-align: center;
-      padding: 24px 12px;
+    @media (orientation: landscape) and (max-height: 600px) {
+      .viewer {
+        padding: 7px;
+        width: min(99vw, 1250px);
+        max-width: 99vw;
+        max-height: 99dvh;
+      }
+      .viewer-controls {
+        gap: 4px;
+        margin-bottom: 5px;
+      }
+      .viewer button {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .viewer-hint { display: none; }
+      .viewer-photo-area { height: 75dvh; }
     }
 
+    [hidden] { display: none !important; }
+    footer { text-align: center; padding: 24px 12px; }
     footer p { margin: 3px 0; }
 
     @media (max-width: 750px) {
@@ -169,7 +261,9 @@
   <section class="hero" id="start">
     <div class="wrap">
       <h1>Herzlich willkommen</h1>
-      <p class="preline" id="welcome">Willkommen auf meiner Webseite!</p>
+      <p class="preline" id="welcome">
+        Willkommen auf meiner Webseite!
+      </p>
     </div>
   </section>
 
@@ -207,7 +301,11 @@
 
       <div class="gallery" id="gallery"></div>
 
-      <button id="more" class="more" type="button" hidden>
+      <button
+        id="more"
+        class="more"
+        type="button"
+        hidden>
         Weitere Bilder anzeigen
       </button>
     </section>
@@ -220,7 +318,7 @@
     </section>
   </main>
 
-  <!-- VERGRÖSSERTES BILD MIT DREHFUNKTION -->
+  <!-- FOTOANSICHT MIT AUTOMATISCHER ANPASSUNG -->
 
   <dialog
     id="viewer"
@@ -228,7 +326,6 @@
     aria-label="Foto vergrössert und drehen">
 
     <div class="viewer-controls">
-
       <button
         id="rotateLeft"
         type="button"
@@ -253,7 +350,6 @@
         class="close-button">
         ✕ Schliessen
       </button>
-
     </div>
 
     <div class="viewer-photo-area" id="photoStage">
@@ -261,8 +357,8 @@
     </div>
 
     <p class="viewer-hint">
-      Du kannst das Bild auf dem Natel drehen.
-      Die Originaldatei bleibt unverändert.
+      Beim Drehen des Natels passt sich das Foto automatisch an.
+      Die Drehknöpfe sind bei Bedarf zusätzlich verfügbar.
     </p>
   </dialog>
 
@@ -289,8 +385,6 @@
       el.textContent = content;
       return el;
     };
-
-    // ALLE ZEHN KATEGORIEN
 
     const categories = [
       "Food",
@@ -319,12 +413,9 @@
     let loaded = false;
     let loadError = false;
 
-    // NEU: BILDDREHUNG
-
     let rotation = 0;
 
-    // Das Bild wird so verkleinert, dass auch nach
-    // einer 90-Grad-Drehung nichts abgeschnitten wird.
+    // FOTO AUTOMATISCH AN HOCH- UND QUERFORMAT ANPASSEN
 
     function fitViewerPhoto() {
       const img = $("largePhoto");
@@ -363,6 +454,8 @@
         `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
     }
 
+    // MANUELLE DREHUNG BEI BEDARF
+
     function turnPhoto(degrees) {
       rotation =
         (rotation + degrees + 360) % 360;
@@ -393,19 +486,62 @@
       }
     );
 
-    // Auch beim Drehen des ganzen Natels
-    // wird das Bild an den Bildschirm angepasst.
+    // AUTOMATISCHE ANPASSUNG BEIM DREHEN DES NATELS
+
+    let fitFrame = 0;
+
+    function scheduleFit() {
+      if (fitFrame) {
+        cancelAnimationFrame(fitFrame);
+      }
+
+      fitFrame = requestAnimationFrame(
+        () => {
+          fitFrame = 0;
+          fitViewerPhoto();
+        }
+      );
+    }
 
     window.addEventListener(
       "resize",
-      fitViewerPhoto
+      scheduleFit
     );
+
+    window.addEventListener(
+      "orientationchange",
+      scheduleFit
+    );
+
+    if (
+      window.screen?.orientation?.addEventListener
+    ) {
+      window.screen.orientation.addEventListener(
+        "change",
+        scheduleFit
+      );
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener(
+        "resize",
+        scheduleFit
+      );
+    }
+
+    if (
+      typeof ResizeObserver !== "undefined"
+    ) {
+      new ResizeObserver(
+        scheduleFit
+      ).observe($("photoStage"));
+    }
 
     $("year").textContent =
       new Date().getFullYear();
 
-    // ÖFFENTLICHE BILDERGALERIE
-    // Nur Fotos mit gespeicherter Kategorie.
+    // BILDERGALERIE
+    // NUR EXPLIZIT ZUGEORDNETE FOTOS
 
     function renderGallery() {
       const matching = images.filter(
@@ -444,9 +580,6 @@
         button.addEventListener(
           "click",
           () => {
-            // Beim Öffnen eines neuen Fotos
-            // wird der Drehwinkel zurückgesetzt.
-
             rotation = 0;
 
             $("largePhoto").alt =
@@ -458,9 +591,7 @@
 
             $("viewer").showModal();
 
-            requestAnimationFrame(
-              fitViewerPhoto
-            );
+            scheduleFit();
           }
         );
 
@@ -473,8 +604,9 @@
           text(image.description).trim();
 
         if (title || description) {
-          const caption =
-            node("figcaption");
+          const caption = node(
+            "figcaption"
+          );
 
           if (title) {
             caption.append(
@@ -505,8 +637,6 @@
             : matching.length
               ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
               : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
-
-      // KATEGORIEN IN EINER ZEILE
 
       $("filters").replaceChildren();
 
@@ -551,8 +681,6 @@
       }
     );
 
-    // VERGRÖSSERTES BILD SCHLIESSEN
-
     $("closeViewer").addEventListener(
       "click",
       () => $("viewer").close()
@@ -569,7 +697,7 @@
 
     renderGallery();
 
-    // NEWS ANZEIGEN
+    // NEWS
 
     function renderNews(documents) {
       $("newsList").replaceChildren();
@@ -624,17 +752,14 @@
         }
 
         article.append(
-          node(
-            "p",
-            text(item.body)
-          )
+          node("p", text(item.body))
         );
 
         $("newsList").append(article);
       }
     }
 
-    // FIREBASE VERBINDEN
+    // FIREBASE
 
     try {
       const [
@@ -665,7 +790,7 @@
       const db =
         fs.getFirestore(app);
 
-      // BEGRÜSSUNG UND ÜBER DIESE WEBSEITE
+      // TEXTE DER STARTSEITE
 
       fs.onSnapshot(
         fs.doc(
@@ -764,8 +889,7 @@
         }
       );
 
-      // BILDERGALERIE
-      // NUR EXPLIZIT ZUGEORDNETE FOTOS
+      // ÖFFENTLICHE BILDERGALERIE
 
       fs.onSnapshot(
         fs.collection(
@@ -776,6 +900,7 @@
         snapshot => {
           const items = snapshot.docs
             .map(doc => doc.data())
+
             .filter(
               data =>
                 typeof data.path ===
@@ -784,6 +909,7 @@
                   data.path
                 )
             )
+
             .sort(
               (a, b) =>
                 (
@@ -857,7 +983,6 @@
         )
       );
     }
-
   </script>
 </body>
 </html>
