@@ -1,981 +1,601 @@
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administration</title>
-
 <style>
-:root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #172338;
-  background: #f1f5f9;
-}
-
-* { box-sizing: border-box; }
-body { margin: 0; }
-
-header {
-  background: #172b4d;
-  color: white;
-  padding: 18px 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-header h1 {
-  font-size: 21px;
-  margin: 0;
-}
-
-header a { color: white; }
-
-main {
-  max-width: 1100px;
-  margin: 25px auto;
-  padding: 0 16px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 210px 1fr;
-  gap: 18px;
-}
-
-.sidebar, .panel {
-  background: white;
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 3px 15px #15223812;
-}
-
-.sidebar button {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  color: #172338;
-  margin: 3px 0;
-}
-
-.sidebar button.active {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-.panel { min-height: 400px; }
-
-button, .btn {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 14px;
-  background: #2563eb;
-  color: white;
-  cursor: pointer;
-  font: inherit;
-  text-decoration: none;
-  display: inline-block;
-}
-
-button:hover, .btn:hover {
-  filter: brightness(.95);
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.muted { color: #64748b; }
-.secondary { background: #64748b; }
-.danger { background: #b91c1c; }
-
-input, textarea, select {
-  display: block;
-  width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 11px;
-  font: inherit;
-  margin: 7px 0 15px;
-}
-
-textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-label {
-  font-weight: bold;
-  display: block;
-}
-
-section[hidden], div[hidden] {
-  display: none !important;
-}
-
-.item {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px;
-  margin: 12px 0;
-}
-
-.item p { white-space: pre-wrap; }
-
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.status {
-  padding: 12px;
-  border-radius: 8px;
-  background: #e2e8f0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.error {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.ok {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.small { font-size: 13px; }
-
-.thumb {
-  max-width: 120px;
-  max-height: 90px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-
-.row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-#gate {
-  max-width: 640px;
-  margin: 60px auto;
-  background: white;
-  padding: 28px;
-  border-radius: 14px;
-}
-
-#dashboard { display: none; }
-
-@media (max-width: 700px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .sidebar button { font-size: 14px; }
-  header { flex-wrap: wrap; }
-}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#edf2f7;color:#1d3045;font:16px/1.6 Arial,sans-serif}
+header{background:#173450;color:white;padding:18px}
+.top{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.top h1{margin:0;font-size:23px}.top a{color:white}
+main{max-width:1100px;margin:25px auto;padding:0 16px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #17345012}
+.gate{max-width:620px;margin:45px auto}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px}
+.menu button{width:100%;text-align:left;margin:4px 0;background:#e2e8f0;color:#173450}
+.menu button.active,.filterbar button.active{background:#2563eb;color:white}
+h2,h3{color:#173450}label{display:block;font-weight:bold;margin:13px 0 4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+textarea{min-height:100px;resize:vertical}input[readonly]{background:#f1f5f9}
+button{border:0;background:#2563eb;color:white;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#64748b}.danger{background:#b91c1c}.muted{color:#64748b}
+.status{background:#f1f5f9;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.actions,.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filterbar button{background:#e2e8f0;color:#173450}
+.item{border:1px solid #d9e2ec;border-radius:10px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
+.item p{margin:4px 0;white-space:pre-wrap}
+.photo-item{display:flex;gap:14px;align-items:flex-start}
+.photo-item img{width:110px;height:90px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.photo-item>div{min-width:0;flex:1}.small{font-size:13px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.menu{display:flex;flex-wrap:wrap;gap:6px}.menu button{width:auto}.photo-item{flex-wrap:wrap}}
 </style>
 </head>
-
 <body>
+<header><div class="top"><h1>Administration</h1><a href="/">Zur Startseite</a></div></header>
+<main>
+  <div id="gate" class="card gate">
+    <h2>Administrator-Anmeldung</h2>
+    <p id="gateStatus" class="status" role="status">Zugang wird geprüft ...</p>
+    <p><a href="/login.html">Zur Anmeldung</a></p>
+  </div>
+  <div id="dashboard" hidden>
+    <p><strong id="userName"></strong> <button id="logout" type="button" class="secondary">Abmelden</button></p>
+    <div class="layout">
+      <nav class="card menu" aria-label="Administrator-Menü">
+        <button type="button" class="active" data-tab="texte">Texte</button>
+        <button type="button" data-tab="bilder">Bilder</button>
+        <button type="button" data-tab="news">News</button>
+        <button type="button" data-tab="benutzer">Benutzer</button>
+        <button type="button" data-tab="einstellungen">Einstellungen</button>
+      </nav>
+      <div class="card">
+        <p id="status" class="status" role="status" aria-live="polite">Bereit.</p>
 
-<header>
-  <h1>Administration</h1>
-  <a href="/">Zur Startseite</a>
-</header>
+        <section id="tab-texte">
+          <h2>Texte bearbeiten</h2>
+          <form id="textForm">
+            <label for="welcome">Begrüssungstext</label><textarea id="welcome"></textarea>
+            <label for="intro">Über diese Webseite</label><textarea id="intro"></textarea>
+            <p><button type="submit">Texte speichern</button></p>
+          </form>
+        </section>
 
-<div id="gate">
-  <h2>Zugriff wird geprüft</h2>
+        <section id="tab-bilder" hidden>
+          <h2>Bilder verwalten</h2>
+          <p>Hier siehst du die Originaldateinamen. <strong>Nur Fotos mit einer gespeicherten Kategorie werden öffentlich angezeigt.</strong></p>
+          <p class="muted">Bilder auf GitHub in <code>webseite/bilder/</code> hochladen.
+          Nummeriere <strong>über alle Ordner hinweg</strong> fortlaufend: <code>Bild1.jpg</code>,
+          <code>Bild2.jpg</code>, <code>Bild3.jpg</code> usw. Jeder Ordner darf mit einer anderen Nummer beginnen.
+          Danach auf «Fotos neu einlesen» klicken.</p>
+          <form id="imageForm">
+            <label for="imagePath">Originaldatei (nur im Admin sichtbar)</label>
+            <input id="imagePath" readonly required placeholder="Unten ein Foto mit Bearbeiten auswählen">
+            <label for="imageCategory">Kategorie / Veröffentlichung</label>
+            <select id="imageCategory">
+              <option value="">Nicht zugeordnet – öffentlich unsichtbar</option>
+              <option value="Food">Food</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Citys">City’s</option>
+              <option value="Comics">Comics</option>
+              <option value="Nature">Nature</option>
+              <option value="Art">Art</option>
+              <option value="Sport">Sport</option>
+              <option value="Animals">Animals</option>
+              <option value="Jokes">Jokes</option>
+              <option value="Diverses">Diverses</option>
+            </select>
+            <label for="imageTitle">Öffentlicher Bildtitel (optional)</label>
+            <input id="imageTitle" maxlength="150" placeholder="Zum Beispiel: Ein lustiger Moment">
+            <label for="imageDescription">Öffentliche Beschreibung (optional)</label>
+            <textarea id="imageDescription" maxlength="3000"></textarea>
+            <div class="actions">
+              <button type="submit">Kategorie und Beschreibung speichern</button>
+              <button id="hideImage" type="button" class="danger">Zuordnung entfernen</button>
+              <button id="imageReset" type="button" class="secondary">Auswahl aufheben</button>
+            </div>
+          </form>
+          <h3>Fotos auf GitHub</h3>
+          <p id="photoStatus" class="muted" role="status">Fotos werden beim Öffnen gesucht.</p>
+          <p id="numberStatus" class="muted" role="status"></p>
+          <div class="filterbar">
+            <button type="button" class="active" data-photo-filter="unassigned">Nicht zugeordnet</button>
+            <button type="button" data-photo-filter="assigned">Zugeordnet</button>
+            <button type="button" data-photo-filter="all">Alle im Admin</button>
+          </div>
+          <button type="button" id="reloadImages" class="secondary">Fotos neu einlesen</button>
+          <div id="images"></div>
+          <button type="button" id="moreAdminImages" class="secondary" hidden>Weitere Fotos anzeigen</button>
 
-  <p id="gateMessage" class="status" role="status">
-    Firebase wird geladen ...
-  </p>
+          <div class="item">
+            <h3>Nach einer Umbenennung: Bildzuordnung übertragen</h3>
+            <p class="muted">Wenn du eine Bilddatei auf GitHub umbenannt hast, kannst du hier
+            ihre bestehende Kategorie, ihren Titel und ihre Beschreibung dem neuen Pfad zuordnen.
+            Dabei werden keine Dateien verändert.</p>
+            <label for="oldPhotoPath">Alter Dateipfad (auf GitHub nicht mehr vorhanden)</label>
+            <select id="oldPhotoPath"></select>
+            <label for="newPhotoPath">Neuer Dateipfad (auf GitHub vorhanden)</label>
+            <select id="newPhotoPath"></select>
+            <p><button type="button" id="migratePhoto" class="secondary">Gespeicherte Zuordnung übertragen</button></p>
+            <p class="muted" id="migrationStatus"></p>
+          </div>
+        </section>
 
-  <a class="btn" href="/login.html">
-    Zur Anmeldung
-  </a>
-</div>
+        <section id="tab-news" hidden>
+          <h2>News verwalten</h2>
+          <form id="newsForm">
+            <input id="newsId" type="hidden">
+            <label for="newsTitle">Titel</label><input id="newsTitle" required maxlength="160">
+            <label for="newsBody">Mitteilung</label><textarea id="newsBody" required></textarea>
+            <div class="actions"><button type="submit">News speichern</button>
+              <button type="button" id="newsReset" class="secondary">Neue Eingabe</button></div>
+          </form>
+          <h3>Gespeicherte News</h3><div id="newsItems"></div>
+        </section>
 
-<main id="dashboard">
+        <section id="tab-benutzer" hidden>
+          <h2>Benutzerrollen</h2>
+          <p class="muted">Konten und Passwörter verwaltest du weiterhin in Firebase Authentication.
+          Hier siehst du die Rollen aus Firestore.</p>
+          <button type="button" id="reloadUsers">Benutzer neu laden</button>
+          <div id="users"></div>
+        </section>
 
-  <p class="row">
-    <strong id="who"></strong>
-    <button id="logout" class="secondary">
-      Abmelden
-    </button>
-  </p>
-
-  <div class="layout">
-
-    <nav class="sidebar" aria-label="Administration">
-      <button type="button" data-tab="texte" class="active">
-        📝 Texte
-      </button>
-
-      <button type="button" data-tab="bilder">
-        🖼️ Bilder
-      </button>
-
-      <button type="button" data-tab="news">
-        📰 News
-      </button>
-
-      <button type="button" data-tab="benutzer">
-        👥 Benutzer
-      </button>
-
-      <button type="button" data-tab="einstellungen">
-        ⚙️ Einstellungen
-      </button>
-    </nav>
-
-    <div class="panel">
-
-      <div id="notice" class="status" role="status"
-           aria-live="polite">
-        Bereit.
+        <section id="tab-einstellungen" hidden>
+          <h2>Einstellungen</h2>
+          <form id="settingsForm">
+            <label for="siteTitle">Webseitentitel</label><input id="siteTitle" maxlength="120">
+            <label for="contact">Kontaktinformationen</label><textarea id="contact"></textarea>
+            <p><button type="submit">Einstellungen speichern</button></p>
+          </form>
+        </section>
       </div>
-
-      <!-- TEXTE -->
-      <section id="tab-texte">
-        <h2>Texte bearbeiten</h2>
-
-        <p class="muted">
-          Der Begrüssungstext wird in
-          content/homepage gespeichert.
-          Weitere Texte werden ebenfalls dort gespeichert.
-        </p>
-
-        <form id="textForm">
-          <label for="welcome">Begrüssungstext</label>
-          <textarea id="welcome"></textarea>
-
-          <label for="intro">Einleitungstext</label>
-          <textarea id="intro"></textarea>
-
-          <button type="submit">
-            Texte speichern
-          </button>
-        </form>
-      </section>
-
-      <!-- BILDER -->
-      <section id="tab-bilder" hidden>
-        <h2>Bildergalerie</h2>
-
-        <p class="muted">
-          Hier verwaltest du Bildinformationen.
-          Die Bilddateien liegen weiterhin auf GitHub
-          und werden durch dieses Dashboard nicht
-          hochgeladen oder gelöscht.
-        </p>
-
-        <form id="imageForm">
-          <label for="imagePath">
-            Bildpfad auf deiner Webseite
-          </label>
-
-          <input id="imagePath"
-                 placeholder="bilder/beispiel.jpg"
-                 required>
-
-          <label for="imageTitle">Bildtitel</label>
-          <input id="imageTitle" required>
-
-          <label for="imageDescription">
-            Beschreibung
-          </label>
-
-          <textarea id="imageDescription"></textarea>
-
-          <button type="submit">
-            Bildinformation hinzufügen
-          </button>
-        </form>
-
-        <div id="imageList"></div>
-      </section>
-
-      <!-- NEWS -->
-      <section id="tab-news" hidden>
-        <h2>News verwalten</h2>
-
-        <form id="newsForm">
-          <input type="hidden" id="newsId">
-
-          <label for="newsTitle">Titel</label>
-          <input id="newsTitle" required maxlength="160">
-
-          <label for="newsBody">Mitteilung</label>
-          <textarea id="newsBody" required></textarea>
-
-          <button type="submit">
-            News speichern
-          </button>
-
-          <button type="button"
-                  class="secondary"
-                  id="newsCancel">
-            Eingabe leeren
-          </button>
-        </form>
-
-        <h3>Gespeicherte News</h3>
-        <div id="newsList"></div>
-      </section>
-
-      <!-- BENUTZER -->
-      <section id="tab-benutzer" hidden>
-        <h2>Benutzer</h2>
-
-        <p class="muted">
-          Die Benutzerrollen aus Firestore
-          werden hier angezeigt.
-          E-Mail-Adressen sind in diesen
-          Rollendokumenten nicht enthalten.
-          Konten verwaltest du weiterhin
-          in Firebase Authentication.
-        </p>
-
-        <button id="reloadUsers" type="button">
-          Benutzer neu laden
-        </button>
-
-        <div id="userList"></div>
-      </section>
-
-      <!-- EINSTELLUNGEN -->
-      <section id="tab-einstellungen" hidden>
-        <h2>Einstellungen</h2>
-
-        <form id="settingsForm">
-          <label for="siteTitle">Webseitentitel</label>
-          <input id="siteTitle" maxlength="120">
-
-          <label for="contact">
-            Kontaktinformation
-          </label>
-
-          <textarea id="contact"></textarea>
-
-          <button type="submit">
-            Einstellungen speichern
-          </button>
-        </form>
-
-        <p class="muted small">
-          Diese Werte werden in Firestore gespeichert.
-          Deine index.html muss sie separat auslesen,
-          bevor sie auf der öffentlichen Webseite erscheinen.
-        </p>
-      </section>
-
     </div>
   </div>
 </main>
 
 <script type="module">
-
-// WICHTIG:
-// Falls deine login.html einen anderen apiKey verwendet,
-// übernimm die funktionierende Konfiguration von dort.
-
-const firebaseConfig = {
-  apiKey: "AIzaSyD4jMTeAzdFjt1gQ26e4dIjD9Fq_OX6UiQ",
-  authDomain: "jdotk-webseite.firebaseapp.com",
-  projectId: "jdotk-webseite",
-  storageBucket: "jdotk-webseite.firebasestorage.app",
-  messagingSenderId: "1015775184620",
-  appId: "1:1015775184620:web:6e8aa8b627eb1d7907c7c9"
+const $ = id => document.getElementById(id);
+const text = (value, fallback = "") => typeof value === "string" ? value : fallback;
+const node = (tag, value = "") => {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  return element;
 };
 
-const $ = id => document.getElementById(id);
+const categories = [
+  "Food", "Drinks", "Citys", "Comics", "Nature",
+  "Art", "Sport", "Animals", "Jokes", "Diverses"
+];
+const displayName = category => category === "Citys" ? "City’s" : category;
+const imagePattern =
+  /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
 
-const gate = $("gate");
-const dashboard = $("dashboard");
+// Öffentliche Dateiliste deines GitHub-Repositories.
+// Anders als die alte Bildsuche wird NICHT pro Ordner bei Bild1 begonnen.
+const githubTreeUrl =
+  "https://api.github.com/repos/jdotk-gith/webseite/git/trees/main?recursive=1";
 
-function notice(msg, error = false) {
-  $("notice").textContent = msg;
+let auth, authApi, fs, db;
+let isAdmin = false;
+let photos = [];
+let photosLoaded = false;
+let metadata = new Map();
+let photoFilter = "unassigned";
+let photoLimit = 30;
 
-  $("notice").className =
-    "status " + (error ? "error" : "ok");
+function report(message, error = false) {
+  $("status").textContent = message;
+  $("status").style.color = error ? "#b91c1c" : "#166534";
 }
-
-function gateStatus(msg, error = false) {
-  $("gateMessage").textContent = msg;
-
-  $("gateMessage").className =
-    "status " + (error ? "error" : "");
+function requireAdmin() {
+  if (!isAdmin || !auth?.currentUser)
+    throw new Error("Administrator-Anmeldung erforderlich.");
 }
-
-function el(tag, text) {
-  const n = document.createElement(tag);
-
-  if (text !== undefined) {
-    n.textContent = text;
-  }
-
-  return n;
-}
-
-function empty(node) {
-  node.replaceChildren();
-}
-
-function addAction(parent, label, handler, danger = false) {
-  const b = el("button", label);
-
-  b.type = "button";
-
-  if (danger) {
-    b.className = "danger";
-  }
-
-  b.addEventListener("click", handler);
-  parent.append(b);
-}
-
-let auth;
-let db;
-let fs;
-let authLib;
-let allowed = false;
-
-function assertAdmin() {
-  if (!allowed || !auth.currentUser) {
-    throw new Error(
-      "Kein Administratorzugriff. Bitte neu anmelden."
-    );
-  }
-}
-
-// TEXTE LADEN
-async function loadText() {
-  const s = await fs.getDoc(
-    fs.doc(db, "content", "homepage")
-  );
-
-  const d = s.exists() ? s.data() : {};
-
-  $("welcome").value =
-    typeof d.begrussung === "string"
-      ? d.begrussung
-      : "";
-
-  $("intro").value =
-    typeof d.einleitung === "string"
-      ? d.einleitung
-      : "";
-}
-
-// EINSTELLUNGEN LADEN
-async function loadSettings() {
-  const s = await fs.getDoc(
-    fs.doc(db, "content", "settings")
-  );
-
-  const d = s.exists() ? s.data() : {};
-
-  $("siteTitle").value =
-    typeof d.titel === "string" ? d.titel : "";
-
-  $("contact").value =
-    typeof d.kontakt === "string" ? d.kontakt : "";
-}
-
-// BENUTZER LADEN
-async function loadUsers() {
-  assertAdmin();
-
-  const snap = await fs.getDocs(
-    fs.collection(db, "users")
-  );
-
-  const target = $("userList");
-  empty(target);
-
-  if (snap.empty) {
-    target.append(
-      el("p", "Keine Rollendokumente gefunden.")
-    );
-    return;
-  }
-
-  snap.forEach(d => {
-    const item = el("div");
-    item.className = "item";
-
-    item.append(
-      el("strong", "UID: " + d.id),
-      el("p", "Rolle: " + (d.data().role || "unbekannt"))
-    );
-
-    target.append(item);
-  });
-}
-
-// BILDER LADEN
-async function loadImages() {
-  assertAdmin();
-
-  const snap = await fs.getDocs(
-    fs.collection(db, "gallery")
-  );
-
-  const target = $("imageList");
-  empty(target);
-
-  if (snap.empty) {
-    target.append(
-      el("p", "Noch keine Bildinformationen gespeichert.")
-    );
-    return;
-  }
-
-  snap.forEach(d => {
-    const x = d.data();
-    const item = el("div");
-
-    item.className = "item";
-
-    item.append(
-      el("strong", x.title || "Ohne Titel"),
-      el("p", x.path || ""),
-      el("p", x.description || "")
-    );
-
-    if (
-      typeof x.path === "string" &&
-      /^bilder\/[a-zA-Z0-9_./-]+\.(jpg|jpeg|png|webp|gif)$/i.test(x.path) &&
-      !x.path.includes("..")
-    ) {
-      const img = el("img");
-
-      img.src = "/" + x.path;
-      img.alt = x.title || "";
-      img.className = "thumb";
-
-      item.append(img);
-    }
-
-    addAction(
-      item,
-      "Eintrag löschen",
-      async () => {
-        if (!confirm(
-          "Bildinformation wirklich löschen? " +
-          "Die GitHub-Datei bleibt erhalten."
-        )) {
-          return;
-        }
-
-        try {
-          assertAdmin();
-
-          await fs.deleteDoc(
-            fs.doc(db, "gallery", d.id)
-          );
-
-          notice("Bildinformation gelöscht.");
-          await loadImages();
-
-        } catch (e) {
-          notice(e.message, true);
-        }
-      },
-      true
-    );
-
-    target.append(item);
-  });
-}
-
-// NEWS LADEN
-async function loadNews() {
-  assertAdmin();
-
-  const snap = await fs.getDocs(
-    fs.collection(db, "news")
-  );
-
-  const target = $("newsList");
-  empty(target);
-
-  if (snap.empty) {
-    target.append(
-      el("p", "Noch keine News vorhanden.")
-    );
-    return;
-  }
-
-  const rows = snap.docs.sort(
-    (a, b) =>
-      (b.data().createdAt?.seconds || 0) -
-      (a.data().createdAt?.seconds || 0)
-  );
-
-  for (const d of rows) {
-    const x = d.data();
-    const item = el("div");
-
-    item.className = "item";
-
-    item.append(
-      el("h3", x.title || "Ohne Titel"),
-      el("p", x.body || "")
-    );
-
-    addAction(
-      item,
-      "Bearbeiten",
-      () => {
-        $("newsId").value = d.id;
-        $("newsTitle").value = x.title || "";
-        $("newsBody").value = x.body || "";
-        $("newsTitle").focus();
-      }
-    );
-
-    addAction(
-      item,
-      "Löschen",
-      async () => {
-        if (!confirm("Diese News wirklich löschen?")) {
-          return;
-        }
-
-        try {
-          assertAdmin();
-
-          await fs.deleteDoc(
-            fs.doc(db, "news", d.id)
-          );
-
-          notice("News gelöscht.");
-          await loadNews();
-
-        } catch (e) {
-          notice(e.message, true);
-        }
-      },
-      true
-    );
-
-    target.append(item);
-  }
-}
-
-// SPEICHERFUNKTION MIT FEHLERANZEIGE
-async function run(fn) {
+async function run(action, success) {
   try {
-    assertAdmin();
-
-    notice("Bitte warten ...");
-
-    await fn();
-
-    notice("Erfolgreich gespeichert.");
-
-  } catch (e) {
-    notice("Fehler: " + e.message, true);
+    requireAdmin();
+    report("Bitte warten ...");
+    const result = await action();
+    if (result !== false) report(success);
+  } catch (error) {
+    console.error(error);
+    report("Fehler: " + error.message, true);
   }
 }
+function categoryFor(path) {
+  const category = metadata.get(path)?.data.category;
+  return categories.includes(category) ? category : "";
+}
+function photoNumber(path) {
+  const match = path.match(/\/Bild([1-9]\d*)\.jpg$/);
+  return match ? Number(match[1]) : 0;
+}
 
-// FIREBASE STARTEN
+// ALLE BILDER AUF GITHUB LADEN – AUCH BILD27.JPG OHNE BILD1.JPG IM ORDNER
+async function discoverPhotos(force = false) {
+  if (photosLoaded && !force) return;
+  $("photoStatus").textContent = "Bilddateien werden über GitHub eingelesen ...";
+
+  const response = await fetch(githubTreeUrl, {
+    cache: "no-store",
+    headers: { Accept: "application/vnd.github+json" }
+  });
+  if (!response.ok) {
+    throw new Error("GitHub-Dateiliste nicht erreichbar (HTTP " + response.status + ").");
+  }
+  const result = await response.json();
+  if (!Array.isArray(result.tree) || result.truncated) {
+    throw new Error("GitHub hat keine vollständige Dateiliste geliefert.");
+  }
+
+  const found = result.tree
+    .filter(entry => entry.type === "blob" &&
+      typeof entry.path === "string" && imagePattern.test(entry.path))
+    .map(entry => ({ path: entry.path, number: photoNumber(entry.path) }))
+    .sort((a, b) => a.number - b.number || a.path.localeCompare(b.path, "de-CH"));
+
+  photos = found;
+  photosLoaded = true;
+  $("photoStatus").textContent = `${photos.length} Bilddateien auf GitHub gefunden.`;
+
+  const numbers = new Map();
+  let highest = 0;
+  for (const photo of photos) {
+    numbers.set(photo.number, (numbers.get(photo.number) || 0) + 1);
+    highest = Math.max(highest, photo.number);
+  }
+  const duplicates = [...numbers.entries()]
+    .filter(([, count]) => count > 1).map(([n]) => `Bild${n}.jpg`);
+  const missingCount = highest - numbers.size;
+  $("numberStatus").textContent =
+    `Nächste Bildnummer: Bild${highest + 1}.jpg. ` +
+    (missingCount ? `${missingCount} Nummer(n) fehlen. ` : "Keine Nummernlücken. ") +
+    (duplicates.length ? `Doppelte Nummern: ${duplicates.join(", ")}.` : "Keine doppelten Nummern.");
+}
+
+// KATEGORIEN, TITEL UND BESCHREIBUNGEN AUS FIREBASE LADEN
+async function loadMetadata() {
+  requireAdmin();
+  const snapshot = await fs.getDocs(fs.collection(db, "gallery"));
+  const documents = snapshot.docs.slice().sort((a, b) =>
+    (b.data().updatedAt?.seconds || b.data().createdAt?.seconds || 0) -
+    (a.data().updatedAt?.seconds || a.data().createdAt?.seconds || 0));
+  metadata = new Map();
+  for (const document of documents) {
+    const data = document.data();
+    if (typeof data.path === "string" && !metadata.has(data.path))
+      metadata.set(data.path, { id: document.id, data });
+  }
+}
+function clearPhotoForm() {
+  $("imageForm").reset();
+  $("imagePath").value = "";
+}
+function editPhoto(photo) {
+  const data = metadata.get(photo.path)?.data || {};
+  $("imagePath").value = photo.path;
+  $("imageCategory").value = categoryFor(photo.path);
+  $("imageTitle").value = text(data.title);
+  $("imageDescription").value = text(data.description);
+  $("imageForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("imageCategory").focus({ preventScroll: true });
+}
+function showPhotos() {
+  $("images").replaceChildren();
+  const filtered = photos.filter(photo => {
+    const assigned = Boolean(categoryFor(photo.path));
+    return photoFilter === "all" ||
+      (photoFilter === "assigned" ? assigned : !assigned);
+  });
+  for (const photo of filtered.slice(0, photoLimit)) {
+    const data = metadata.get(photo.path)?.data || {};
+    const category = categoryFor(photo.path);
+    const article = node("article"); article.className = "item photo-item";
+    const image = node("img");
+    image.src = "/" + photo.path;
+    image.alt = "Vorschau";
+    image.loading = "lazy";
+    const content = node("div");
+    content.append(
+      node("strong", photo.path.split("/").pop()),
+      node("p", category ? "Zugeordnet: " + displayName(category) :
+        "Nicht zugeordnet – öffentlich unsichtbar")
+    );
+    const path = node("p", "GitHub-Pfad: " + photo.path);
+    path.className = "muted small";
+    content.append(path);
+    if (text(data.title).trim()) content.append(node("p", "Titel: " + data.title));
+    if (text(data.description).trim()) content.append(node("p", data.description));
+    const button = node("button", "Bearbeiten");
+    button.type = "button";
+    button.addEventListener("click", () => editPhoto(photo));
+    content.append(button);
+    article.append(image, content);
+    $("images").append(article);
+  }
+  if (!filtered.length) $("images").append(node("p", "Keine Fotos in dieser Auswahl."));
+  $("moreAdminImages").hidden = filtered.length <= photoLimit;
+}
+
+// BEIM UMBENENNEN EINES FOTOS DIE ALTE ZUORDNUNG ERHALTEN
+function showPathMigration() {
+  const existingPaths = new Set(photos.map(photo => photo.path));
+  const missing = [...metadata.entries()]
+    .filter(([path]) => imagePattern.test(path) && !existingPaths.has(path))
+    .sort(([a], [b]) => a.localeCompare(b, "de-CH"));
+  const available = photos.filter(photo => !metadata.has(photo.path));
+  $("oldPhotoPath").replaceChildren(new Option("Alten Bildpfad auswählen", ""));
+  $("newPhotoPath").replaceChildren(new Option("Neuen Bildpfad auswählen", ""));
+  for (const [path, record] of missing) {
+    const title = text(record.data.title).trim();
+    $("oldPhotoPath").append(new Option(path + (title ? " – " + title : ""), path));
+  }
+  for (const photo of available)
+    $("newPhotoPath").append(new Option(photo.path, photo.path));
+  $("migratePhoto").disabled = !missing.length || !available.length;
+  $("migrationStatus").textContent = missing.length
+    ? `${missing.length} gespeicherte Bildzuordnung(en) ohne passende Datei gefunden.`
+    : "Keine alten Bildpfade ohne Datei gefunden.";
+}
+async function loadImages(force = false) {
+  requireAdmin();
+  await Promise.all([loadMetadata(), discoverPhotos(force)]);
+  showPhotos();
+  showPathMigration();
+}
+
+async function loadTexts() {
+  const snapshot = await fs.getDoc(fs.doc(db, "content", "homepage"));
+  $("welcome").value = text(snapshot.data()?.begrussung);
+  $("intro").value = text(snapshot.data()?.einleitung);
+}
+async function loadSettings() {
+  const snapshot = await fs.getDoc(fs.doc(db, "content", "settings"));
+  $("siteTitle").value = text(snapshot.data()?.titel);
+  $("contact").value = text(snapshot.data()?.kontakt);
+}
+async function loadNews() {
+  requireAdmin();
+  const snapshot = await fs.getDocs(fs.collection(db, "news"));
+  $("newsItems").replaceChildren();
+  const docs = snapshot.docs.slice().sort((a, b) =>
+    (b.data().createdAt?.seconds || 0) - (a.data().createdAt?.seconds || 0));
+  for (const document of docs) {
+    const data = document.data();
+    const article = node("article"); article.className = "item";
+    article.append(node("strong", text(data.title)), node("p", text(data.body)));
+    const actions = node("div"); actions.className = "actions";
+    const edit = node("button", "Bearbeiten"); edit.type = "button";
+    edit.addEventListener("click", () => {
+      $("newsId").value = document.id;
+      $("newsTitle").value = text(data.title);
+      $("newsBody").value = text(data.body);
+      $("newsTitle").focus();
+    });
+    const remove = node("button", "Löschen");
+    remove.type = "button"; remove.className = "danger";
+    remove.addEventListener("click", () => {
+      if (!confirm("Diese News wirklich löschen?")) return;
+      run(async () => {
+        await fs.deleteDoc(fs.doc(db, "news", document.id));
+        await loadNews();
+      }, "News gelöscht.");
+    });
+    actions.append(edit, remove);
+    article.append(actions);
+    $("newsItems").append(article);
+  }
+  if (snapshot.empty)
+    $("newsItems").append(node("p", "Noch keine News vorhanden."));
+}
+async function loadUsers() {
+  requireAdmin();
+  const snapshot = await fs.getDocs(fs.collection(db, "users"));
+  $("users").replaceChildren();
+  snapshot.forEach(document => {
+    const article = node("div"); article.className = "item";
+    article.append(node("p", "Benutzer-ID: " + document.id),
+                   node("p", "Rolle: " + text(document.data().role)));
+    $("users").append(article);
+  });
+}
+
+// SCHALTFLÄCHEN
+$("imageReset").addEventListener("click", clearPhotoForm);
+$("reloadImages").addEventListener("click", () =>
+  run(() => loadImages(true), "Fotoliste neu eingelesen."));
+$("moreAdminImages").addEventListener("click", () => {
+  photoLimit += 30;
+  showPhotos();
+});
+$("newsReset").addEventListener("click", () => $("newsForm").reset());
+$("reloadUsers").addEventListener("click", () =>
+  run(loadUsers, "Benutzer neu geladen."));
+
+document.querySelectorAll("[data-photo-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    photoFilter = button.dataset.photoFilter;
+    photoLimit = 30;
+    document.querySelectorAll("[data-photo-filter]").forEach(other =>
+      other.classList.toggle("active", other === button));
+    showPhotos();
+  });
+});
+
+$("migratePhoto").addEventListener("click", () => {
+  const oldPath = $("oldPhotoPath").value;
+  const newPath = $("newPhotoPath").value;
+  if (oldPath && newPath && !confirm(
+    `Gespeicherte Bildzuordnung von ${oldPath} nach ${newPath} übertragen?`
+  )) return;
+  run(async () => {
+    const record = metadata.get(oldPath);
+    if (!record || !imagePattern.test(newPath))
+      throw new Error("Bitte einen alten und einen neuen Bildpfad auswählen.");
+    if (photos.some(photo => photo.path === oldPath))
+      throw new Error("Die alte Datei existiert noch. Keine Übertragung notwendig.");
+    if (!photos.some(photo => photo.path === newPath) || metadata.has(newPath))
+      throw new Error("Der neue Bildpfad fehlt oder hat bereits eine Zuordnung.");
+    await fs.updateDoc(fs.doc(db, "gallery", record.id), {
+      path: newPath,
+      updatedAt: fs.serverTimestamp()
+    });
+    await loadImages();
+  }, "Bildzuordnung mit Titel und Beschreibung übertragen.");
+});
+
+// FIREBASE UND ANMELDUNG
 try {
-  const [appLib, a, f] = await Promise.all([
-    import(
-      "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
-    ),
-
-    import(
-      "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"
-    ),
-
-    import(
-      "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
-    )
+  const [{ firebaseConfig }, appApi, firebaseAuth, firestore] = await Promise.all([
+    import("./firebase-config.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
   ]);
+  authApi = firebaseAuth;
+  fs = firestore;
+  const app = appApi.getApps().length ? appApi.getApp() : appApi.initializeApp(firebaseConfig);
+  auth = authApi.getAuth(app);
+  db = fs.getFirestore(app);
 
-  authLib = a;
-  fs = f;
-
-  const app = appLib.initializeApp(firebaseConfig);
-
-  auth = a.getAuth(app);
-  db = f.getFirestore(app);
-
-  // ADMINISTRATOR PRÜFEN
-  a.onAuthStateChanged(auth, async user => {
-    allowed = false;
-
-    dashboard.style.display = "none";
-    gate.style.display = "block";
-
+  authApi.onAuthStateChanged(auth, async user => {
+    isAdmin = false;
+    $("dashboard").hidden = true;
+    $("gate").hidden = false;
     if (!user) {
-      gateStatus(
-        "Nicht angemeldet. Bitte zuerst anmelden."
-      );
+      $("gateStatus").textContent = "Nicht angemeldet. Bitte zuerst login.html öffnen und anmelden.";
       return;
     }
-
-    gateStatus(
-      "Administratorrolle wird geprüft ..."
-    );
-
+    $("gateStatus").textContent = "Administratorrolle wird geprüft ...";
     try {
-      const role = await fs.getDoc(
-        fs.doc(db, "users", user.uid)
-      );
-
-      if (
-        !role.exists() ||
-        role.data().role !== "admin"
-      ) {
-        gateStatus(
-          "Zugriff verweigert: " +
-          "Dieses Konto ist kein Administrator.",
-          true
-        );
-
+      const role = await fs.getDoc(fs.doc(db, "users", user.uid));
+      if (auth.currentUser?.uid !== user.uid) return;
+      if (!role.exists() || role.data().role !== "admin") {
+        $("gateStatus").textContent = "Zugriff verweigert: Dieses Konto hat nicht die Rolle admin.";
         return;
       }
-
-      allowed = true;
-
-      $("who").textContent =
-        "Angemeldet: " + (user.email || user.uid);
-
-      await Promise.all([
-        loadText(),
-        loadSettings()
-      ]);
-
-      dashboard.style.display = "block";
-      gate.style.display = "none";
-
-      notice("Administratorzugriff bestätigt.");
-
-    } catch (e) {
-      allowed = false;
-
-      gateStatus(
-        "Prüfung fehlgeschlagen: " + e.message,
-        true
-      );
+      isAdmin = true;
+      $("userName").textContent = "Angemeldet: " + (user.email || "Administrator");
+      $("gate").hidden = true;
+      $("dashboard").hidden = false;
+      report("Administratorzugriff bestätigt.");
+      try { await loadTexts(); }
+      catch (error) { report("Texte konnten nicht geladen werden: " + error.message, true); }
+    } catch (error) {
+      $("gateStatus").textContent = "Zugriffsprüfung fehlgeschlagen: " + error.message;
     }
+  }, error => {
+    $("gateStatus").textContent = "Anmeldung fehlgeschlagen: " + error.message;
   });
 
-  // ABMELDEN
   $("logout").addEventListener("click", async () => {
-    allowed = false;
-
-    await a.signOut(auth);
-
+    isAdmin = false;
+    await authApi.signOut(auth);
     location.href = "/login.html";
   });
 
-  // MENÜSTEUERUNG
-  document.querySelectorAll("[data-tab]").forEach(
-    button => button.addEventListener(
-      "click",
-      async () => {
-
-        document.querySelectorAll("[data-tab]").forEach(
-          b => b.classList.toggle(
-            "active",
-            b === button
-          )
-        );
-
-        document.querySelectorAll("[id^='tab-']").forEach(
-          s => {
-            s.hidden =
-              s.id !== "tab-" + button.dataset.tab;
-          }
-        );
-
-        try {
-          if (button.dataset.tab === "bilder") {
-            await loadImages();
-          }
-
-          if (button.dataset.tab === "news") {
-            await loadNews();
-          }
-
-          if (button.dataset.tab === "benutzer") {
-            await loadUsers();
-          }
-
-          if (button.dataset.tab === "texte") {
-            await loadText();
-          }
-
-          if (button.dataset.tab === "einstellungen") {
-            await loadSettings();
-          }
-
-        } catch (e) {
-          notice(
-            "Laden fehlgeschlagen: " + e.message,
-            true
-          );
-        }
-      }
-    )
-  );
-
-  // TEXTE SPEICHERN
-  $("textForm").addEventListener("submit", e => {
-    e.preventDefault();
-
-    run(() => fs.setDoc(
-      fs.doc(db, "content", "homepage"),
-      {
-        begrussung: $("welcome").value,
-        einleitung: $("intro").value
-      },
-      { merge: true }
-    ));
-  });
-
-  // EINSTELLUNGEN SPEICHERN
-  $("settingsForm").addEventListener("submit", e => {
-    e.preventDefault();
-
-    run(() => fs.setDoc(
-      fs.doc(db, "content", "settings"),
-      {
-        titel: $("siteTitle").value,
-        kontakt: $("contact").value
-      },
-      { merge: true }
-    ));
-  });
-
-  // BILDINFORMATIONEN SPEICHERN
-  $("imageForm").addEventListener("submit", e => {
-    e.preventDefault();
-
-    run(async () => {
-      const path = $("imagePath").value.trim();
-
-      if (
-        !/^bilder\/[a-zA-Z0-9_./-]+\.(jpg|jpeg|png|webp|gif)$/i.test(path) ||
-        path.includes("..")
-      ) {
-        throw new Error(
-          "Bitte einen gültigen Bildpfad " +
-          "im Ordner bilder/ eingeben."
-        );
-      }
-
-      await fs.addDoc(
-        fs.collection(db, "gallery"),
-        {
-          path,
-          title: $("imageTitle").value.trim(),
-          description: $("imageDescription").value,
-          createdAt: fs.serverTimestamp()
-        }
-      );
-
-      $("imageForm").reset();
-
-      await loadImages();
+  document.querySelectorAll("[data-tab]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!isAdmin) return;
+      document.querySelectorAll("[data-tab]").forEach(other =>
+        other.classList.toggle("active", other === button));
+      document.querySelectorAll("[id^='tab-']").forEach(section =>
+        section.hidden = section.id !== "tab-" + button.dataset.tab);
+      try {
+        if (button.dataset.tab === "bilder") await loadImages();
+        if (button.dataset.tab === "texte") await loadTexts();
+        if (button.dataset.tab === "news") await loadNews();
+        if (button.dataset.tab === "benutzer") await loadUsers();
+        if (button.dataset.tab === "einstellungen") await loadSettings();
+      } catch (error) { report("Laden fehlgeschlagen: " + error.message, true); }
     });
   });
 
-  // NEWS SPEICHERN
-  $("newsForm").addEventListener("submit", e => {
-    e.preventDefault();
+  $("textForm").addEventListener("submit", event => {
+    event.preventDefault();
+    run(() => fs.setDoc(fs.doc(db, "content", "homepage"), {
+      begrussung: $("welcome").value,
+      einleitung: $("intro").value
+    }, { merge: true }), "Texte gespeichert.");
+  });
 
+  $("settingsForm").addEventListener("submit", event => {
+    event.preventDefault();
+    run(() => fs.setDoc(fs.doc(db, "content", "settings"), {
+      titel: $("siteTitle").value,
+      kontakt: $("contact").value
+    }, { merge: true }), "Einstellungen gespeichert.");
+  });
+
+  $("imageForm").addEventListener("submit", event => {
+    event.preventDefault();
     run(async () => {
-      const id = $("newsId").value;
+      const path = $("imagePath").value;
+      const category = $("imageCategory").value;
+      if (!imagePattern.test(path) || !photos.some(photo => photo.path === path))
+        throw new Error("Bitte zuerst ein Foto aus der Liste auswählen.");
+      if (!categories.includes(category))
+        throw new Error("Bitte eine der zehn Kategorien auswählen oder die Zuordnung entfernen.");
+      const previous = metadata.get(path);
+      const id = previous?.id || encodeURIComponent(path);
+      const data = {
+        path, category,
+        title: $("imageTitle").value.trim(),
+        description: $("imageDescription").value,
+        updatedAt: fs.serverTimestamp()
+      };
+      if (!previous) data.createdAt = fs.serverTimestamp();
+      await fs.setDoc(fs.doc(db, "gallery", id), data, { merge: true });
+      clearPhotoForm();
+      await loadImages();
+    }, "Kategorie und Beschreibung gespeichert. Das Foto ist jetzt zugeordnet.");
+  });
 
+  $("hideImage").addEventListener("click", () => {
+    run(async () => {
+      const path = $("imagePath").value;
+      if (!imagePattern.test(path) || !photos.some(photo => photo.path === path))
+        throw new Error("Bitte zuerst ein Foto aus der Liste auswählen.");
+      const previous = metadata.get(path);
+      if (previous) {
+        await fs.updateDoc(fs.doc(db, "gallery", previous.id), {
+          category: "",
+          updatedAt: fs.serverTimestamp()
+        });
+      }
+      clearPhotoForm();
+      await loadImages();
+    }, "Zuordnung entfernt. Das Foto wird öffentlich nicht mehr angezeigt.");
+  });
+
+  $("newsForm").addEventListener("submit", event => {
+    event.preventDefault();
+    run(async () => {
       const data = {
         title: $("newsTitle").value.trim(),
         body: $("newsBody").value.trim(),
         updatedAt: fs.serverTimestamp()
       };
-
-      if (!data.title || !data.body) {
-        throw new Error(
-          "Titel und Text fehlen."
-        );
-      }
-
-      if (id) {
-        await fs.setDoc(
-          fs.doc(db, "news", id),
-          data,
-          { merge: true }
-        );
-
-      } else {
-        await fs.addDoc(
-          fs.collection(db, "news"),
-          {
-            ...data,
-            createdAt: fs.serverTimestamp()
-          }
-        );
-      }
-
+      if (!data.title || !data.body)
+        throw new Error("Titel und Mitteilung sind erforderlich.");
+      const id = $("newsId").value;
+      if (id) await fs.setDoc(fs.doc(db, "news", id), data, { merge: true });
+      else await fs.addDoc(fs.collection(db, "news"), {
+        ...data, createdAt: fs.serverTimestamp()
+      });
       $("newsForm").reset();
-
       await loadNews();
-    });
+    }, "News gespeichert.");
   });
-
-  // NEWS-EINGABE LEEREN
-  $("newsCancel").addEventListener(
-    "click",
-    () => $("newsForm").reset()
-  );
-
-  // BENUTZER NEU LADEN
-  $("reloadUsers").addEventListener(
-    "click",
-    async () => {
-      try {
-        await loadUsers();
-
-        notice(
-          "Benutzerrollen aktualisiert."
-        );
-
-      } catch (e) {
-        notice(e.message, true);
-      }
-    }
-  );
-
-} catch (e) {
-  gateStatus(
-    "Firebase konnte nicht geladen werden: " +
-    e.message,
-    true
-  );
+} catch (error) {
+  console.error("Firebase-Start:", error);
+  $("gateStatus").textContent = "Firebase konnte nicht geladen werden: " +
+    error.message + ". Prüfe firebase-config.js neben admin.html.";
 }
-
 </script>
 </body>
 </html>
-
