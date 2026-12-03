@@ -24,11 +24,22 @@ main{padding-top:32px!important;padding-bottom:42px!important}
 h2{color:var(--navy);font-size:clamp(23px,2.6vw,29px);letter-spacing:-.03em;margin:0 0 15px;line-height:1.25}
 h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);border-radius:4px;margin-top:12px}
 .muted{color:var(--muted)}.preline{white-space:pre-wrap;overflow-wrap:anywhere}
-/* Genau zehn Kategorien in einer Zeile; mobil horizontal scrollen. */
+
+/* Computer: zehn Kategorien in einer Zeile; Natel: zwei Reihen mit je fünf. */
 .filters{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:22px 0 18px}
 .filters button{min-width:0;padding:11px 3px;border:1px solid var(--border);border-radius:10px;background:#f1f5fa;color:#304d69;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
 .filters button:hover{background:#e0ebfa}.filters button.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 13px #2563eb2b}.filters button.active:hover{background:#1d4ed8}
-@media(max-width:980px){.filters{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.filters button{flex:0 0 auto;padding:10px 15px;font-size:14px}}
+
+/* Natel und Tablet: alle zehn Kategorien ohne seitliches Scrollen sichtbar. */
+@media(max-width:980px){
+  .filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding-bottom:0}
+  .filters button{width:100%;min-width:0;padding:11px 3px;font-size:clamp(10px,2vw,14px);line-height:1.35;white-space:nowrap}
+}
+@media(max-width:540px){
+  .filters{gap:5px;margin:17px 0 15px}
+  .filters button{padding:11px 1px;font-size:clamp(10px,2.8vw,12px);letter-spacing:-.015em}
+}
+
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
 .photo{margin:0;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 16px #142d480b;transition:transform .18s,box-shadow .18s}
 .photo:hover{transform:translateY(-3px);box-shadow:0 10px 25px #142d481b}
@@ -38,6 +49,7 @@ h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);
 .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .news article{padding:20px;background:#f9fbfe;border:1px solid var(--border);border-radius:13px}.news h3{margin:0 0 6px;font-size:18px;color:var(--navy)}.news time{font-size:12px;font-weight:700;color:#597796}.news p{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .more{display:block;margin:22px auto 0;padding:12px 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}.more:hover{background:#1d4ed8}
+
 /* Zuverlässige Fotoansicht auf Computer und Natel – ohne Drehfunktionen. */
 body.viewer-open{overflow:hidden}
 .viewer{position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:57px 12px 12px;display:flex;flex-direction:column;align-items:stretch;background:#f0f5faf7}
@@ -280,7 +292,10 @@ body.viewer-open{overflow:hidden}
 
           if (description) {
             caption.append(
-              node("p", description)
+              node(
+                "p",
+                description
+              )
             );
           }
 
@@ -303,7 +318,7 @@ body.viewer-open{overflow:hidden}
               : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
       // KATEGORIE-BUTTONS OHNE ZAHLEN
-      // DAMIT ALLE IN EINE ZEILE PASSEN
+      // AUF DEM NATEL ALLE ZEHN GLEICHZEITIG SICHTBAR
 
       $("filters").replaceChildren();
 
