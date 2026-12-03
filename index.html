@@ -1,31 +1,18 @@
 
 <!DOCTYPE html>
 <html lang="de-CH">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-
-  <meta name="description"
-        content="Meine persönliche Webseite mit Bildern, News und Informationen.">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meine Webseite</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font: 16px/1.6 Arial, sans-serif;
       background: #edf2f7;
       color: #1d3045;
+      font: 16px/1.6 Arial, sans-serif;
     }
 
     .wrap {
@@ -34,7 +21,7 @@
       padding: 0 18px;
     }
 
-    header {
+    header, footer {
       background: #173450;
       color: white;
     }
@@ -43,10 +30,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
       flex-wrap: wrap;
-      padding-top: 18px;
-      padding-bottom: 18px;
+      gap: 15px;
+      padding: 17px 0;
     }
 
     #siteName {
@@ -58,9 +44,9 @@
 
     nav {
       display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
     }
 
     nav a {
@@ -68,22 +54,17 @@
       text-decoration: none;
     }
 
-    nav a:hover {
-      text-decoration: underline;
-    }
-
     .login {
-      border-radius: 8px;
       background: #2563eb;
-      padding: 10px 16px;
-      font-weight: bold;
+      border-radius: 8px;
+      padding: 10px 15px;
     }
 
     .hero {
+      padding: 68px 18px;
       background: #24496b;
       color: white;
       text-align: center;
-      padding: 68px 18px;
     }
 
     .hero h1 {
@@ -92,33 +73,32 @@
     }
 
     .hero p {
-      font-size: 18px;
       max-width: 760px;
       margin: auto;
       color: #ecf3fa;
+      font-size: 18px;
     }
 
     main {
-      padding-top: 28px;
-      padding-bottom: 24px;
+      padding-top: 26px !important;
+      padding-bottom: 28px !important;
     }
 
     .panel {
+      padding: 26px;
       margin-bottom: 25px;
-      padding: 28px;
       background: white;
       border-radius: 12px;
       box-shadow: 0 3px 16px #1734500d;
     }
 
     h2 {
+      margin-top: 0;
       color: #173450;
-      margin: 0 0 12px;
     }
 
-    .subtitle {
+    .muted {
       color: #64748b;
-      margin-top: 0;
     }
 
     .preline {
@@ -126,56 +106,78 @@
       overflow-wrap: anywhere;
     }
 
-    /* NEWS */
+    /* ZEHN KATEGORIEN AUF EINER ZEILE */
 
-    .news-grid {
+    .filters {
       display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(235px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+      margin: 18px 0;
     }
 
-    .news-card {
-      padding: 18px;
-      background: #f9fbfd;
-      border: 1px solid #d9e2ec;
-      border-radius: 10px;
-    }
-
-    .news-card h3 {
-      margin: 0 0 6px;
-    }
-
-    .news-card time {
+    .filters button {
+      min-width: 0;
+      padding: 9px 3px;
+      background: #e2e8f0;
+      color: #173450;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
       font-size: 13px;
-      color: #64748b;
+      white-space: nowrap;
     }
 
-    .news-card p {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+    .filters button.active {
+      background: #2563eb;
+      color: white;
     }
 
-    /* BILDERGALERIE */
+    .filters button:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
 
-    .gallery-grid {
+    /* HANDY UND TABLET:
+       EINE ZEILE, SEITLICH VERSCHIEBBAR */
+
+    @media (max-width: 950px) {
+      .filters {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+      }
+
+      .filters button {
+        flex: 0 0 auto;
+        padding: 9px 13px;
+        font-size: 14px;
+      }
+    }
+
+    .gallery {
       display: grid;
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
     .photo {
-      margin: 0;
-      overflow: hidden;
-      border-radius: 10px;
       border: 1px solid #d9e2ec;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0;
       background: #f9fbfd;
     }
 
-    .photo a {
+    .photo-button {
       display: block;
-      overflow: hidden;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
     }
 
     .photo img {
@@ -183,11 +185,6 @@
       width: 100%;
       height: 190px;
       object-fit: cover;
-      transition: transform 0.2s;
-    }
-
-    .photo a:hover img {
-      transform: scale(1.04);
     }
 
     .photo figcaption {
@@ -199,56 +196,86 @@
     }
 
     .photo p {
-      color: #64748b;
       margin: 4px 0 0;
       font-size: 14px;
+      color: #64748b;
       white-space: pre-wrap;
     }
 
-    /* GALERIE-BUTTON */
-
-    .gallery-controls {
-      margin-top: 25px;
-      text-align: center;
+    .news {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(230px, 1fr));
+      gap: 15px;
     }
 
-    .more-button {
+    .news article {
+      padding: 17px;
+      border: 1px solid #d9e2ec;
+      background: #f9fbfd;
+      border-radius: 10px;
+    }
+
+    .news h3 {
+      margin: 0 0 6px;
+    }
+
+    .news time {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .news p {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .more {
+      display: block;
+      margin: 20px auto 0;
+      padding: 11px 18px;
       background: #2563eb;
       color: white;
-      border: none;
-      padding: 13px 24px;
+      border: 0;
       border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
+      font: inherit;
       cursor: pointer;
     }
 
-    .more-button:hover {
-      background: #1d4ed8;
+    .viewer {
+      border: 0;
+      border-radius: 12px;
+      padding: 18px;
+      max-width: min(96vw, 1000px);
+      max-height: 95vh;
     }
 
-    .more-button:disabled {
-      opacity: 0.6;
-      cursor: wait;
+    .viewer::backdrop {
+      background: #000c;
     }
 
-    .more-button[hidden] {
-      display: none;
+    .viewer img {
+      display: block;
+      max-width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      margin: 10px auto;
     }
 
-    .gallery-status {
-      color: #64748b;
-      margin: 12px 0;
-      font-size: 14px;
+    .viewer button {
+      padding: 8px 14px;
+      color: white;
+      background: #173450;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
     }
 
-    .muted {
-      color: #64748b;
+    [hidden] {
+      display: none !important;
     }
 
     footer {
-      color: white;
-      background: #173450;
       text-align: center;
       padding: 24px 12px;
     }
@@ -257,37 +284,23 @@
       margin: 3px 0;
     }
 
-    /* TABLET */
-
     @media (max-width: 750px) {
-      .gallery-grid {
-        grid-template-columns:
-          repeat(2, minmax(0, 1fr));
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
       }
 
-      .top {
-        justify-content: center;
-        text-align: center;
-      }
-
-      nav {
+      .top, nav {
         justify-content: center;
       }
     }
 
-    /* HANDY */
-
     @media (max-width: 510px) {
-      .gallery-grid {
+      .gallery {
         grid-template-columns: 1fr;
       }
 
       .panel {
         padding: 18px;
-      }
-
-      .hero {
-        padding: 50px 15px;
       }
     }
   </style>
@@ -295,486 +308,334 @@
 
 <body>
 
-  <!-- NAVIGATION -->
-
   <header>
     <div class="wrap top">
-
       <a id="siteName" href="#start">
         Meine Webseite
       </a>
 
       <nav aria-label="Hauptnavigation">
-
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-
         <a class="login" href="/login.html">
           Anmelden
         </a>
-
       </nav>
     </div>
   </header>
 
-  <!-- BEGRÜSSUNG -->
-
-  <section id="start" class="hero">
+  <section class="hero" id="start">
     <div class="wrap">
-
       <h1>Herzlich willkommen</h1>
 
-      <p id="welcome" class="preline">
+      <p class="preline" id="welcome">
         Willkommen auf meiner Webseite!
       </p>
-
     </div>
   </section>
 
-  <!-- HAUPTSEITE -->
-
   <main class="wrap">
 
-    <!-- ÜBER MICH -->
-
     <section class="panel" id="ueber">
-
       <h2>Über diese Webseite</h2>
 
-      <p id="intro" class="preline">
+      <p class="preline" id="intro">
         Hier findest du Neuigkeiten,
         Informationen und Fotos.
       </p>
-
     </section>
 
-    <!-- NEWS -->
-
     <section class="panel" id="news">
-
       <h2>Aktuelles und News</h2>
 
-      <p class="subtitle">
-        Die neuesten Mitteilungen
-      </p>
-
-      <div class="news-grid"
-           id="newsList"
-           aria-live="polite">
-
+      <div class="news" id="newsList">
         <p class="muted">
           News werden geladen ...
         </p>
-
       </div>
     </section>
-
-    <!-- UNBEGRENZTE BILDERGALERIE -->
 
     <section class="panel" id="bilder">
-
       <h2>Bildergalerie</h2>
 
-      <p class="subtitle">
-        Klicke auf ein Foto, um es zu vergrössern.
+      <p class="muted">
+        Wähle eine Kategorie.
+        Es erscheinen nur Fotos, die im
+        Administratorbereich zugeordnet wurden.
       </p>
 
-      <div class="gallery-grid"
-           id="galleryGrid">
+      <div
+        class="filters"
+        id="filters"
+        aria-label="Bilderkategorien">
       </div>
 
-      <div class="gallery-controls">
+      <p
+        class="muted"
+        id="galleryStatus"
+        role="status">
+        Bilder werden geladen ...
+      </p>
 
-        <button id="loadMore"
-                class="more-button"
-                type="button"
-                hidden>
-          Weitere Bilder anzeigen
-        </button>
+      <div class="gallery" id="gallery"></div>
 
-        <p id="galleryStatus"
-           class="gallery-status"
-           role="status"
-           aria-live="polite">
-          Bilder werden geladen ...
-        </p>
-
-      </div>
+      <button
+        id="more"
+        class="more"
+        type="button"
+        hidden>
+        Weitere Bilder anzeigen
+      </button>
     </section>
-
-    <!-- KONTAKT -->
 
     <section class="panel" id="kontakt">
-
       <h2>Kontakt</h2>
 
-      <p id="contact" class="preline">
+      <p class="preline" id="contact">
         Kontaktinformationen folgen.
       </p>
-
     </section>
-
   </main>
 
-  <!-- FUSSZEILE -->
+  <dialog
+    id="viewer"
+    class="viewer"
+    aria-label="Foto vergrössert">
+
+    <button id="closeViewer" type="button">
+      Schliessen
+    </button>
+
+    <img id="largePhoto" alt="Foto">
+  </dialog>
 
   <footer>
-
     <p id="footerName">Meine Webseite</p>
 
     <p>
       © <span id="year"></span>
       Alle Rechte vorbehalten.
     </p>
-
   </footer>
-
-  <!-- GALERIE MIT AUTOMATISCHER BILDERSUCHE -->
-
-  <script>
-
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-
-    const galleryGrid =
-      document.getElementById("galleryGrid");
-
-    const loadMoreButton =
-      document.getElementById("loadMore");
-
-    const galleryStatus =
-      document.getElementById("galleryStatus");
-
-    const BILDER_PRO_SEITE = 24;
-
-    let naechsteNummer = 1;
-    let anzahlBilder = 0;
-
-    let galerieLaedt = false;
-    let galerieFertig = false;
-
-    // Firebase-Bildbeschreibungen:
-    // Standardmässig bleibt jedes Foto sichtbar.
-
-    const bildInformationen = new Map();
-
-    function aktualisiereBeschriftungen() {
-
-      document
-        .querySelectorAll(".photo[data-image-path]")
-        .forEach(karte => {
-
-          const pfad =
-            karte.dataset.imagePath;
-
-          const daten =
-            bildInformationen.get(pfad);
-
-          const standardTitel =
-            karte.dataset.standardTitel;
-
-          const titel =
-            typeof daten?.title === "string"
-            && daten.title.trim()
-              ? daten.title.trim()
-              : standardTitel;
-
-          const beschreibung =
-            typeof daten?.description === "string"
-              ? daten.description
-              : "";
-
-          karte.querySelector("strong").textContent =
-            titel;
-
-          karte.querySelector("figcaption p").textContent =
-            beschreibung;
-
-          karte.querySelector("img").alt =
-            titel;
-        });
-    }
-
-    // Einzelnes Bild als Karte anzeigen
-
-    function erstelleBild(nummer) {
-
-      const pfad =
-        "bilder/Bild" + nummer + ".jpg";
-
-      const karte =
-        document.createElement("figure");
-
-      karte.className = "photo";
-
-      karte.dataset.imagePath = pfad;
-      karte.dataset.standardTitel =
-        "Bild " + nummer;
-
-      const link =
-        document.createElement("a");
-
-      link.href = "/" + pfad;
-      link.target = "_blank";
-      link.rel = "noopener";
-
-      const bild =
-        document.createElement("img");
-
-      bild.src = "/" + pfad;
-      bild.alt = "Bild " + nummer;
-      bild.loading = "lazy";
-
-      link.append(bild);
-
-      const beschriftung =
-        document.createElement("figcaption");
-
-      const titel =
-        document.createElement("strong");
-
-      titel.textContent =
-        "Bild " + nummer;
-
-      const text =
-        document.createElement("p");
-
-      beschriftung.append(titel, text);
-
-      karte.append(link, beschriftung);
-
-      galleryGrid.append(karte);
-
-      anzahlBilder++;
-
-      aktualisiereBeschriftungen();
-    }
-
-    // Prüfen, ob eine Datei auf GitHub Pages existiert
-
-    async function bildExistiert(nummer) {
-
-      const pfad =
-        "/bilder/Bild" + nummer + ".jpg";
-
-      const antwort = await fetch(pfad, {
-        method: "HEAD",
-        cache: "no-store"
-      });
-
-      if (
-        antwort.status === 404 ||
-        antwort.status === 410
-      ) {
-        return false;
-      }
-
-      if (!antwort.ok) {
-        throw new Error(
-          "Bilddatei konnte nicht geprüft werden: " +
-          antwort.status
-        );
-      }
-
-      return true;
-    }
-
-    // Weitere Bilder laden
-
-    async function ladeWeitereBilder() {
-
-      if (galerieLaedt || galerieFertig) {
-        return;
-      }
-
-      galerieLaedt = true;
-
-      loadMoreButton.disabled = true;
-      loadMoreButton.hidden = true;
-
-      galleryStatus.textContent =
-        "Weitere Bilder werden gesucht ...";
-
-      let hinzugefuegt = 0;
-
-      try {
-
-        while (hinzugefuegt < BILDER_PRO_SEITE) {
-
-          // Maximal sechs Dateiprüfungen gleichzeitig
-
-          const gruppe = Math.min(
-            6,
-            BILDER_PRO_SEITE - hinzugefuegt
-          );
-
-          const ergebnisse = await Promise.all(
-            Array.from(
-              { length: gruppe },
-              (_, index) =>
-                bildExistiert(
-                  naechsteNummer + index
-                )
-            )
-          );
-
-          const fehlendePosition =
-            ergebnisse.indexOf(false);
-
-          const vorhandeneAnzahl =
-            fehlendePosition === -1
-              ? gruppe
-              : fehlendePosition;
-
-          for (
-            let i = 0;
-            i < vorhandeneAnzahl;
-            i++
-          ) {
-            erstelleBild(naechsteNummer + i);
-          }
-
-          naechsteNummer += vorhandeneAnzahl;
-
-          hinzugefuegt += vorhandeneAnzahl;
-
-          if (fehlendePosition !== -1) {
-            galerieFertig = true;
-            break;
-          }
-        }
-
-        // Prüfen, ob nach dieser Seite
-        // noch mindestens ein Foto existiert.
-
-        if (!galerieFertig) {
-
-          const weiteresVorhanden =
-            await bildExistiert(naechsteNummer);
-
-          if (!weiteresVorhanden) {
-            galerieFertig = true;
-          }
-        }
-
-        if (anzahlBilder === 0) {
-
-          galleryStatus.textContent =
-            "Noch keine Bilder vorhanden.";
-
-        } else if (galerieFertig) {
-
-          galleryStatus.textContent =
-            anzahlBilder +
-            " Bilder in der Galerie.";
-
-        } else {
-
-          galleryStatus.textContent =
-            anzahlBilder +
-            " Bilder angezeigt. Weitere verfügbar.";
-
-          loadMoreButton.hidden = false;
-        }
-
-      } catch (fehler) {
-
-        console.error(
-          "Fehler beim Laden der Galerie:",
-          fehler
-        );
-
-        galleryStatus.textContent =
-          "Einige Bilder konnten nicht geprüft werden. " +
-          "Bitte erneut versuchen.";
-
-        loadMoreButton.hidden = false;
-
-      } finally {
-
-        galerieLaedt = false;
-        loadMoreButton.disabled = false;
-      }
-    }
-
-    loadMoreButton.addEventListener(
-      "click",
-      ladeWeitereBilder
-    );
-
-    // Galerie beim Seitenaufruf starten
-
-    ladeWeitereBilder();
-
-  </script>
-
-  <!-- FIREBASE -->
 
   <script type="module">
 
-    /*
-      WICHTIG:
-
-      Bitte den apiKey durch den exakten Wert
-      aus deiner funktionierenden login.html
-      ersetzen.
-
-      Die anderen Werte ebenfalls vergleichen.
-    */
-
-    const firebaseConfig = {
-
-      apiKey:
-        "AIzaSyD4jMTeAzdFjt1gQ26e4dIjD9Fq_OX6UiQ",
-
-      authDomain:
-        "jdotk-webseite.firebaseapp.com",
-
-      projectId:
-        "jdotk-webseite",
-
-      storageBucket:
-        "jdotk-webseite.firebasestorage.app",
-
-      messagingSenderId:
-        "1015775184620",
-
-      appId:
-        "1:1015775184620:web:6e8aa8b627eb1d7907c7c9"
-    };
-
-    const byId = id =>
+    const $ = id =>
       document.getElementById(id);
 
-    const text = (wert, ersatz = "") =>
-      typeof wert === "string"
-        ? wert
-        : ersatz;
+    const text = (value, fallback = "") =>
+      typeof value === "string"
+        ? value
+        : fallback;
 
-    function messageNews(nachricht) {
+    const node = (tag, content = "") => {
+      const el = document.createElement(tag);
+      el.textContent = content;
+      return el;
+    };
 
-      const p =
-        document.createElement("p");
+    // DIE ZEHN BILDERKATEGORIEN
 
-      p.className = "muted";
-      p.textContent = nachricht;
+    const categories = [
+      "Food",
+      "Drinks",
+      "Citys",
+      "Comics",
+      "Nature",
+      "Art",
+      "Sport",
+      "Animals",
+      "Jokes",
+      "Diverses"
+    ];
 
-      byId("newsList").replaceChildren(p);
+    const displayName = category =>
+      category === "Citys"
+        ? "City’s"
+        : category;
+
+    const pathPattern =
+      /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
+
+    let images = [];
+    let selectedCategory = "Food";
+    let imageLimit = 24;
+    let loaded = false;
+    let loadError = false;
+
+    $("year").textContent =
+      new Date().getFullYear();
+
+    // NUR ZUGEORDNETE BILDER ANZEIGEN
+    // ORIGINALDATEINAMEN NICHT ANZEIGEN
+
+    function renderGallery() {
+      const matching = images.filter(
+        image =>
+          image.category === selectedCategory
+      );
+
+      $("gallery").replaceChildren();
+
+      for (
+        const image of matching.slice(
+          0,
+          imageLimit
+        )
+      ) {
+        const figure = node("figure");
+        figure.className = "photo";
+
+        const button = node("button");
+        button.className = "photo-button";
+        button.type = "button";
+
+        button.setAttribute(
+          "aria-label",
+          "Foto vergrössern"
+        );
+
+        const img = node("img");
+
+        img.src = "/" + image.path;
+        img.loading = "lazy";
+
+        img.alt =
+          text(image.title).trim() ||
+          "Foto";
+
+        button.append(img);
+
+        button.addEventListener(
+          "click",
+          () => {
+            $("largePhoto").src =
+              "/" + image.path;
+
+            $("largePhoto").alt =
+              text(image.title).trim() ||
+              "Foto";
+
+            $("viewer").showModal();
+          }
+        );
+
+        figure.append(button);
+
+        const title =
+          text(image.title).trim();
+
+        const description =
+          text(image.description).trim();
+
+        if (title || description) {
+          const caption =
+            node("figcaption");
+
+          if (title) {
+            caption.append(
+              node("strong", title)
+            );
+          }
+
+          if (description) {
+            caption.append(
+              node("p", description)
+            );
+          }
+
+          figure.append(caption);
+        }
+
+        $("gallery").append(figure);
+      }
+
+      $("more").hidden =
+        imageLimit >= matching.length;
+
+      $("galleryStatus").textContent =
+        loadError
+          ? "Bilder können momentan nicht geladen werden."
+          : !loaded
+            ? "Bilder werden geladen ..."
+            : matching.length
+              ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
+              : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
+
+      // KATEGORIE-BUTTONS OHNE ZAHLEN
+      // DAMIT ALLE IN EINE ZEILE PASSEN
+
+      $("filters").replaceChildren();
+
+      for (const category of categories) {
+        const button = node(
+          "button",
+          displayName(category)
+        );
+
+        button.type = "button";
+
+        button.className =
+          category === selectedCategory
+            ? "active"
+            : "";
+
+        button.setAttribute(
+          "aria-pressed",
+          String(category === selectedCategory)
+        );
+
+        button.addEventListener(
+          "click",
+          () => {
+            selectedCategory = category;
+            imageLimit = 24;
+            renderGallery();
+          }
+        );
+
+        $("filters").append(button);
+      }
     }
 
-    // NEWS AUF DER WEBSEITE ANZEIGEN
+    // MEHR BILDER ANZEIGEN
 
-    function zeigeNews(dokumente) {
+    $("more").addEventListener(
+      "click",
+      () => {
+        imageLimit += 24;
+        renderGallery();
+      }
+    );
 
-      const ziel = byId("newsList");
+    // VERGRÖSSERTE BILDER SCHLIESSEN
 
-      ziel.replaceChildren();
+    $("closeViewer").addEventListener(
+      "click",
+      () => $("viewer").close()
+    );
 
-      const eintraege = dokumente
-        .map(d => d.data())
+    $("viewer").addEventListener(
+      "click",
+      event => {
+        if (event.target === $("viewer")) {
+          $("viewer").close();
+        }
+      }
+    );
+
+    renderGallery();
+
+    // NEWS ANZEIGEN
+
+    function renderNews(documents) {
+      $("newsList").replaceChildren();
+
+      const items = documents
+        .map(doc => doc.data())
         .sort(
           (a, b) =>
             (b.createdAt?.seconds || 0) -
@@ -782,245 +643,249 @@
         )
         .slice(0, 12);
 
-      if (eintraege.length === 0) {
-
-        messageNews(
-          "Noch keine Neuigkeiten veröffentlicht."
+      if (!items.length) {
+        $("newsList").append(
+          node(
+            "p",
+            "Noch keine News vorhanden."
+          )
         );
-
         return;
       }
 
-      for (const daten of eintraege) {
+      for (const item of items) {
+        const article = node("article");
 
-        const karte =
-          document.createElement("article");
+        article.append(
+          node(
+            "h3",
+            text(item.title, "Mitteilung")
+          )
+        );
 
-        karte.className = "news-card";
+        if (item.createdAt?.toDate) {
+          const date =
+            item.createdAt.toDate();
 
-        const titel =
-          document.createElement("h3");
+          const time = node(
+            "time",
+            date.toLocaleDateString("de-CH")
+          );
 
-        titel.textContent =
-          text(daten.title, "Mitteilung");
+          time.dateTime =
+            date.toISOString();
 
-        karte.append(titel);
-
-        if (daten.createdAt?.toDate) {
-
-          const datum =
-            document.createElement("time");
-
-          const zeitpunkt =
-            daten.createdAt.toDate();
-
-          datum.dateTime =
-            zeitpunkt.toISOString();
-
-          datum.textContent =
-            zeitpunkt.toLocaleDateString(
-              "de-CH"
-            );
-
-          karte.append(datum);
+          article.append(time);
         }
 
-        const absatz =
-          document.createElement("p");
+        article.append(
+          node("p", text(item.body))
+        );
 
-        absatz.textContent =
-          text(daten.body);
-
-        karte.append(absatz);
-
-        ziel.append(karte);
+        $("newsList").append(article);
       }
     }
 
-    // FIREBASE STARTEN
+    // FIREBASE VERBINDEN
 
     try {
+      const [
+        { firebaseConfig },
+        appApi,
+        fs
+      ] = await Promise.all([
+        import("./firebase-config.js"),
 
-      const [appModule, fs] =
-        await Promise.all([
+        import(
+          "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
+        ),
 
-          import(
-            "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
-          ),
-
-          import(
-            "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
-          )
-
-        ]);
+        import(
+          "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+        )
+      ]);
 
       const app =
-        appModule.initializeApp(firebaseConfig);
+        appApi.getApps().length
+          ? appApi.getApp()
+          : appApi.initializeApp(firebaseConfig);
 
       const db =
         fs.getFirestore(app);
 
-      // TEXTE
+      // STARTSEITENTEXTE
 
       fs.onSnapshot(
+        fs.doc(
+          db,
+          "content",
+          "homepage"
+        ),
 
-        fs.doc(db, "content", "homepage"),
+        snapshot => {
+          const data =
+            snapshot.data() || {};
 
-        snap => {
-
-          const daten =
-            snap.exists()
-              ? snap.data()
-              : {};
-
-          byId("welcome").textContent =
+          $("welcome").textContent =
             text(
-              daten.begrussung,
+              data.begrussung,
               "Willkommen auf meiner Webseite!"
             );
 
-          byId("intro").textContent =
+          $("intro").textContent =
             text(
-              daten.einleitung,
+              data.einleitung,
               "Hier findest du Neuigkeiten, Informationen und Fotos."
             );
         },
 
-        fehler => {
-
-          console.error(
-            "Firebase-Texte:",
-            fehler.code,
-            fehler.message
-          );
-        }
+        error =>
+          console.error("Texte:", error)
       );
 
       // EINSTELLUNGEN
 
       fs.onSnapshot(
+        fs.doc(
+          db,
+          "content",
+          "settings"
+        ),
 
-        fs.doc(db, "content", "settings"),
+        snapshot => {
+          const data =
+            snapshot.data() || {};
 
-        snap => {
-
-          const daten =
-            snap.exists()
-              ? snap.data()
-              : {};
-
-          const titel =
-            text(daten.titel).trim() ||
+          const title =
+            text(data.titel).trim() ||
             "Meine Webseite";
 
-          byId("siteName").textContent =
-            titel;
+          $("siteName").textContent = title;
+          $("footerName").textContent = title;
+          document.title = title;
 
-          byId("footerName").textContent =
-            titel;
-
-          document.title =
-            titel;
-
-          byId("contact").textContent =
+          $("contact").textContent =
             text(
-              daten.kontakt,
+              data.kontakt,
               "Kontaktinformationen folgen."
             );
         },
 
-        fehler => {
-
+        error =>
           console.error(
-            "Firebase-Einstellungen:",
-            fehler.code,
-            fehler.message
-          );
-        }
+            "Einstellungen:",
+            error
+          )
       );
 
       // NEWS
 
       fs.onSnapshot(
-
         fs.collection(db, "news"),
 
-        snap => {
-          zeigeNews(snap.docs);
-        },
+        snapshot =>
+          renderNews(snapshot.docs),
 
-        fehler => {
+        error => {
+          console.error("News:", error);
 
-          console.error(
-            "Firebase-News:",
-            fehler.code,
-            fehler.message
-          );
-
-          messageNews(
-            "News sind derzeit nicht verfügbar."
+          $("newsList").replaceChildren(
+            node(
+              "p",
+              "News momentan nicht verfügbar."
+            )
           );
         }
       );
 
-      // BILDTITEL UND BESCHREIBUNGEN
+      // ÖFFENTLICHE BILDERGALERIE
+      // NUR MIT GESPEICHERTER KATEGORIE
 
       fs.onSnapshot(
-
         fs.collection(db, "gallery"),
 
-        snap => {
+        snapshot => {
+          const items = snapshot.docs
+            .map(doc => doc.data())
 
-          bildInformationen.clear();
+            .filter(
+              data =>
+                typeof data.path ===
+                  "string" &&
+                pathPattern.test(data.path)
+            )
 
-          const eintraege = snap.docs
-            .map(d => d.data())
             .sort(
               (a, b) =>
-                (b.createdAt?.seconds || 0) -
-                (a.createdAt?.seconds || 0)
+                (
+                  b.updatedAt?.seconds ||
+                  b.createdAt?.seconds ||
+                  0
+                ) -
+                (
+                  a.updatedAt?.seconds ||
+                  a.createdAt?.seconds ||
+                  0
+                )
             );
 
-          for (const daten of eintraege) {
+          const seen = new Set();
 
+          images = items.filter(data => {
             if (
-              typeof daten.path === "string" &&
-              !bildInformationen.has(daten.path)
+              !categories.includes(
+                data.category
+              ) ||
+              seen.has(data.path)
             ) {
-
-              bildInformationen.set(
-                daten.path,
-                daten
-              );
+              return false;
             }
-          }
 
-          aktualisiereBeschriftungen();
+            seen.add(data.path);
+
+            return true;
+          });
+
+          loaded = true;
+          loadError = false;
+
+          renderGallery();
         },
 
-        fehler => {
-
-          console.warn(
-            "Firebase-Bildbeschreibungen:",
-            fehler.code,
-            fehler.message
+        error => {
+          console.error(
+            "Bildergalerie:",
+            error
           );
+
+          images = [];
+          loaded = true;
+          loadError = true;
+
+          renderGallery();
         }
       );
 
-    } catch (fehler) {
-
+    } catch (error) {
       console.error(
         "Firebase konnte nicht geladen werden:",
-        fehler
+        error
       );
 
-      messageNews(
-        "News sind derzeit nicht verfügbar."
+      images = [];
+      loaded = true;
+      loadError = true;
+
+      renderGallery();
+
+      $("newsList").replaceChildren(
+        node(
+          "p",
+          "Firebase ist momentan nicht erreichbar."
+        )
       );
     }
 
   </script>
-
 </body>
 </html>
