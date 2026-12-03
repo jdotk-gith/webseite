@@ -38,13 +38,19 @@ h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);
 .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .news article{padding:20px;background:#f9fbfe;border:1px solid var(--border);border-radius:13px}.news h3{margin:0 0 6px;font-size:18px;color:var(--navy)}.news time{font-size:12px;font-weight:700;color:#597796}.news p{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .more{display:block;margin:22px auto 0;padding:12px 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}.more:hover{background:#1d4ed8}
-/* Ursprüngliche Fotoansicht ohne irgendeine Drehfunktion. */
-.viewer{position:relative;width:fit-content;max-width:min(98vw,1150px);max-height:97vh;max-height:97dvh;padding:11px;border:0;border-radius:12px;background:#fff;box-shadow:0 18px 50px #0f233c40;overflow:auto}
-.viewer::backdrop{background:#142336b5}.viewer img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(97vh - 82px);max-height:calc(97dvh - 82px);margin:8px auto 0;object-fit:contain;border-radius:7px}
-.viewer button{display:block;margin-left:auto;padding:6px 12px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.viewer button:hover{background:#254b70}
+/* Zuverlässige Fotoansicht auf Computer und Natel – ohne Drehfunktionen. */
+body.viewer-open{overflow:hidden}
+.viewer{position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:57px 12px 12px;display:flex;flex-direction:column;align-items:stretch;background:#f0f5faf7}
+.viewer[hidden]{display:none!important}
+.viewer-stage{flex:1 1 auto;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:7px;box-shadow:0 8px 30px #142d4828;cursor:zoom-out}
+.viewer .close-button{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:9px;background:var(--navy);color:#fff;font:normal 25px/1 Arial,sans-serif;cursor:pointer}
+.viewer .close-button:hover{background:#254b70}
+.viewer .close-button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+@media(max-width:540px){.viewer{padding:54px 6px 6px}}
 [hidden]{display:none!important}footer{padding:29px 12px;background:linear-gradient(110deg,#142d48,#1e4769);text-align:center;color:#ebf3fa}footer p{margin:3px 0;font-size:13px}
 @media(max-width:790px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.top{justify-content:center;text-align:center}nav{justify-content:center}.photo img{height:190px}}
-@media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.top{gap:9px}nav{gap:3px}nav a{padding:7px 9px;font-size:13px}.hero{padding:55px 17px}main{padding-top:19px!important}.panel{padding:20px;margin-bottom:17px}.gallery{grid-template-columns:1fr;gap:14px}.photo img{height:245px}.viewer{max-width:98vw;padding:7px}}
+@media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.top{gap:9px}nav{gap:3px}nav a{padding:7px 9px;font-size:13px}.hero{padding:55px 17px}main{padding-top:19px!important}.panel{padding:20px;margin-bottom:17px}.gallery{grid-template-columns:1fr;gap:14px}.photo img{height:245px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -143,17 +149,15 @@ h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);
     </section>
   </main>
 
-  <dialog
-    id="viewer"
-    class="viewer"
-    aria-label="Foto vergrössert">
-
-    <button id="closeViewer" type="button">
-      Schliessen
-    </button>
-
-    <img id="largePhoto" alt="Foto">
-  </dialog>
+  <!-- Fotoansicht: nur kleines X, keine Drehknöpfe. -->
+  <div id="viewer" class="viewer" role="dialog" aria-modal="true"
+       aria-label="Foto vergrössert" tabindex="-1" hidden>
+    <button id="closeViewer" class="close-button" type="button"
+            aria-label="Foto schliessen" title="Foto schliessen">×</button>
+    <div class="viewer-stage" id="photoStage">
+      <img id="largePhoto" alt="Foto">
+    </div>
+  </div>
 
   <footer>
     <p id="footerName">Meine Webseite</p>
@@ -252,19 +256,9 @@ h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);
 
         button.append(img);
 
-        button.addEventListener(
-          "click",
-          () => {
-            $("largePhoto").src =
-              "/" + image.path;
-
-            $("largePhoto").alt =
-              text(image.title).trim() ||
-              "Foto";
-
-            $("viewer").showModal();
-          }
-        );
+        button.addEventListener("click", () => {
+          openPhoto(image);
+        });
 
         figure.append(button);
 
@@ -354,21 +348,47 @@ h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);
       }
     );
 
-    // VERGRÖSSERTE BILDER SCHLIESSEN
+    // FOTO ÖFFNEN UND ZUVERLÄSSIG SCHLIESSEN – AUCH AUF DEM NATEL.
+    // Es gibt keine automatische oder manuelle Drehfunktion.
+    let previousFocus = null;
 
-    $("closeViewer").addEventListener(
-      "click",
-      () => $("viewer").close()
-    );
+    function openPhoto(image) {
+      previousFocus = document.activeElement;
+      $("largePhoto").alt = text(image.title).trim() || "Foto";
+      $("largePhoto").src = "/" + image.path;
+      $("viewer").hidden = false;
+      document.body.classList.add("viewer-open");
+      $("closeViewer").focus({ preventScroll: true });
+    }
 
-    $("viewer").addEventListener(
-      "click",
-      event => {
-        if (event.target === $("viewer")) {
-          $("viewer").close();
-        }
+    function closePhoto() {
+      if ($("viewer").hidden) return;
+      $("viewer").hidden = true;
+      document.body.classList.remove("viewer-open");
+      $("largePhoto").removeAttribute("src");
+      if (previousFocus?.isConnected) {
+        previousFocus.focus({ preventScroll: true });
       }
-    );
+    }
+
+    $("closeViewer").addEventListener("click", closePhoto);
+    $("largePhoto").addEventListener("click", closePhoto);
+    $("viewer").addEventListener("click", event => {
+      if (event.target === $("viewer") || event.target === $("photoStage")) {
+        closePhoto();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if ($("viewer").hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePhoto();
+      } else if (event.key === "Tab") {
+        // Das einzige Bedienelement im Fotofenster ist das Schliessen-X.
+        event.preventDefault();
+        $("closeViewer").focus();
+      }
+    });
 
     renderGallery();
 
