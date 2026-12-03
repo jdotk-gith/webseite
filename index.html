@@ -1,581 +1,780 @@
 
 <!DOCTYPE html>
 <html lang="de-CH">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <meta name="description"
+        content="Meine persönliche Webseite mit Bildern, News und Informationen.">
+
   <title>Meine Webseite</title>
+
   <style>
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: #edf2f7; color: #1d3045; font: 16px/1.6 Arial, sans-serif; }
-    .wrap { max-width: 1080px; margin: auto; padding: 0 18px; }
-    header, footer { background: #173450; color: white; }
-    .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 17px 0; }
-    #siteName { color: white; font-size: 23px; font-weight: bold; text-decoration: none; }
-    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
-    nav a { color: white; text-decoration: none; }
-    .login { background: #2563eb; border-radius: 8px; padding: 10px 15px; }
-    .hero { padding: 68px 18px; background: #24496b; color: white; text-align: center; }
-    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); }
-    .hero p { max-width: 760px; margin: auto; color: #ecf3fa; font-size: 18px; }
-    main { padding-top: 26px !important; padding-bottom: 28px !important; }
-    .panel { padding: 26px; margin-bottom: 25px; background: white; border-radius: 12px; box-shadow: 0 3px 16px #1734500d; }
-    h2 { margin-top: 0; color: #173450; }
-    .muted { color: #64748b; }
-    .preline { white-space: pre-wrap; overflow-wrap: anywhere; }
-
-    /* ZEHN KATEGORIEN: AM COMPUTER EXAKT EINE ZEILE */
-    .filters { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 18px 0; }
-    .filters button { min-width: 0; padding: 9px 3px; background: #e2e8f0; color: #173450; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
-    .filters button.active { background: #2563eb; color: white; }
-    .filters button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-
-    /* HANDY/TABLET: EINE ZEILE, SEITLICH VERSCHIEBBAR */
-    @media (max-width: 950px) {
-      .filters { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
-      .filters button { flex: 0 0 auto; padding: 9px 13px; font-size: 14px; }
+    * {
+      box-sizing: border-box;
     }
 
-    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .photo { border: 1px solid #d9e2ec; border-radius: 10px; overflow: hidden; margin: 0; background: #f9fbfd; }
-    .photo-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-    .photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
-    .photo figcaption { padding: 12px 14px; }
-    .photo strong { display: block; }
-    .photo p { margin: 4px 0 0; font-size: 14px; color: #64748b; white-space: pre-wrap; }
-    .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-    .news article { padding: 17px; border: 1px solid #d9e2ec; background: #f9fbfd; border-radius: 10px; }
-    .news h3 { margin: 0 0 6px; }
-    .news time { color: #64748b; font-size: 13px; }
-    .news p { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .more { display: block; margin: 20px auto 0; padding: 11px 18px; background: #2563eb; color: white; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
-
-    /* GROSSES FOTO: AUCH AUF DEM NATEL UM 90 GRAD DREHBAR */
-
-    .viewer {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px;
-      width: min(96vw, 1050px);
-      max-width: 96vw;
-      max-height: 96vh;
-      max-height: 96dvh;
-      overflow: hidden;
-      background: #fff;
+    html {
+      scroll-behavior: smooth;
     }
 
-    .viewer::backdrop {
-      background: #000d;
+    body {
+      margin: 0;
+      font: 16px/1.6 Arial, sans-serif;
+      background: #edf2f7;
+      color: #1d3045;
     }
 
-    .viewer-controls {
+    .wrap {
+      max-width: 1080px;
+      margin: auto;
+      padding: 0 18px;
+    }
+
+    header {
+      background: #173450;
+      color: white;
+    }
+
+    .top {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+
+    #siteName {
+      color: white;
+      font-size: 23px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      gap: 16px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 10px;
     }
 
-    .viewer button {
-      padding: 9px 12px;
+    nav a {
       color: white;
-      background: #173450;
-      border: 0;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .login {
       border-radius: 8px;
-      cursor: pointer;
-      font: inherit;
-      touch-action: manipulation;
+      background: #2563eb;
+      padding: 10px 16px;
+      font-weight: bold;
     }
 
-    .viewer button:focus-visible {
-      outline: 3px solid #60a5fa;
-      outline-offset: 2px;
-    }
-
-    .viewer button:disabled {
-      opacity: .5;
-    }
-
-    .viewer button.close-button {
-      background: #64748b;
-    }
-
-    .viewer-photo-area {
-      position: relative;
-      width: 100%;
-      height: min(71vh, 720px);
-      height: min(71dvh, 720px);
-      overflow: hidden;
-      border-radius: 9px;
-      background: #17202c;
-    }
-
-    #largePhoto {
-      display: block;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      max-width: none;
-      max-height: none;
-      transform-origin: center center;
-      /* Drehwinkel und Skalierung werden dynamisch berechnet. */
-    }
-
-    .viewer-hint {
+    .hero {
+      background: #24496b;
+      color: white;
       text-align: center;
-      margin: 8px 0 0;
-      font-size: 12px;
+      padding: 68px 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 44px);
+    }
+
+    .hero p {
+      font-size: 18px;
+      max-width: 760px;
+      margin: auto;
+      color: #ecf3fa;
+    }
+
+    main {
+      padding-top: 28px;
+      padding-bottom: 24px;
+    }
+
+    .panel {
+      margin-bottom: 25px;
+      padding: 28px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 16px #1734500d;
+    }
+
+    h2 {
+      color: #173450;
+      margin: 0 0 12px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      margin-top: 0;
+    }
+
+    .preline {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* NEWS */
+
+    .news-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+    }
+
+    .news-card {
+      padding: 18px;
+      background: #f9fbfd;
+      border: 1px solid #d9e2ec;
+      border-radius: 10px;
+    }
+
+    .news-card h3 {
+      margin: 0 0 6px;
+    }
+
+    .news-card time {
+      font-size: 13px;
       color: #64748b;
     }
 
-    [hidden] { display: none !important; }
+    .news-card p {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* BILDERGALERIE */
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .photo {
+      margin: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #d9e2ec;
+      background: #f9fbfd;
+    }
+
+    .photo a {
+      display: block;
+      overflow: hidden;
+    }
+
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      transition: transform 0.2s;
+    }
+
+    .photo a:hover img {
+      transform: scale(1.04);
+    }
+
+    .photo figcaption {
+      padding: 12px 14px;
+    }
+
+    .photo strong {
+      display: block;
+    }
+
+    .photo p {
+      color: #64748b;
+      margin: 4px 0 0;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    /* GALERIE-BUTTON */
+
+    .gallery-controls {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .more-button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .more-button:hover {
+      background: #1d4ed8;
+    }
+
+    .more-button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .more-button[hidden] {
+      display: none;
+    }
+
+    .gallery-status {
+      color: #64748b;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+
+    .muted {
+      color: #64748b;
+    }
 
     footer {
+      color: white;
+      background: #173450;
       text-align: center;
       padding: 24px 12px;
     }
 
-    footer p { margin: 3px 0; }
-
-    @media (max-width: 750px) {
-      .gallery { grid-template-columns: repeat(2, 1fr); }
-      .top, nav { justify-content: center; }
+    footer p {
+      margin: 3px 0;
     }
 
+    /* TABLET */
+
+    @media (max-width: 750px) {
+      .gallery-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+
+      .top {
+        justify-content: center;
+        text-align: center;
+      }
+
+      nav {
+        justify-content: center;
+      }
+    }
+
+    /* HANDY */
+
     @media (max-width: 510px) {
-      .gallery { grid-template-columns: 1fr; }
-      .panel { padding: 18px; }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .hero {
+        padding: 50px 15px;
+      }
     }
   </style>
 </head>
 
 <body>
+
+  <!-- NAVIGATION -->
+
   <header>
     <div class="wrap top">
-      <a id="siteName" href="#start">Meine Webseite</a>
+
+      <a id="siteName" href="#start">
+        Meine Webseite
+      </a>
+
       <nav aria-label="Hauptnavigation">
+
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-        <a class="login" href="/login.html">Anmelden</a>
+
+        <a class="login" href="/login.html">
+          Anmelden
+        </a>
+
       </nav>
     </div>
   </header>
 
-  <section class="hero" id="start">
+  <!-- BEGRÜSSUNG -->
+
+  <section id="start" class="hero">
     <div class="wrap">
+
       <h1>Herzlich willkommen</h1>
-      <p class="preline" id="welcome">Willkommen auf meiner Webseite!</p>
+
+      <p id="welcome" class="preline">
+        Willkommen auf meiner Webseite!
+      </p>
+
     </div>
   </section>
 
+  <!-- HAUPTSEITE -->
+
   <main class="wrap">
+
+    <!-- ÜBER MICH -->
+
     <section class="panel" id="ueber">
+
       <h2>Über diese Webseite</h2>
-      <p class="preline" id="intro">
-        Hier findest du Neuigkeiten, Informationen und Fotos.
+
+      <p id="intro" class="preline">
+        Hier findest du Neuigkeiten,
+        Informationen und Fotos.
       </p>
+
     </section>
+
+    <!-- NEWS -->
 
     <section class="panel" id="news">
+
       <h2>Aktuelles und News</h2>
-      <div class="news" id="newsList">
-        <p class="muted">News werden geladen ...</p>
+
+      <p class="subtitle">
+        Die neuesten Mitteilungen
+      </p>
+
+      <div class="news-grid"
+           id="newsList"
+           aria-live="polite">
+
+        <p class="muted">
+          News werden geladen ...
+        </p>
+
       </div>
     </section>
+
+    <!-- UNBEGRENZTE BILDERGALERIE -->
 
     <section class="panel" id="bilder">
+
       <h2>Bildergalerie</h2>
-      <p class="muted">
-        Wähle eine Kategorie. Es erscheinen nur Fotos,
-        die im Administratorbereich zugeordnet wurden.
+
+      <p class="subtitle">
+        Klicke auf ein Foto, um es zu vergrössern.
       </p>
 
-      <div
-        class="filters"
-        id="filters"
-        aria-label="Bilderkategorien">
+      <div class="gallery-grid"
+           id="galleryGrid">
       </div>
 
-      <p class="muted" id="galleryStatus" role="status">
-        Bilder werden geladen ...
-      </p>
+      <div class="gallery-controls">
 
-      <div class="gallery" id="gallery"></div>
+        <button id="loadMore"
+                class="more-button"
+                type="button"
+                hidden>
+          Weitere Bilder anzeigen
+        </button>
 
-      <button id="more" class="more" type="button" hidden>
-        Weitere Bilder anzeigen
-      </button>
+        <p id="galleryStatus"
+           class="gallery-status"
+           role="status"
+           aria-live="polite">
+          Bilder werden geladen ...
+        </p>
+
+      </div>
     </section>
+
+    <!-- KONTAKT -->
 
     <section class="panel" id="kontakt">
+
       <h2>Kontakt</h2>
-      <p class="preline" id="contact">
+
+      <p id="contact" class="preline">
         Kontaktinformationen folgen.
       </p>
+
     </section>
+
   </main>
 
-  <!-- VERGRÖSSERTES BILD MIT DREHFUNKTION -->
-
-  <dialog
-    id="viewer"
-    class="viewer"
-    aria-label="Foto vergrössert und drehen">
-
-    <div class="viewer-controls">
-
-      <button
-        id="rotateLeft"
-        type="button"
-        aria-label="Foto 90 Grad nach links drehen">
-        ↶ Links drehen
-      </button>
-
-      <button
-        id="rotateRight"
-        type="button"
-        aria-label="Foto 90 Grad nach rechts drehen">
-        ↷ Rechts drehen
-      </button>
-
-      <button id="resetRotation" type="button">
-        Zurücksetzen
-      </button>
-
-      <button
-        id="closeViewer"
-        type="button"
-        class="close-button">
-        ✕ Schliessen
-      </button>
-
-    </div>
-
-    <div class="viewer-photo-area" id="photoStage">
-      <img id="largePhoto" alt="Foto">
-    </div>
-
-    <p class="viewer-hint">
-      Du kannst das Bild auf dem Natel drehen.
-      Die Originaldatei bleibt unverändert.
-    </p>
-  </dialog>
+  <!-- FUSSZEILE -->
 
   <footer>
+
     <p id="footerName">Meine Webseite</p>
+
     <p>
       © <span id="year"></span>
       Alle Rechte vorbehalten.
     </p>
+
   </footer>
 
-  <script type="module">
+  <!-- GALERIE MIT AUTOMATISCHER BILDERSUCHE -->
 
-    const $ = id =>
-      document.getElementById(id);
+  <script>
 
-    const text = (value, fallback = "") =>
-      typeof value === "string"
-        ? value
-        : fallback;
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
 
-    const node = (tag, content = "") => {
-      const el = document.createElement(tag);
-      el.textContent = content;
-      return el;
-    };
+    const galleryGrid =
+      document.getElementById("galleryGrid");
 
-    // ALLE ZEHN KATEGORIEN
+    const loadMoreButton =
+      document.getElementById("loadMore");
 
-    const categories = [
-      "Food",
-      "Drinks",
-      "Citys",
-      "Comics",
-      "Nature",
-      "Art",
-      "Sport",
-      "Animals",
-      "Jokes",
-      "Diverses"
-    ];
+    const galleryStatus =
+      document.getElementById("galleryStatus");
 
-    const displayName = category =>
-      category === "Citys"
-        ? "City’s"
-        : category;
+    const BILDER_PRO_SEITE = 24;
 
-    const pathPattern =
-      /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
+    let naechsteNummer = 1;
+    let anzahlBilder = 0;
 
-    let images = [];
-    let selectedCategory = "Food";
-    let imageLimit = 24;
-    let loaded = false;
-    let loadError = false;
+    let galerieLaedt = false;
+    let galerieFertig = false;
 
-    // NEU: BILDDREHUNG
+    // Firebase-Bildbeschreibungen:
+    // Standardmässig bleibt jedes Foto sichtbar.
 
-    let rotation = 0;
+    const bildInformationen = new Map();
 
-    // Das Bild wird so verkleinert, dass auch nach
-    // einer 90-Grad-Drehung nichts abgeschnitten wird.
+    function aktualisiereBeschriftungen() {
 
-    function fitViewerPhoto() {
-      const img = $("largePhoto");
-      const stage = $("photoStage");
+      document
+        .querySelectorAll(".photo[data-image-path]")
+        .forEach(karte => {
+
+          const pfad =
+            karte.dataset.imagePath;
+
+          const daten =
+            bildInformationen.get(pfad);
+
+          const standardTitel =
+            karte.dataset.standardTitel;
+
+          const titel =
+            typeof daten?.title === "string"
+            && daten.title.trim()
+              ? daten.title.trim()
+              : standardTitel;
+
+          const beschreibung =
+            typeof daten?.description === "string"
+              ? daten.description
+              : "";
+
+          karte.querySelector("strong").textContent =
+            titel;
+
+          karte.querySelector("figcaption p").textContent =
+            beschreibung;
+
+          karte.querySelector("img").alt =
+            titel;
+        });
+    }
+
+    // Einzelnes Bild als Karte anzeigen
+
+    function erstelleBild(nummer) {
+
+      const pfad =
+        "bilder/Bild" + nummer + ".jpg";
+
+      const karte =
+        document.createElement("figure");
+
+      karte.className = "photo";
+
+      karte.dataset.imagePath = pfad;
+      karte.dataset.standardTitel =
+        "Bild " + nummer;
+
+      const link =
+        document.createElement("a");
+
+      link.href = "/" + pfad;
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const bild =
+        document.createElement("img");
+
+      bild.src = "/" + pfad;
+      bild.alt = "Bild " + nummer;
+      bild.loading = "lazy";
+
+      link.append(bild);
+
+      const beschriftung =
+        document.createElement("figcaption");
+
+      const titel =
+        document.createElement("strong");
+
+      titel.textContent =
+        "Bild " + nummer;
+
+      const text =
+        document.createElement("p");
+
+      beschriftung.append(titel, text);
+
+      karte.append(link, beschriftung);
+
+      galleryGrid.append(karte);
+
+      anzahlBilder++;
+
+      aktualisiereBeschriftungen();
+    }
+
+    // Prüfen, ob eine Datei auf GitHub Pages existiert
+
+    async function bildExistiert(nummer) {
+
+      const pfad =
+        "/bilder/Bild" + nummer + ".jpg";
+
+      const antwort = await fetch(pfad, {
+        method: "HEAD",
+        cache: "no-store"
+      });
 
       if (
-        !img.naturalWidth ||
-        !img.naturalHeight ||
-        !$("viewer").open
+        antwort.status === 404 ||
+        antwort.status === 410
       ) {
+        return false;
+      }
+
+      if (!antwort.ok) {
+        throw new Error(
+          "Bilddatei konnte nicht geprüft werden: " +
+          antwort.status
+        );
+      }
+
+      return true;
+    }
+
+    // Weitere Bilder laden
+
+    async function ladeWeitereBilder() {
+
+      if (galerieLaedt || galerieFertig) {
         return;
       }
 
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
+      galerieLaedt = true;
 
-      const quarterTurn =
-        Math.abs(rotation % 180) === 90;
+      loadMoreButton.disabled = true;
+      loadMoreButton.hidden = true;
 
-      const rotatedWidth =
-        quarterTurn ? h : w;
+      galleryStatus.textContent =
+        "Weitere Bilder werden gesucht ...";
 
-      const rotatedHeight =
-        quarterTurn ? w : h;
+      let hinzugefuegt = 0;
 
-      const scale = Math.min(
-        stage.clientWidth / rotatedWidth,
-        stage.clientHeight / rotatedHeight,
-        1
-      );
+      try {
 
-      img.style.width = w + "px";
-      img.style.height = h + "px";
+        while (hinzugefuegt < BILDER_PRO_SEITE) {
 
-      img.style.transform =
-        `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
-    }
+          // Maximal sechs Dateiprüfungen gleichzeitig
 
-    function turnPhoto(degrees) {
-      rotation =
-        (rotation + degrees + 360) % 360;
+          const gruppe = Math.min(
+            6,
+            BILDER_PRO_SEITE - hinzugefuegt
+          );
 
-      fitViewerPhoto();
-    }
+          const ergebnisse = await Promise.all(
+            Array.from(
+              { length: gruppe },
+              (_, index) =>
+                bildExistiert(
+                  naechsteNummer + index
+                )
+            )
+          );
 
-    $("largePhoto").addEventListener(
-      "load",
-      fitViewerPhoto
-    );
+          const fehlendePosition =
+            ergebnisse.indexOf(false);
 
-    $("rotateLeft").addEventListener(
-      "click",
-      () => turnPhoto(-90)
-    );
+          const vorhandeneAnzahl =
+            fehlendePosition === -1
+              ? gruppe
+              : fehlendePosition;
 
-    $("rotateRight").addEventListener(
-      "click",
-      () => turnPhoto(90)
-    );
-
-    $("resetRotation").addEventListener(
-      "click",
-      () => {
-        rotation = 0;
-        fitViewerPhoto();
-      }
-    );
-
-    // Auch beim Drehen des ganzen Natels
-    // wird das Bild an den Bildschirm angepasst.
-
-    window.addEventListener(
-      "resize",
-      fitViewerPhoto
-    );
-
-    $("year").textContent =
-      new Date().getFullYear();
-
-    // ÖFFENTLICHE BILDERGALERIE
-    // Nur Fotos mit gespeicherter Kategorie.
-
-    function renderGallery() {
-      const matching = images.filter(
-        image =>
-          image.category === selectedCategory
-      );
-
-      $("gallery").replaceChildren();
-
-      for (
-        const image of matching.slice(
-          0,
-          imageLimit
-        )
-      ) {
-        const figure = node("figure");
-        figure.className = "photo";
-
-        const button = node("button");
-        button.className = "photo-button";
-        button.type = "button";
-
-        button.setAttribute(
-          "aria-label",
-          "Foto vergrössern"
-        );
-
-        const img = node("img");
-        img.src = "/" + image.path;
-        img.loading = "lazy";
-        img.alt =
-          text(image.title).trim() || "Foto";
-
-        button.append(img);
-
-        button.addEventListener(
-          "click",
-          () => {
-            // Beim Öffnen eines neuen Fotos
-            // wird der Drehwinkel zurückgesetzt.
-
-            rotation = 0;
-
-            $("largePhoto").alt =
-              text(image.title).trim() ||
-              "Foto";
-
-            $("largePhoto").src =
-              "/" + image.path;
-
-            $("viewer").showModal();
-
-            requestAnimationFrame(
-              fitViewerPhoto
-            );
-          }
-        );
-
-        figure.append(button);
-
-        const title =
-          text(image.title).trim();
-
-        const description =
-          text(image.description).trim();
-
-        if (title || description) {
-          const caption =
-            node("figcaption");
-
-          if (title) {
-            caption.append(
-              node("strong", title)
-            );
+          for (
+            let i = 0;
+            i < vorhandeneAnzahl;
+            i++
+          ) {
+            erstelleBild(naechsteNummer + i);
           }
 
-          if (description) {
-            caption.append(
-              node("p", description)
-            );
-          }
+          naechsteNummer += vorhandeneAnzahl;
 
-          figure.append(caption);
+          hinzugefuegt += vorhandeneAnzahl;
+
+          if (fehlendePosition !== -1) {
+            galerieFertig = true;
+            break;
+          }
         }
 
-        $("gallery").append(figure);
-      }
+        // Prüfen, ob nach dieser Seite
+        // noch mindestens ein Foto existiert.
 
-      $("more").hidden =
-        imageLimit >= matching.length;
+        if (!galerieFertig) {
 
-      $("galleryStatus").textContent =
-        loadError
-          ? "Bilder können momentan nicht geladen werden."
-          : !loaded
-            ? "Bilder werden geladen ..."
-            : matching.length
-              ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
-              : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
+          const weiteresVorhanden =
+            await bildExistiert(naechsteNummer);
 
-      // KATEGORIEN IN EINER ZEILE
-
-      $("filters").replaceChildren();
-
-      for (const category of categories) {
-        const button = node(
-          "button",
-          displayName(category)
-        );
-
-        button.type = "button";
-
-        button.className =
-          category === selectedCategory
-            ? "active"
-            : "";
-
-        button.setAttribute(
-          "aria-pressed",
-          String(
-            category === selectedCategory
-          )
-        );
-
-        button.addEventListener(
-          "click",
-          () => {
-            selectedCategory = category;
-            imageLimit = 24;
-            renderGallery();
+          if (!weiteresVorhanden) {
+            galerieFertig = true;
           }
+        }
+
+        if (anzahlBilder === 0) {
+
+          galleryStatus.textContent =
+            "Noch keine Bilder vorhanden.";
+
+        } else if (galerieFertig) {
+
+          galleryStatus.textContent =
+            anzahlBilder +
+            " Bilder in der Galerie.";
+
+        } else {
+
+          galleryStatus.textContent =
+            anzahlBilder +
+            " Bilder angezeigt. Weitere verfügbar.";
+
+          loadMoreButton.hidden = false;
+        }
+
+      } catch (fehler) {
+
+        console.error(
+          "Fehler beim Laden der Galerie:",
+          fehler
         );
 
-        $("filters").append(button);
+        galleryStatus.textContent =
+          "Einige Bilder konnten nicht geprüft werden. " +
+          "Bitte erneut versuchen.";
+
+        loadMoreButton.hidden = false;
+
+      } finally {
+
+        galerieLaedt = false;
+        loadMoreButton.disabled = false;
       }
     }
 
-    $("more").addEventListener(
+    loadMoreButton.addEventListener(
       "click",
-      () => {
-        imageLimit += 24;
-        renderGallery();
-      }
+      ladeWeitereBilder
     );
 
-    // VERGRÖSSERTES BILD SCHLIESSEN
+    // Galerie beim Seitenaufruf starten
 
-    $("closeViewer").addEventListener(
-      "click",
-      () => $("viewer").close()
-    );
+    ladeWeitereBilder();
 
-    $("viewer").addEventListener(
-      "click",
-      event => {
-        if (event.target === $("viewer")) {
-          $("viewer").close();
-        }
-      }
-    );
+  </script>
 
-    renderGallery();
+  <!-- FIREBASE -->
 
-    // NEWS ANZEIGEN
+  <script type="module">
 
-    function renderNews(documents) {
-      $("newsList").replaceChildren();
+    /*
+      WICHTIG:
 
-      const items = documents
-        .map(doc => doc.data())
+      Bitte den apiKey durch den exakten Wert
+      aus deiner funktionierenden login.html
+      ersetzen.
+
+      Die anderen Werte ebenfalls vergleichen.
+    */
+
+    const firebaseConfig = {
+
+      apiKey:
+        "AIzaSyD4jMTeAzdFjt1gQ26e4dIjD9Fq_OX6UiQ",
+
+      authDomain:
+        "jdotk-webseite.firebaseapp.com",
+
+      projectId:
+        "jdotk-webseite",
+
+      storageBucket:
+        "jdotk-webseite.firebasestorage.app",
+
+      messagingSenderId:
+        "1015775184620",
+
+      appId:
+        "1:1015775184620:web:6e8aa8b627eb1d7907c7c9"
+    };
+
+    const byId = id =>
+      document.getElementById(id);
+
+    const text = (wert, ersatz = "") =>
+      typeof wert === "string"
+        ? wert
+        : ersatz;
+
+    function messageNews(nachricht) {
+
+      const p =
+        document.createElement("p");
+
+      p.className = "muted";
+      p.textContent = nachricht;
+
+      byId("newsList").replaceChildren(p);
+    }
+
+    // NEWS AUF DER WEBSEITE ANZEIGEN
+
+    function zeigeNews(dokumente) {
+
+      const ziel = byId("newsList");
+
+      ziel.replaceChildren();
+
+      const eintraege = dokumente
+        .map(d => d.data())
         .sort(
           (a, b) =>
             (b.createdAt?.seconds || 0) -
@@ -583,281 +782,245 @@
         )
         .slice(0, 12);
 
-      if (!items.length) {
-        $("newsList").append(
-          node(
-            "p",
-            "Noch keine News vorhanden."
-          )
+      if (eintraege.length === 0) {
+
+        messageNews(
+          "Noch keine Neuigkeiten veröffentlicht."
         );
+
         return;
       }
 
-      for (const item of items) {
-        const article = node("article");
+      for (const daten of eintraege) {
 
-        article.append(
-          node(
-            "h3",
-            text(
-              item.title,
-              "Mitteilung"
-            )
-          )
-        );
+        const karte =
+          document.createElement("article");
 
-        if (item.createdAt?.toDate) {
-          const date =
-            item.createdAt.toDate();
+        karte.className = "news-card";
 
-          const time = node(
-            "time",
-            date.toLocaleDateString(
+        const titel =
+          document.createElement("h3");
+
+        titel.textContent =
+          text(daten.title, "Mitteilung");
+
+        karte.append(titel);
+
+        if (daten.createdAt?.toDate) {
+
+          const datum =
+            document.createElement("time");
+
+          const zeitpunkt =
+            daten.createdAt.toDate();
+
+          datum.dateTime =
+            zeitpunkt.toISOString();
+
+          datum.textContent =
+            zeitpunkt.toLocaleDateString(
               "de-CH"
-            )
-          );
+            );
 
-          time.dateTime =
-            date.toISOString();
-
-          article.append(time);
+          karte.append(datum);
         }
 
-        article.append(
-          node(
-            "p",
-            text(item.body)
-          )
-        );
+        const absatz =
+          document.createElement("p");
 
-        $("newsList").append(article);
+        absatz.textContent =
+          text(daten.body);
+
+        karte.append(absatz);
+
+        ziel.append(karte);
       }
     }
 
-    // FIREBASE VERBINDEN
+    // FIREBASE STARTEN
 
     try {
-      const [
-        { firebaseConfig },
-        appApi,
-        fs
-      ] = await Promise.all([
-        import(
-          "./firebase-config.js"
-        ),
 
-        import(
-          "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
-        ),
+      const [appModule, fs] =
+        await Promise.all([
 
-        import(
-          "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
-        )
-      ]);
+          import(
+            "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
+          ),
+
+          import(
+            "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+          )
+
+        ]);
 
       const app =
-        appApi.getApps().length
-          ? appApi.getApp()
-          : appApi.initializeApp(
-              firebaseConfig
-            );
+        appModule.initializeApp(firebaseConfig);
 
       const db =
         fs.getFirestore(app);
 
-      // BEGRÜSSUNG UND ÜBER DIESE WEBSEITE
+      // TEXTE
 
       fs.onSnapshot(
-        fs.doc(
-          db,
-          "content",
-          "homepage"
-        ),
 
-        snapshot => {
-          const data =
-            snapshot.data() || {};
+        fs.doc(db, "content", "homepage"),
 
-          $("welcome").textContent =
+        snap => {
+
+          const daten =
+            snap.exists()
+              ? snap.data()
+              : {};
+
+          byId("welcome").textContent =
             text(
-              data.begrussung,
+              daten.begrussung,
               "Willkommen auf meiner Webseite!"
             );
 
-          $("intro").textContent =
+          byId("intro").textContent =
             text(
-              data.einleitung,
+              daten.einleitung,
               "Hier findest du Neuigkeiten, Informationen und Fotos."
             );
         },
 
-        error =>
+        fehler => {
+
           console.error(
-            "Texte:",
-            error
-          )
+            "Firebase-Texte:",
+            fehler.code,
+            fehler.message
+          );
+        }
       );
 
       // EINSTELLUNGEN
 
       fs.onSnapshot(
-        fs.doc(
-          db,
-          "content",
-          "settings"
-        ),
 
-        snapshot => {
-          const data =
-            snapshot.data() || {};
+        fs.doc(db, "content", "settings"),
 
-          const title =
-            text(data.titel).trim() ||
+        snap => {
+
+          const daten =
+            snap.exists()
+              ? snap.data()
+              : {};
+
+          const titel =
+            text(daten.titel).trim() ||
             "Meine Webseite";
 
-          $("siteName").textContent =
-            title;
+          byId("siteName").textContent =
+            titel;
 
-          $("footerName").textContent =
-            title;
+          byId("footerName").textContent =
+            titel;
 
-          document.title = title;
+          document.title =
+            titel;
 
-          $("contact").textContent =
+          byId("contact").textContent =
             text(
-              data.kontakt,
+              daten.kontakt,
               "Kontaktinformationen folgen."
             );
         },
 
-        error =>
+        fehler => {
+
           console.error(
-            "Einstellungen:",
-            error
-          )
+            "Firebase-Einstellungen:",
+            fehler.code,
+            fehler.message
+          );
+        }
       );
 
       // NEWS
 
       fs.onSnapshot(
-        fs.collection(
-          db,
-          "news"
-        ),
 
-        snapshot => {
-          renderNews(snapshot.docs);
+        fs.collection(db, "news"),
+
+        snap => {
+          zeigeNews(snap.docs);
         },
 
-        error => {
+        fehler => {
+
           console.error(
-            "News:",
-            error
+            "Firebase-News:",
+            fehler.code,
+            fehler.message
           );
 
-          $("newsList").replaceChildren(
-            node(
-              "p",
-              "News momentan nicht verfügbar."
-            )
+          messageNews(
+            "News sind derzeit nicht verfügbar."
           );
         }
       );
 
-      // BILDERGALERIE
-      // NUR EXPLIZIT ZUGEORDNETE FOTOS
+      // BILDTITEL UND BESCHREIBUNGEN
 
       fs.onSnapshot(
-        fs.collection(
-          db,
-          "gallery"
-        ),
 
-        snapshot => {
-          const items = snapshot.docs
-            .map(doc => doc.data())
-            .filter(
-              data =>
-                typeof data.path ===
-                  "string" &&
-                pathPattern.test(
-                  data.path
-                )
-            )
+        fs.collection(db, "gallery"),
+
+        snap => {
+
+          bildInformationen.clear();
+
+          const eintraege = snap.docs
+            .map(d => d.data())
             .sort(
               (a, b) =>
-                (
-                  b.updatedAt?.seconds ||
-                  b.createdAt?.seconds ||
-                  0
-                ) -
-                (
-                  a.updatedAt?.seconds ||
-                  a.createdAt?.seconds ||
-                  0
-                )
+                (b.createdAt?.seconds || 0) -
+                (a.createdAt?.seconds || 0)
             );
 
-          const seen = new Set();
+          for (const daten of eintraege) {
 
-          images = items.filter(
-            data => {
-              if (
-                !categories.includes(
-                  data.category
-                ) ||
-                seen.has(
-                  data.path
-                )
-              ) {
-                return false;
-              }
+            if (
+              typeof daten.path === "string" &&
+              !bildInformationen.has(daten.path)
+            ) {
 
-              seen.add(data.path);
-              return true;
+              bildInformationen.set(
+                daten.path,
+                daten
+              );
             }
-          );
+          }
 
-          loaded = true;
-          loadError = false;
-
-          renderGallery();
+          aktualisiereBeschriftungen();
         },
 
-        error => {
-          console.error(
-            "Bildergalerie:",
-            error
+        fehler => {
+
+          console.warn(
+            "Firebase-Bildbeschreibungen:",
+            fehler.code,
+            fehler.message
           );
-
-          images = [];
-          loaded = true;
-          loadError = true;
-
-          renderGallery();
         }
       );
 
-    } catch (error) {
+    } catch (fehler) {
+
       console.error(
         "Firebase konnte nicht geladen werden:",
-        error
+        fehler
       );
 
-      images = [];
-      loaded = true;
-      loadError = true;
-
-      renderGallery();
-
-      $("newsList").replaceChildren(
-        node(
-          "p",
-          "Firebase ist momentan nicht erreichbar."
-        )
+      messageNews(
+        "News sind derzeit nicht verfügbar."
       );
     }
 
   </script>
+
 </body>
 </html>
