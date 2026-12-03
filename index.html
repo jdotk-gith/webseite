@@ -9,122 +9,45 @@
 :root{--navy:#142d48;--blue:#2563eb;--ink:#263c54;--muted:#64788d;--border:#dce6f0;--bg:#f0f5fa}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a,button{-webkit-tap-highlight-color:transparent}
-a:focus-visible,button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+a,button{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
 .wrap{max-width:1140px;margin:auto;padding:0 22px}
 header{background:linear-gradient(115deg,#142d48,#254b70);color:#fff;box-shadow:0 3px 16px #142d4820}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;min-height:82px;padding-top:15px;padding-bottom:15px}
 #siteName{color:#fff;text-decoration:none;font-size:clamp(20px,2.2vw,25px);font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
 nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 nav a{padding:9px 12px;color:#eef5fb;text-decoration:none;font-size:14px;font-weight:650;border-radius:9px;transition:background .15s}
-nav a:hover{background:#ffffff1b}
-nav .login{color:#fff;background:var(--blue);margin-left:5px;box-shadow:0 3px 12px #07172d26}
-nav .login:hover{background:#1d4ed8}
+nav a:hover{background:#ffffff1b}nav .login{color:#fff;background:var(--blue);margin-left:5px;box-shadow:0 3px 12px #07172d26}nav .login:hover{background:#1d4ed8}
 .hero{padding:clamp(62px,8vw,105px) 20px;text-align:center;color:#fff;background:radial-gradient(ellipse at 15% 20%,#60a5fa32 0%,transparent 47%),radial-gradient(ellipse at 85% 85%,#6dd4d525 0%,transparent 44%),linear-gradient(125deg,#173451,#295c82)}
-.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;letter-spacing:-.04em;margin:0 0 17px}
-.hero p{max-width:750px;margin:auto;color:#e4eff7;font-size:clamp(16px,2vw,19px);line-height:1.75}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;letter-spacing:-.04em;margin:0 0 17px}.hero p{max-width:750px;margin:auto;color:#e4eff7;font-size:clamp(16px,2vw,19px);line-height:1.75}
 main{padding-top:32px!important;padding-bottom:42px!important}
 .panel{margin-bottom:24px;padding:clamp(21px,3.5vw,34px);background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:0 7px 28px #1734510a;scroll-margin-top:20px}
-h2{color:var(--navy);font-size:clamp(23px,2.6vw,29px);letter-spacing:-.03em;margin:0 0 15px;line-height:1.25}
-h2::after{content:"";display:block;width:45px;height:3px;background:var(--blue);border-radius:4px;margin-top:12px}
-.muted{color:var(--muted)}
-.preline{white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* Computer: zehn Kategorien in einer Zeile. */
-.filters{
-  display:grid;
-  grid-template-columns:repeat(10,minmax(0,1fr));
-  gap:7px;
-  margin:22px 0 18px;
-}
-
-.filters button{
-  min-width:0;
-  min-height:44px;
-  padding:11px 3px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:#f1f5fa;
-  color:#304d69;
-  font:inherit;
-  font-size:12.5px;
-  font-weight:700;
-  white-space:nowrap;
-  cursor:pointer;
-
-  /* Verhindert störendes Doppeltipp-Zoomen. */
-  touch-action:manipulation;
-  user-select:none;
-  -webkit-user-select:none;
-
-  transition:background .15s,color .15s;
-}
-
-.filters button:hover{background:#e0ebfa}
-
-.filters button.active{
-  background:var(--blue);
-  color:#fff;
-  border-color:var(--blue);
-  box-shadow:0 4px 13px #2563eb2b;
-}
-
-.filters button.active:hover{background:#1d4ed8}
-
-/* Natel: zwei Reihen mit je fünf Kategorien. */
+/* Die blaue Linie ist genau so breit wie die jeweilige Abschnittsüberschrift. */
+h2{color:var(--navy);font-size:clamp(23px,2.6vw,29px);letter-spacing:-.03em;margin:0 0 15px;line-height:1.25;width:max-content;max-width:100%}
+h2::after{content:"";display:block;width:100%;height:3px;background:var(--blue);border-radius:4px;margin-top:12px}
+.muted{color:var(--muted)}.preline{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Computer: zehn Kategorien in einer Zeile; Natel: zwei Reihen mit je fünf. */
+.filters{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:22px 0 18px}
+.filters button{min-width:0;min-height:44px;padding:11px 3px;border:1px solid var(--border);border-radius:10px;background:#f1f5fa;color:#304d69;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .15s,color .15s}
+.filters button:hover{background:#e0ebfa}.filters button.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 13px #2563eb2b}.filters button.active:hover{background:#1d4ed8}
+/* Natel und Tablet: alle zehn Kategorien ohne seitliches Scrollen sichtbar. */
 @media(max-width:980px){
-  .filters{
-    display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:7px;
-    overflow:visible;
-    padding-bottom:0;
-  }
-
-  .filters button{
-    width:100%;
-    min-width:0;
-    padding:11px 3px;
-    font-size:clamp(10px,2vw,14px);
-    line-height:1.35;
-    white-space:nowrap;
-  }
+  .filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding-bottom:0}
+  .filters button{width:100%;min-width:0;padding:11px 3px;font-size:clamp(10px,2vw,14px);line-height:1.35;white-space:nowrap}
 }
-
 @media(max-width:540px){
-  .filters{
-    gap:5px;
-    margin:17px 0 15px;
-  }
-
-  .filters button{
-    padding:11px 1px;
-    font-size:clamp(10px,2.8vw,12px);
-    letter-spacing:-.015em;
-  }
+  .filters{gap:5px;margin:17px 0 15px}
+  .filters button{padding:11px 1px;font-size:clamp(10px,2.8vw,12px);letter-spacing:-.015em}
 }
-
-/* Bildergalerie */
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
 .photo{margin:0;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 16px #142d480b;transition:transform .18s,box-shadow .18s}
 .photo:hover{transform:translateY(-3px);box-shadow:0 10px 25px #142d481b}
 .photo-button{display:block;width:100%;padding:0;border:0;background:#e8eef5;cursor:zoom-in;overflow:hidden}
-.photo img{display:block;width:100%;height:220px;object-fit:cover;transition:transform .25s}
-.photo:hover img{transform:scale(1.035)}
-.photo figcaption{padding:14px 17px 16px}
-.photo strong{display:block;font-size:15px;color:var(--navy)}
-.photo p{margin:5px 0 0;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* News */
+.photo img{display:block;width:100%;height:220px;object-fit:cover;transition:transform .25s}.photo:hover img{transform:scale(1.035)}
+.photo figcaption{padding:14px 17px 16px}.photo strong{display:block;font-size:15px;color:var(--navy)}.photo p{margin:5px 0 0;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.news article{padding:20px;background:#f9fbfe;border:1px solid var(--border);border-radius:13px}
-.news h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
-.news time{font-size:12px;font-weight:700;color:#597796}
-.news p{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.more{display:block;margin:22px auto 0;padding:12px 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.more:hover{background:#1d4ed8}
-
-/* Fotoansicht ohne Drehfunktionen */
+.news article{padding:20px;background:#f9fbfe;border:1px solid var(--border);border-radius:13px}.news h3{margin:0 0 6px;font-size:18px;color:var(--navy)}.news time{font-size:12px;font-weight:700;color:#597796}.news p{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.more{display:block;margin:22px auto 0;padding:12px 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}.more:hover{background:#1d4ed8}
+/* Zuverlässige Fotoansicht auf Computer und Natel – ohne Drehfunktionen. */
 body.viewer-open{overflow:hidden}
 .viewer{position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:57px 12px 12px;display:flex;flex-direction:column;align-items:stretch;background:#f0f5faf7}
 .viewer[hidden]{display:none!important}
@@ -133,52 +56,31 @@ body.viewer-open{overflow:hidden}
 .viewer .close-button{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:9px;background:var(--navy);color:#fff;font:normal 25px/1 Arial,sans-serif;cursor:pointer}
 .viewer .close-button:hover{background:#254b70}
 .viewer .close-button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
-
-@media(max-width:540px){
-  .viewer{padding:54px 6px 6px}
-}
-
-[hidden]{display:none!important}
-footer{padding:29px 12px;background:linear-gradient(110deg,#142d48,#1e4769);text-align:center;color:#ebf3fa}
-footer p{margin:3px 0;font-size:13px}
-
-@media(max-width:790px){
-  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top{justify-content:center;text-align:center}
-  nav{justify-content:center}
-  .photo img{height:190px}
-}
-
-@media(max-width:540px){
-  .wrap{padding-left:15px;padding-right:15px}
-  .top{gap:9px}
-  nav{gap:3px}
-  nav a{padding:7px 9px;font-size:13px}
-  .hero{padding:55px 17px}
-  main{padding-top:19px!important}
-  .panel{padding:20px;margin-bottom:17px}
-  .gallery{grid-template-columns:1fr;gap:14px}
-  .photo img{height:245px}
-}
-
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition:none!important}
-}
-  </style>
+@media(max-width:540px){.viewer{padding:54px 6px 6px}}
+[hidden]{display:none!important}footer{padding:29px 12px;background:linear-gradient(110deg,#142d48,#1e4769);text-align:center;color:#ebf3fa}footer p{margin:3px 0;font-size:13px}
+@media(max-width:790px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.top{justify-content:center;text-align:center}nav{justify-content:center}.photo img{height:190px}}
+@media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.top{gap:9px}nav{gap:3px}nav a{padding:7px 9px;font-size:13px}.hero{padding:55px 17px}main{padding-top:19px!important}.panel{padding:20px;margin-bottom:17px}.gallery{grid-template-columns:1fr;gap:14px}.photo img{height:245px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+</style>
 </head>
+
 <body>
 
   <header>
     <div class="wrap top">
-      <a id="siteName" href="#start">Meine Webseite</a>
+      <a id="siteName" href="#start">
+        Meine Webseite
+      </a>
+
       <nav aria-label="Hauptnavigation">
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
-        <a class="login" href="/login.html">Anmelden</a>
+        <a class="login" href="/login.html">
+          Anmelden
+        </a>
       </nav>
     </div>
   </header>
@@ -186,6 +88,7 @@ footer p{margin:3px 0;font-size:13px}
   <section class="hero" id="start">
     <div class="wrap">
       <h1>Herzlich willkommen</h1>
+
       <p class="preline" id="welcome">
         Willkommen auf meiner Webseite!
       </p>
@@ -193,8 +96,10 @@ footer p{margin:3px 0;font-size:13px}
   </section>
 
   <main class="wrap">
+
     <section class="panel" id="ueber">
       <h2>Über diese Webseite</h2>
+
       <p class="preline" id="intro">
         Hier findest du Neuigkeiten,
         Informationen und Fotos.
@@ -203,13 +108,17 @@ footer p{margin:3px 0;font-size:13px}
 
     <section class="panel" id="news">
       <h2>Aktuelles und News</h2>
+
       <div class="news" id="newsList">
-        <p class="muted">News werden geladen ...</p>
+        <p class="muted">
+          News werden geladen ...
+        </p>
       </div>
     </section>
 
     <section class="panel" id="bilder">
       <h2>Bildergalerie</h2>
+
       <p class="muted">
         Wähle eine Kategorie.
         Es erscheinen nur Fotos, die im
@@ -242,29 +151,18 @@ footer p{margin:3px 0;font-size:13px}
 
     <section class="panel" id="kontakt">
       <h2>Kontakt</h2>
+
       <p class="preline" id="contact">
         Kontaktinformationen folgen.
       </p>
     </section>
   </main>
 
-  <!-- Vergrösserte Fotoansicht ohne Drehfunktion -->
-  <div
-    id="viewer"
-    class="viewer"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Foto vergrössert"
-    tabindex="-1"
-    hidden>
-
-    <button
-      id="closeViewer"
-      class="close-button"
-      type="button"
-      aria-label="Foto schliessen"
-      title="Foto schliessen">×</button>
-
+  <!-- Fotoansicht: nur kleines X, keine Drehknöpfe. -->
+  <div id="viewer" class="viewer" role="dialog" aria-modal="true"
+       aria-label="Foto vergrössert" tabindex="-1" hidden>
+    <button id="closeViewer" class="close-button" type="button"
+            aria-label="Foto schliessen" title="Foto schliessen">×</button>
     <div class="viewer-stage" id="photoStage">
       <img id="largePhoto" alt="Foto">
     </div>
@@ -272,14 +170,22 @@ footer p{margin:3px 0;font-size:13px}
 
   <footer>
     <p id="footerName">Meine Webseite</p>
-    <p>© <span id="year"></span> Alle Rechte vorbehalten.</p>
+
+    <p>
+      © <span id="year"></span>
+      Alle Rechte vorbehalten.
+    </p>
   </footer>
 
   <script type="module">
-    const $ = id => document.getElementById(id);
+
+    const $ = id =>
+      document.getElementById(id);
 
     const text = (value, fallback = "") =>
-      typeof value === "string" ? value : fallback;
+      typeof value === "string"
+        ? value
+        : fallback;
 
     const node = (tag, content = "") => {
       const el = document.createElement(tag);
@@ -287,7 +193,7 @@ footer p{margin:3px 0;font-size:13px}
       return el;
     };
 
-    /* ZEHN BILDERKATEGORIEN */
+    // DIE ZEHN BILDERKATEGORIEN
 
     const categories = [
       "Food",
@@ -303,16 +209,15 @@ footer p{margin:3px 0;font-size:13px}
     ];
 
     const displayName = category =>
-      category === "Citys" ? "City’s" : category;
+      category === "Citys"
+        ? "City’s"
+        : category;
 
     const pathPattern =
       /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
 
     let images = [];
-
-    // Anfangs keine Kategorie auswählen.
-    let selectedCategory = "";
-
+    let selectedCategory = ""; // Am Anfang keine Kategorie aktiv.
     let imageLimit = 24;
     let loaded = false;
     let loadError = false;
@@ -320,31 +225,43 @@ footer p{margin:3px 0;font-size:13px}
     $("year").textContent =
       new Date().getFullYear();
 
-    /* BILDERGALERIE ANZEIGEN */
+    // NUR ZUGEORDNETE BILDER ANZEIGEN
+    // ORIGINALDATEINAMEN NICHT ANZEIGEN
 
     function renderGallery() {
       const matching = images.filter(
-        image => image.category === selectedCategory
+        image =>
+          image.category === selectedCategory
       );
 
       $("gallery").replaceChildren();
 
-      for (const image of matching.slice(0, imageLimit)) {
+      for (
+        const image of matching.slice(
+          0,
+          imageLimit
+        )
+      ) {
         const figure = node("figure");
         figure.className = "photo";
 
         const button = node("button");
         button.className = "photo-button";
         button.type = "button";
+
         button.setAttribute(
           "aria-label",
           "Foto vergrössern"
         );
 
         const img = node("img");
+
         img.src = "/" + image.path;
         img.loading = "lazy";
-        img.alt = text(image.title).trim() || "Foto";
+
+        img.alt =
+          text(image.title).trim() ||
+          "Foto";
 
         button.append(img);
 
@@ -354,18 +271,26 @@ footer p{margin:3px 0;font-size:13px}
 
         figure.append(button);
 
-        const title = text(image.title).trim();
-        const description = text(image.description).trim();
+        const title =
+          text(image.title).trim();
+
+        const description =
+          text(image.description).trim();
 
         if (title || description) {
-          const caption = node("figcaption");
+          const caption =
+            node("figcaption");
 
           if (title) {
-            caption.append(node("strong", title));
+            caption.append(
+              node("strong", title)
+            );
           }
 
           if (description) {
-            caption.append(node("p", description));
+            caption.append(
+              node("p", description)
+            );
           }
 
           figure.append(caption);
@@ -388,141 +313,94 @@ footer p{margin:3px 0;font-size:13px}
                 ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
                 : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
-      // Wichtig: Vorhandene Knöpfe nur aktualisieren.
-      // Sie werden beim Tippen NICHT mehr neu erstellt.
+      // Bestehende Knöpfe nur aktualisieren – nicht neu aufbauen.
+      // Dadurch bleibt jeder Knopf auch beim zweiten Tippen derselbe.
       updateCategoryButtons();
     }
 
-    /* KATEGORIEN AKTUALISIEREN */
-
     function updateCategoryButtons() {
-      $("filters")
-        .querySelectorAll("button[data-category]")
-        .forEach(button => {
-
-          const active =
-            button.dataset.category === selectedCategory;
-
-          button.classList.toggle("active", active);
-
-          button.setAttribute(
-            "aria-pressed",
-            String(active)
-          );
-        });
+      $("filters").querySelectorAll("button[data-category]").forEach(button => {
+        const active = button.dataset.category === selectedCategory;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
     }
 
-    /* KATEGORIEN NUR EINMAL ERSTELLEN */
-
+    // Kategorieknöpfe genau einmal beim Start erstellen.
     function setupCategoryButtons() {
       $("filters").replaceChildren();
-
       for (const category of categories) {
-        const button = node(
-          "button",
-          displayName(category)
-        );
-
+        const button = node("button", displayName(category));
         button.type = "button";
         button.dataset.category = category;
         button.setAttribute("aria-pressed", "false");
 
+        // Zweites Tippen auf dieselbe Kategorie blendet die Bilder aus.
         button.addEventListener("click", () => {
-
-          // Einmal tippen = Bilder anzeigen.
-          // Nochmal auf dieselbe Kategorie =
-          // Bilder wieder ausblenden.
-
-          selectedCategory =
-            selectedCategory === category
-              ? ""
-              : category;
-
+          selectedCategory = selectedCategory === category ? "" : category;
           imageLimit = 24;
           renderGallery();
         });
-
         $("filters").append(button);
       }
     }
 
-    /* WEITERE FOTOS ANZEIGEN */
+    // MEHR BILDER ANZEIGEN
 
-    $("more").addEventListener("click", () => {
-      imageLimit += 24;
-      renderGallery();
-    });
+    $("more").addEventListener(
+      "click",
+      () => {
+        imageLimit += 24;
+        renderGallery();
+      }
+    );
 
-    /* FOTO VERGRÖSSERN UND SCHLIESSEN */
-
+    // FOTO ÖFFNEN UND ZUVERLÄSSIG SCHLIESSEN – AUCH AUF DEM NATEL.
+    // Es gibt keine automatische oder manuelle Drehfunktion.
     let previousFocus = null;
 
     function openPhoto(image) {
       previousFocus = document.activeElement;
-
-      $("largePhoto").alt =
-        text(image.title).trim() || "Foto";
-
+      $("largePhoto").alt = text(image.title).trim() || "Foto";
       $("largePhoto").src = "/" + image.path;
-
       $("viewer").hidden = false;
       document.body.classList.add("viewer-open");
-
-      $("closeViewer").focus({
-        preventScroll: true
-      });
+      $("closeViewer").focus({ preventScroll: true });
     }
 
     function closePhoto() {
       if ($("viewer").hidden) return;
-
       $("viewer").hidden = true;
       document.body.classList.remove("viewer-open");
       $("largePhoto").removeAttribute("src");
-
       if (previousFocus?.isConnected) {
-        previousFocus.focus({
-          preventScroll: true
-        });
+        previousFocus.focus({ preventScroll: true });
       }
     }
 
-    $("closeViewer").addEventListener(
-      "click",
-      closePhoto
-    );
-
-    $("largePhoto").addEventListener(
-      "click",
-      closePhoto
-    );
-
+    $("closeViewer").addEventListener("click", closePhoto);
+    $("largePhoto").addEventListener("click", closePhoto);
     $("viewer").addEventListener("click", event => {
-      if (
-        event.target === $("viewer") ||
-        event.target === $("photoStage")
-      ) {
+      if (event.target === $("viewer") || event.target === $("photoStage")) {
         closePhoto();
       }
     });
-
     document.addEventListener("keydown", event => {
       if ($("viewer").hidden) return;
-
       if (event.key === "Escape") {
         event.preventDefault();
         closePhoto();
       } else if (event.key === "Tab") {
+        // Das einzige Bedienelement im Fotofenster ist das Schliessen-X.
         event.preventDefault();
         $("closeViewer").focus();
       }
     });
 
-    // Kategorien genau einmal einrichten.
     setupCategoryButtons();
     renderGallery();
 
-    /* NEWS ANZEIGEN */
+    // NEWS ANZEIGEN
 
     function renderNews(documents) {
       $("newsList").replaceChildren();
@@ -538,7 +416,10 @@ footer p{margin:3px 0;font-size:13px}
 
       if (!items.length) {
         $("newsList").append(
-          node("p", "Noch keine News vorhanden.")
+          node(
+            "p",
+            "Noch keine News vorhanden."
+          )
         );
         return;
       }
@@ -547,18 +428,24 @@ footer p{margin:3px 0;font-size:13px}
         const article = node("article");
 
         article.append(
-          node("h3", text(item.title, "Mitteilung"))
+          node(
+            "h3",
+            text(item.title, "Mitteilung")
+          )
         );
 
         if (item.createdAt?.toDate) {
-          const date = item.createdAt.toDate();
+          const date =
+            item.createdAt.toDate();
 
           const time = node(
             "time",
             date.toLocaleDateString("de-CH")
           );
 
-          time.dateTime = date.toISOString();
+          time.dateTime =
+            date.toISOString();
+
           article.append(time);
         }
 
@@ -570,7 +457,7 @@ footer p{margin:3px 0;font-size:13px}
       }
     }
 
-    /* FIREBASE VERBINDEN */
+    // FIREBASE VERBINDEN
 
     try {
       const [
@@ -594,15 +481,21 @@ footer p{margin:3px 0;font-size:13px}
           ? appApi.getApp()
           : appApi.initializeApp(firebaseConfig);
 
-      const db = fs.getFirestore(app);
+      const db =
+        fs.getFirestore(app);
 
-      /* STARTSEITENTEXTE */
+      // STARTSEITENTEXTE
 
       fs.onSnapshot(
-        fs.doc(db, "content", "homepage"),
+        fs.doc(
+          db,
+          "content",
+          "homepage"
+        ),
 
         snapshot => {
-          const data = snapshot.data() || {};
+          const data =
+            snapshot.data() || {};
 
           $("welcome").textContent =
             text(
@@ -621,13 +514,18 @@ footer p{margin:3px 0;font-size:13px}
           console.error("Texte:", error)
       );
 
-      /* EINSTELLUNGEN */
+      // EINSTELLUNGEN
 
       fs.onSnapshot(
-        fs.doc(db, "content", "settings"),
+        fs.doc(
+          db,
+          "content",
+          "settings"
+        ),
 
         snapshot => {
-          const data = snapshot.data() || {};
+          const data =
+            snapshot.data() || {};
 
           const title =
             text(data.titel).trim() ||
@@ -645,10 +543,13 @@ footer p{margin:3px 0;font-size:13px}
         },
 
         error =>
-          console.error("Einstellungen:", error)
+          console.error(
+            "Einstellungen:",
+            error
+          )
       );
 
-      /* NEWS AUS FIREBASE */
+      // NEWS
 
       fs.onSnapshot(
         fs.collection(db, "news"),
@@ -668,7 +569,8 @@ footer p{margin:3px 0;font-size:13px}
         }
       );
 
-      /* ÖFFENTLICHE BILDERGALERIE */
+      // ÖFFENTLICHE BILDERGALERIE
+      // NUR MIT GESPEICHERTER KATEGORIE
 
       fs.onSnapshot(
         fs.collection(db, "gallery"),
@@ -679,7 +581,8 @@ footer p{margin:3px 0;font-size:13px}
 
             .filter(
               data =>
-                typeof data.path === "string" &&
+                typeof data.path ===
+                  "string" &&
                 pathPattern.test(data.path)
             )
 
@@ -701,27 +604,35 @@ footer p{margin:3px 0;font-size:13px}
 
           images = items.filter(data => {
             if (
-              !categories.includes(data.category) ||
+              !categories.includes(
+                data.category
+              ) ||
               seen.has(data.path)
             ) {
               return false;
             }
 
             seen.add(data.path);
+
             return true;
           });
 
           loaded = true;
           loadError = false;
+
           renderGallery();
         },
 
         error => {
-          console.error("Bildergalerie:", error);
+          console.error(
+            "Bildergalerie:",
+            error
+          );
 
           images = [];
           loaded = true;
           loadError = true;
+
           renderGallery();
         }
       );
@@ -735,6 +646,7 @@ footer p{margin:3px 0;font-size:13px}
       images = [];
       loaded = true;
       loadError = true;
+
       renderGallery();
 
       $("newsList").replaceChildren(
@@ -744,6 +656,7 @@ footer p{margin:3px 0;font-size:13px}
         )
       );
     }
+
   </script>
 </body>
 </html>
