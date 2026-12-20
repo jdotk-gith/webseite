@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration – jdotk.ch</title>
+<title>Administration 2.1 – jdotk.ch</title>
 
 <style>
 :root {
@@ -701,26 +701,6 @@ button:disabled {
   color: var(--muted);
 }
 
-.stats-link-tools {
-  margin-top: 20px;
-}
-
-.stats-link-tools summary {
-  font-weight: 700;
-  cursor: pointer;
-  color: var(--navy);
-}
-
-.stats-link-tools input {
-  font-size: 13px;
-}
-
-.stats-link-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
 /* RESPONSIVE DARSTELLUNG */
 
 @media (max-width: 800px) {
@@ -813,10 +793,6 @@ button:disabled {
     flex: 1;
   }
 
-  .stats-link-grid {
-    grid-template-columns: 1fr;
-  }
-
   .stats-summary strong {
     font-size: 25px;
   }
@@ -838,7 +814,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration</h1>
+    <h1>Administration 2.1</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -1503,114 +1479,6 @@ button:disabled {
 
           </div>
 
-          <!-- TRACKING-LINK-GENERATOR -->
-
-          <details class="stats-panel stats-link-tools">
-
-            <summary>
-              🔗 Tracking-Link erstellen
-            </summary>
-
-            <p class="muted small">
-              Erstelle Links mit eindeutigen
-              UTM-Quellenangaben zum Teilen.
-              Die aktuelle Statistik wertet
-              UTM-Parameter noch nicht aus.
-            </p>
-
-            <div class="stats-link-grid">
-
-              <div>
-
-                <label for="utmSource">
-                  Zugriffsquelle
-                </label>
-
-                <select id="utmSource">
-
-                  <option value="whatsapp">WhatsApp</option>
-                  <option value="telegram">Telegram</option>
-                  <option value="signal">Signal</option>
-                  <option value="threema">Threema</option>
-                  <option value="messenger">Messenger</option>
-                  <option value="facebook">Facebook</option>
-                  <option value="instagram">Instagram</option>
-                  <option value="linkedin">LinkedIn</option>
-                  <option value="tiktok">TikTok</option>
-                  <option value="youtube">YouTube</option>
-                  <option value="twitter">X / Twitter</option>
-                  <option value="reddit">Reddit</option>
-                  <option value="chatgpt">ChatGPT</option>
-                  <option value="email">E-Mail</option>
-                  <option value="sms">SMS</option>
-                  <option value="qr">QR-Code</option>
-                  <option value="custom">Eigene Quelle</option>
-
-                </select>
-
-              </div>
-
-              <div>
-
-                <label for="utmCampaign">
-                  Kampagne (optional)
-                </label>
-
-                <input id="utmCampaign"
-                       maxlength="100"
-                       placeholder="z. B. Weihnachten">
-
-              </div>
-
-            </div>
-
-            <div id="utmCustomPanel" hidden>
-
-              <label for="utmCustom">
-                Eigene Quellenbezeichnung
-              </label>
-
-              <input id="utmCustom"
-                     maxlength="100"
-                     placeholder="z. B. verein">
-
-            </div>
-
-            <label for="utmTarget">
-              Zielseite
-            </label>
-
-            <input id="utmTarget"
-                   value="https://www.jdotk.ch/"
-                   type="url">
-
-            <div class="actions">
-
-              <button type="button"
-                      id="generateUtm">
-                Link erstellen
-              </button>
-
-              <button type="button"
-                      id="copyUtm"
-                      class="secondary"
-                      disabled>
-                Link kopieren
-              </button>
-
-            </div>
-
-            <input id="utmResult"
-                   readonly
-                   aria-label="Erstellter Tracking-Link"
-                   placeholder="Hier erscheint dein Link">
-
-            <p id="utmStatus"
-               class="muted small"
-               role="status"></p>
-
-          </details>
-
           <p class="stats-footer">
             Besuche sind keine eindeutig identifizierten
             Personen. Cloudflare kann Daten statistisch
@@ -1626,7 +1494,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Statistik Version 2.0
+            · Administration Version 2.1 · Worker-Schnittstelle Version 2.0
 
           </p>
 
@@ -2714,186 +2582,6 @@ document.addEventListener(
       loadStatistics(true);
     }
 
-  }
-);
-
-/* =========================================
-   TRACKING-LINK-GENERATOR
-   ========================================= */
-
-$("utmSource").addEventListener(
-  "change",
-  () => {
-
-    $("utmCustomPanel").hidden =
-      $("utmSource").value !== "custom";
-
-  }
-);
-
-function cleanUtm(value) {
-
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFKC")
-    .replace(/\s+/g, "_")
-    .slice(0, 100);
-}
-
-function generateTrackingLink() {
-
-  requireAdmin();
-
-  $("utmResult").value = "";
-
-  $("copyUtm").disabled = true;
-
-  try {
-
-    const target = new URL(
-      $("utmTarget").value.trim()
-    );
-
-    if (
-      target.protocol !== "https:" ||
-      ![
-        "www.jdotk.ch",
-        "jdotk.ch"
-      ].includes(target.hostname) ||
-      target.username ||
-      target.password ||
-      target.port
-    ) {
-
-      throw new Error(
-        "Bitte eine gültige HTTPS-Adresse " +
-        "von jdotk.ch eingeben."
-      );
-    }
-
-    let source =
-      $("utmSource").value;
-
-    if (source === "custom") {
-
-      source = cleanUtm(
-        $("utmCustom").value
-      );
-    }
-
-    if (!source) {
-
-      throw new Error(
-        "Bitte eine Zugriffsquelle eingeben."
-      );
-    }
-
-    const media = {
-
-      whatsapp: "messenger",
-      telegram: "messenger",
-      signal: "messenger",
-      threema: "messenger",
-      messenger: "messenger",
-
-      facebook: "social",
-      instagram: "social",
-      linkedin: "social",
-      tiktok: "social",
-      youtube: "social",
-      twitter: "social",
-      reddit: "social",
-
-      chatgpt: "ai",
-
-      email: "email",
-      sms: "sms",
-      qr: "offline"
-
-    };
-
-    const medium =
-      media[source] || "referral";
-
-    const campaign = cleanUtm(
-      $("utmCampaign").value
-    );
-
-    target.searchParams.set(
-      "utm_source",
-      source
-    );
-
-    target.searchParams.set(
-      "utm_medium",
-      medium
-    );
-
-    if (campaign) {
-
-      target.searchParams.set(
-        "utm_campaign",
-        campaign
-      );
-
-    } else {
-
-      target.searchParams.delete(
-        "utm_campaign"
-      );
-    }
-
-    $("utmResult").value =
-      target.toString();
-
-    $("copyUtm").disabled = false;
-
-    $("utmStatus").textContent =
-      "Link erstellt. UTM-Auswertung ist " +
-      "in der aktuellen Statistik noch nicht aktiv.";
-
-  } catch (error) {
-
-    $("utmStatus").textContent =
-      error.message;
-  }
-}
-
-$("generateUtm").addEventListener(
-  "click",
-  generateTrackingLink
-);
-
-$("copyUtm").addEventListener(
-  "click",
-  async () => {
-
-    if (
-      !isAdmin ||
-      !$("utmResult").value
-    ) {
-      return;
-    }
-
-    try {
-
-      await navigator.clipboard.writeText(
-        $("utmResult").value
-      );
-
-      $("utmStatus").textContent =
-        "Link in die Zwischenablage kopiert.";
-
-    } catch {
-
-      $("utmResult").focus();
-
-      $("utmResult").select();
-
-      $("utmStatus").textContent =
-        "Bitte den markierten Link manuell kopieren.";
-    }
   }
 );
 
