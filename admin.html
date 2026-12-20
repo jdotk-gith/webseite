@@ -5,514 +5,127 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administration</title>
-
 <style>
-:root{
-  --navy:#142d48;
-  --blue:#2563eb;
-  --ink:#263c54;
-  --muted:#64788d;
-  --border:#dce6f0;
-  --page:#f0f5fa;
-}
-
+:root{--navy:#142d48;--blue:#2563eb;--ink:#263c54;--muted:#64788d;--border:#dce6f0;--page:#f0f5fa}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-
-body{
-  margin:0;
-  background:var(--page);
-  color:var(--ink);
-  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-
-header{
-  background:linear-gradient(115deg,#142d48,#254b70);
-  color:#fff;
-  padding:18px 22px;
-  box-shadow:0 3px 16px #142d4820;
-}
-
-.top{
-  max-width:1200px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:15px;
-}
-
-.top h1{
-  margin:0;
-  font-size:clamp(20px,3vw,27px);
-  font-weight:800;
-  letter-spacing:-.03em;
-}
-
-.top h1::before{
-  content:"▦";
-  display:inline-grid;
-  place-items:center;
-  width:39px;
-  height:39px;
-  margin-right:12px;
-  background:#ffffff20;
-  border:1px solid #ffffff33;
-  border-radius:10px;
-  vertical-align:middle;
-  font-size:19px;
-}
-
-.top a{
-  color:#f5f9ff;
-  text-decoration:none;
-  border:1px solid #ffffff70;
-  border-radius:9px;
-  padding:8px 13px;
-  font-size:13px;
-  font-weight:700;
-}
-
-.top a:hover{
-  background:#ffffff1b;
-}
-
-main{
-  max-width:1200px;
-  margin:27px auto;
-  padding:0 20px 40px;
-}
-
-.card{
-  background:#fff;
-  padding:25px;
-  border:1px solid var(--border);
-  border-radius:17px;
-  box-shadow:0 7px 28px #142d480b;
-  min-width:0;
-}
-
-.gate{
-  max-width:580px;
-  margin:8vh auto;
-}
-
-.layout{
-  display:grid;
-  grid-template-columns:215px minmax(0,1fr);
-  gap:20px;
-  align-items:start;
-}
-
-.menu{
-  position:sticky;
-  top:18px;
-  padding:12px;
-}
-
-.menu button{
-  width:100%;
-  text-align:left;
-  display:block;
-  padding:12px 14px;
-  margin:3px 0;
-  background:transparent;
-  color:#456079;
-  border-radius:10px;
-  font-weight:700;
-}
-
-.menu button:hover{
-  background:#edf4ff;
-  color:#1d4ed8;
-}
-
-.menu button.active{
-  background:#e8f0ff;
-  color:#1d4ed8;
-  box-shadow:inset 4px 0 var(--blue);
-}
-
-h2,h3{
-  color:var(--navy);
-  line-height:1.3;
-  letter-spacing:-.025em;
-}
-
-h2{
-  margin:4px 0 16px;
-  font-size:clamp(22px,2.6vw,28px);
-}
-
-h3{
-  font-size:19px;
-  margin-top:26px;
-}
-
-label{
-  display:block;
-  font-weight:700;
-  font-size:14px;
-  color:#364f67;
-  margin:16px 0 6px;
-}
-
-input,textarea,select{
-  width:100%;
-  display:block;
-  min-width:0;
-  padding:12px 13px;
-  background:#fff;
-  border:1px solid #cfdce9;
-  border-radius:10px;
-  color:var(--ink);
-  font:inherit;
-}
-
-input:focus,textarea:focus,select:focus{
-  border-color:#60a5fa;
-  outline:3px solid #dbeafe;
-}
-
-textarea{
-  min-height:135px;
-  resize:vertical;
-}
-
-input[readonly]{
-  background:#f0f5fa;
-}
-
-button{
-  border:0;
-  background:var(--blue);
-  color:#fff;
-  border-radius:10px;
-  padding:11px 15px;
-  font:inherit;
-  font-size:14px;
-  font-weight:700;
-  cursor:pointer;
-  transition:background .15s;
-}
-
-button:hover:not(:disabled){
-  background:#1d4ed8;
-}
-
-button:focus-visible,
-a:focus-visible{
-  outline:3px solid #fbbf24;
-  outline-offset:3px;
-}
-
-button:disabled{
-  opacity:.55;
-  cursor:not-allowed;
-}
-
-.secondary{
-  background:#e8eef5;
-  color:#2c4b67;
-}
-
-.secondary:hover:not(:disabled){
-  background:#d8e5f1;
-}
-
-.danger{
-  background:#fff0f0;
-  border:1px solid #f0c2c2;
-  color:#ab2525;
-}
-
-.danger:hover:not(:disabled){
-  background:#fbdede;
-}
-
-.muted{
-  color:var(--muted);
-}
-
-.status{
-  padding:12px 15px;
-  border:1px solid #cdded7;
-  border-radius:11px;
-  background:#f0f9f3;
-  color:#166534;
-  overflow-wrap:anywhere;
-  font-size:14px;
-}
-
-.actions,.filterbar{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin:17px 0;
-}
-
-.filterbar button{
-  background:#edf2f9;
-  color:#3d5770;
-  border:1px solid var(--border);
-}
-
-.filterbar button:hover{
-  background:#dce9f8;
-}
-
-.filterbar button.active{
-  background:var(--blue);
-  color:white;
-  border-color:var(--blue);
-}
-
-.item{
-  margin:13px 0;
-  padding:17px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:#fafcff;
-  overflow-wrap:anywhere;
-}
-
-.item p{
-  margin:6px 0;
-  white-space:pre-wrap;
-}
-
-.small{
-  font-size:13px;
-}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(115deg,#142d48,#254b70);color:#fff;padding:18px 22px;box-shadow:0 3px 16px #142d4820}
+.top{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.top h1{margin:0;font-size:clamp(20px,3vw,27px);font-weight:800;letter-spacing:-.03em}
+.top h1::before{content:"▦";display:inline-grid;place-items:center;width:39px;height:39px;margin-right:12px;background:#ffffff20;border:1px solid #ffffff33;border-radius:10px;vertical-align:middle;font-size:19px}
+.top a{color:#f5f9ff;text-decoration:none;border:1px solid #ffffff70;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:700}
+.top a:hover{background:#ffffff1b}
+main{max-width:1200px;margin:27px auto;padding:0 20px 40px}
+.card{background:#fff;padding:25px;border:1px solid var(--border);border-radius:17px;box-shadow:0 7px 28px #142d480b;min-width:0}
+.gate{max-width:580px;margin:8vh auto}
+.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:20px;align-items:start}
+.menu{position:sticky;top:18px;padding:12px}
+.menu button{width:100%;text-align:left;display:block;padding:12px 14px;margin:3px 0;background:transparent;color:#456079;border-radius:10px;font-weight:700}
+.menu button:hover{background:#edf4ff;color:#1d4ed8}
+.menu button.active{background:#e8f0ff;color:#1d4ed8;box-shadow:inset 4px 0 var(--blue)}
+h2,h3{color:var(--navy);line-height:1.3;letter-spacing:-.025em}
+h2{margin:4px 0 16px;font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:19px;margin-top:26px}
+label{display:block;font-weight:700;font-size:14px;color:#364f67;margin:16px 0 6px}
+input,textarea,select{width:100%;display:block;min-width:0;padding:12px 13px;background:#fff;border:1px solid #cfdce9;border-radius:10px;color:var(--ink);font:inherit}
+input:focus,textarea:focus,select:focus{border-color:#60a5fa;outline:3px solid #dbeafe}
+textarea{min-height:135px;resize:vertical}
+input[readonly]{background:#f0f5fa}
+button{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:11px 15px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:#1d4ed8}
+button:focus-visible,a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#e8eef5;color:#2c4b67}
+.secondary:hover:not(:disabled){background:#d8e5f1}
+.danger{background:#fff0f0;border:1px solid #f0c2c2;color:#ab2525}
+.danger:hover:not(:disabled){background:#fbdede}
+.muted{color:var(--muted)}
+.status{padding:12px 15px;border:1px solid #cdded7;border-radius:11px;background:#f0f9f3;color:#166534;overflow-wrap:anywhere;font-size:14px}
+.actions,.filterbar{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+.filterbar button{background:#edf2f9;color:#3d5770;border:1px solid var(--border)}
+.filterbar button:hover{background:#dce9f8}
+.filterbar button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.item{margin:13px 0;padding:17px;border:1px solid var(--border);border-radius:13px;background:#fafcff;overflow-wrap:anywhere}
+.item p{margin:6px 0;white-space:pre-wrap}
+.small{font-size:13px}
 
 /* Fotokarten */
 
-#images{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-  margin-top:16px;
-}
-
-.photo-item{
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:11px;
-  margin:0;
-  padding:12px;
-  background:#fff;
-  box-shadow:0 3px 16px #142d4809;
-}
-
-.photo-item img{
-  display:block;
-  width:100%;
-  height:205px;
-  object-fit:cover;
-  border-radius:9px;
-  flex-shrink:0;
-  background:#e7eef6;
-}
-
-.photo-item>div{
-  min-width:0;
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-}
-
-.photo-item strong{
-  color:var(--navy);
-  font-size:15px;
-}
-
-.photo-item p{
-  font-size:13px;
-  color:#50677d;
-  overflow-wrap:anywhere;
-}
-
-.photo-item button{
-  margin-top:auto;
-  align-self:flex-start;
-}
-
-#tab-bilder>p.muted{
-  padding:13px 16px;
-  border:1px solid #d7e7fc;
-  border-radius:10px;
-  background:#f2f7fe;
-  font-size:14px;
-}
-
-#tab-bilder #numberStatus{
-  color:#1d4ed8;
-  font-weight:700;
-}
-
-#moreAdminImages{
-  margin-top:18px;
-}
+#images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}
+.photo-item{display:flex;flex-direction:column;align-items:stretch;gap:11px;margin:0;padding:12px;background:#fff;box-shadow:0 3px 16px #142d4809}
+.photo-item img{display:block;width:100%;height:205px;object-fit:cover;border-radius:9px;flex-shrink:0;background:#e7eef6}
+.photo-item>div{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.photo-item strong{color:var(--navy);font-size:15px}
+.photo-item p{font-size:13px;color:#50677d;overflow-wrap:anywhere}
+.photo-item button{margin-top:auto;align-self:flex-start}
+#tab-bilder>p.muted{padding:13px 16px;border:1px solid #d7e7fc;border-radius:10px;background:#f2f7fe;font-size:14px}
+#tab-bilder #numberStatus{color:#1d4ed8;font-weight:700}
+#moreAdminImages{margin-top:18px}
 
 /* Erweiterte Bildverwaltung */
 
-.advanced-tools{
-  padding:0;
-  overflow:hidden;
-}
+.advanced-tools{padding:0;overflow:hidden}
+.advanced-tools summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;list-style:none;cursor:pointer;padding:17px 18px;font-weight:750;color:var(--navy);background:#f5f9ff;touch-action:manipulation}
+.advanced-tools summary::-webkit-details-marker{display:none}
+.advanced-tools summary::after{content:"";width:9px;height:9px;border-right:2px solid #456079;border-bottom:2px solid #456079;transform:rotate(45deg);margin-left:auto;transition:transform .15s}
+.advanced-tools[open] summary::after{transform:rotate(225deg)}
+.advanced-tools summary:hover{background:#eaf2ff}
+.advanced-tools summary:focus-visible{outline:3px solid #fbbf24;outline-offset:-3px}
+.advanced-tools .advanced-hint{font-size:13px;font-weight:400;color:var(--muted)}
+.advanced-content{padding:2px 18px 18px;border-top:1px solid var(--border)}
 
-.advanced-tools summary{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  list-style:none;
-  cursor:pointer;
-  padding:17px 18px;
-  font-weight:750;
-  color:var(--navy);
-  background:#f5f9ff;
-  touch-action:manipulation;
-}
+/* Besucherstatistik */
 
-.advanced-tools summary::-webkit-details-marker{
-  display:none;
-}
-
-.advanced-tools summary::after{
-  content:"";
-  width:9px;
-  height:9px;
-  border-right:2px solid #456079;
-  border-bottom:2px solid #456079;
-  transform:rotate(45deg);
-  margin-left:auto;
-  transition:transform .15s;
-}
-
-.advanced-tools[open] summary::after{
-  transform:rotate(225deg);
-}
-
-.advanced-tools summary:hover{
-  background:#eaf2ff;
-}
-
-.advanced-tools summary:focus-visible{
-  outline:3px solid #fbbf24;
-  outline-offset:-3px;
-}
-
-.advanced-tools .advanced-hint{
-  font-size:13px;
-  font-weight:400;
-  color:var(--muted);
-}
-
-.advanced-content{
-  padding:2px 18px 18px;
-  border-top:1px solid var(--border);
-}
-
-/* NEU: Link zur privaten Besucherstatistik */
-
-.stats-link{
-  display:inline-block;
-  padding:11px 15px;
-  background:var(--blue);
-  color:#fff;
-  text-decoration:none;
-  border-radius:10px;
-  font-weight:700;
-}
-
-.stats-link:hover{
-  background:#1d4ed8;
-}
-
-.stats-link:focus-visible{
-  outline:3px solid #fbbf24;
-  outline-offset:3px;
-}
+.stats-controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.stats-controls button:not(.secondary){background:#e8eef5;color:#2c4b67}
+.stats-controls button.active:not(.secondary){background:var(--blue);color:white}
+.stats-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats-summary article{background:#f3f7fc;border:1px solid var(--border);border-radius:12px;padding:15px;min-width:0}
+.stats-summary span{display:block;color:var(--muted);font-size:13px}
+.stats-summary strong{display:block;font-size:clamp(20px,3vw,29px);color:var(--navy);overflow-wrap:anywhere}
+.stats-chart-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#f8fbff;padding:12px 12px 4px}
+.stats-chart{display:flex;align-items:flex-end;gap:5px;min-width:350px;height:210px}
+.stats-day{flex:1 0 0;min-width:9px;display:flex;flex-direction:column;height:100%;align-items:center;justify-content:flex-end}
+.stats-track{width:100%;height:175px;display:flex;align-items:flex-end;justify-content:center}
+.stats-bar{display:block;width:min(100%,26px);background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:5px 5px 0 0}
+.stats-day-label{height:27px;font-size:10px;white-space:nowrap;color:#526981;line-height:27px}
+.stats-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.stats-detail-grid h3{margin:14px 0}
+.stats-breakdown{margin:0;padding:0;list-style:none}
+.stats-breakdown li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e1e9f2;font-size:13px;overflow-wrap:anywhere}
+.stats-breakdown strong{white-space:nowrap;color:var(--navy)}
 
 @media(max-width:800px){
-  .layout{
-    grid-template-columns:1fr;
-  }
-
-  .menu{
-    position:static;
-    display:flex;
-    flex-wrap:nowrap;
-    gap:4px;
-    overflow-x:auto;
-    scrollbar-width:thin;
-    padding:10px;
-  }
-
-  .menu button{
-    width:auto;
-    flex:0 0 auto;
-    margin:0;
-    padding:11px 13px;
-  }
-
-  .menu button.active{
-    box-shadow:inset 0 -3px var(--blue);
-  }
+  .layout{grid-template-columns:1fr}
+  .menu{position:static;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:10px}
+  .menu button{width:auto;flex:0 0 auto;margin:0;padding:11px 13px}
+  .menu button.active{box-shadow:inset 0 -3px var(--blue)}
 }
-
+@media(max-width:760px){
+  .stats-detail-grid{grid-template-columns:1fr}
+}
 @media(max-width:560px){
-  header{
-    padding:14px 16px;
-  }
-
-  .top h1::before{
-    width:31px;
-    height:31px;
-    margin-right:7px;
-  }
-
-  main{
-    padding:0 13px 25px;
-    margin-top:19px;
-  }
-
-  .card{
-    padding:19px;
-  }
-
-  .menu{
-    padding:7px;
-  }
-
-  #images{
-    grid-template-columns:1fr;
-  }
-
-  .photo-item img{
-    height:215px;
-  }
-
-  .actions button{
-    flex:1 1 auto;
-  }
+  header{padding:14px 16px}
+  .top h1::before{width:31px;height:31px;margin-right:7px}
+  main{padding:0 13px 25px;margin-top:19px}
+  .card{padding:19px}
+  .menu{padding:7px}
+  #images{grid-template-columns:1fr}
+  .photo-item img{height:215px}
+  .actions button{flex:1 1 auto}
 }
-
+@media(max-width:500px){
+  .stats-summary{grid-template-columns:1fr}
+  .stats-summary strong{font-size:23px}
+}
 @media(prefers-reduced-motion:reduce){
-  button{
-    transition:none;
-  }
+  button{transition:none}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="top">
     <h1>Administration</h1>
@@ -523,99 +136,49 @@ button:disabled{
 <main>
   <div id="gate" class="card gate">
     <h2>Administrator-Anmeldung</h2>
-
     <p id="gateStatus" class="status" role="status">
       Zugang wird geprüft ...
     </p>
-
-    <p>
-      <a href="/login.html">Zur Anmeldung</a>
-    </p>
+    <p><a href="/login.html">Zur Anmeldung</a></p>
   </div>
 
   <div id="dashboard" hidden>
-
     <p>
       <strong id="userName"></strong>
-
-      <button
-        id="logout"
-        type="button"
-        class="secondary">
+      <button id="logout" type="button" class="secondary">
         Abmelden
       </button>
     </p>
 
     <div class="layout">
-
       <nav class="card menu" aria-label="Administrator-Menü">
-
-        <button type="button" class="active" data-tab="texte">
-          Texte
-        </button>
-
-        <button type="button" data-tab="bilder">
-          Bilder
-        </button>
-
-        <button type="button" data-tab="news">
-          News
-        </button>
-
-        <button type="button" data-tab="benutzer">
-          Benutzer
-        </button>
-
-        <button type="button" data-tab="einstellungen">
-          Einstellungen
-        </button>
-
-        <!-- NEU: Statistik -->
-        <button type="button" data-tab="statistik">
-          Statistik
-        </button>
-
+        <button type="button" class="active" data-tab="texte">Texte</button>
+        <button type="button" data-tab="bilder">Bilder</button>
+        <button type="button" data-tab="news">News</button>
+        <button type="button" data-tab="benutzer">Benutzer</button>
+        <button type="button" data-tab="einstellungen">Einstellungen</button>
+        <button type="button" data-tab="statistik">Statistik</button>
       </nav>
 
       <div class="card">
-
-        <p
-          id="status"
-          class="status"
-          role="status"
-          aria-live="polite">
+        <p id="status" class="status" role="status" aria-live="polite">
           Bereit.
         </p>
 
         <section id="tab-texte">
-
           <h2>Texte bearbeiten</h2>
-
           <form id="textForm">
-
-            <label for="welcome">
-              Begrüssungstext
-            </label>
-
+            <label for="welcome">Begrüssungstext</label>
             <textarea id="welcome"></textarea>
 
-            <label for="intro">
-              Über diese Webseite
-            </label>
-
+            <label for="intro">Über diese Webseite</label>
             <textarea id="intro"></textarea>
 
-            <p>
-              <button type="submit">
-                Texte speichern
-              </button>
-            </p>
-
+            <p><button type="submit">Texte speichern</button></p>
           </form>
         </section>
 
         <section id="tab-bilder" hidden>
-
           <h2>Bilder verwalten</h2>
 
           <p>
@@ -627,33 +190,24 @@ button:disabled{
           </p>
 
           <p class="muted">
-            Bilder auf GitHub in
-            <code>webseite/bilder/</code>
-            hochladen. Nummeriere
-            <strong>über alle Ordner hinweg</strong>
-            fortlaufend: <code>Bild1.jpg</code>,
-            <code>Bild2.jpg</code>,
-            <code>Bild3.jpg</code> usw.
-            Jeder Ordner darf mit einer anderen Nummer beginnen.
-            Danach auf «Fotos neu einlesen» klicken.
+            Bilder auf GitHub in <code>webseite/bilder/</code> hochladen.
+            Nummeriere <strong>über alle Ordner hinweg</strong>
+            fortlaufend: <code>Bild1.jpg</code>, <code>Bild2.jpg</code>,
+            <code>Bild3.jpg</code> usw. Jeder Ordner darf mit einer
+            anderen Nummer beginnen. Danach auf
+            «Fotos neu einlesen» klicken.
           </p>
 
           <form id="imageForm">
-
             <label for="imagePath">
               Originaldatei (nur im Admin sichtbar)
             </label>
-
-            <input
-              id="imagePath"
-              readonly
-              required
-              placeholder="Unten ein Foto mit Bearbeiten auswählen">
+            <input id="imagePath" readonly required
+                   placeholder="Unten ein Foto mit Bearbeiten auswählen">
 
             <label for="imageCategory">
               Kategorie / Veröffentlichung
             </label>
-
             <select id="imageCategory">
               <option value="">
                 Nicht zugeordnet – öffentlich unsichtbar
@@ -673,100 +227,55 @@ button:disabled{
             <label for="imageTitle">
               Öffentlicher Bildtitel (optional)
             </label>
-
-            <input
-              id="imageTitle"
-              maxlength="150"
-              placeholder="Zum Beispiel: Ein lustiger Moment">
+            <input id="imageTitle" maxlength="150"
+                   placeholder="Zum Beispiel: Ein lustiger Moment">
 
             <label for="imageDescription">
               Öffentliche Beschreibung (optional)
             </label>
-
-            <textarea
-              id="imageDescription"
-              maxlength="3000"></textarea>
+            <textarea id="imageDescription" maxlength="3000"></textarea>
 
             <div class="actions">
-
               <button type="submit">
                 Kategorie und Beschreibung speichern
               </button>
-
-              <button
-                id="hideImage"
-                type="button"
-                class="danger">
+              <button id="hideImage" type="button" class="danger">
                 Bild ausblenden
               </button>
-
-              <button
-                id="imageReset"
-                type="button"
-                class="secondary">
+              <button id="imageReset" type="button" class="secondary">
                 Bearbeitung abbrechen
               </button>
-
             </div>
           </form>
 
           <h3>Fotos auf GitHub</h3>
-
-          <p
-            id="photoStatus"
-            class="muted"
-            role="status">
+          <p id="photoStatus" class="muted" role="status">
             Fotos werden beim Öffnen gesucht.
           </p>
-
-          <p
-            id="numberStatus"
-            class="muted"
-            role="status">
-          </p>
+          <p id="numberStatus" class="muted" role="status"></p>
 
           <div class="filterbar">
-
-            <button
-              type="button"
-              class="active"
-              data-photo-filter="unassigned">
+            <button type="button" class="active"
+                    data-photo-filter="unassigned">
               Nicht zugeordnet
             </button>
-
-            <button
-              type="button"
-              data-photo-filter="assigned">
+            <button type="button" data-photo-filter="assigned">
               Zugeordnet
             </button>
-
-            <button
-              type="button"
-              data-photo-filter="all">
+            <button type="button" data-photo-filter="all">
               Alle im Admin
             </button>
-
           </div>
 
-          <button
-            type="button"
-            id="reloadImages"
-            class="secondary">
+          <button type="button" id="reloadImages" class="secondary">
             Fotos neu einlesen
           </button>
-
           <div id="images"></div>
-
-          <button
-            type="button"
-            id="moreAdminImages"
-            class="secondary"
-            hidden>
+          <button type="button" id="moreAdminImages" class="secondary" hidden>
             Weitere Fotos anzeigen
           </button>
 
           <details class="item advanced-tools">
-
             <summary>
               <span>Erweiterte Bildverwaltung</span>
               <span class="advanced-hint">
@@ -775,56 +284,40 @@ button:disabled{
             </summary>
 
             <div class="advanced-content">
-
               <h3>
-                Nach einer Umbenennung:
-                Bildzuordnung übertragen
+                Nach einer Umbenennung: Bildzuordnung übertragen
               </h3>
-
               <p class="muted">
-                Wenn du eine Bilddatei auf GitHub
-                umbenannt hast, kannst du hier ihre
-                bestehende Kategorie, ihren Titel und
-                ihre Beschreibung dem neuen Pfad zuordnen.
-                Dabei werden keine Dateien verändert.
+                Wenn du eine Bilddatei auf GitHub umbenannt hast,
+                kannst du hier ihre bestehende Kategorie,
+                ihren Titel und ihre Beschreibung dem neuen Pfad
+                zuordnen. Dabei werden keine Dateien verändert.
               </p>
 
               <label for="oldPhotoPath">
-                Alter Dateipfad
-                (auf GitHub nicht mehr vorhanden)
+                Alter Dateipfad (auf GitHub nicht mehr vorhanden)
               </label>
-
               <select id="oldPhotoPath"></select>
 
               <label for="newPhotoPath">
-                Neuer Dateipfad
-                (auf GitHub vorhanden)
+                Neuer Dateipfad (auf GitHub vorhanden)
               </label>
-
               <select id="newPhotoPath"></select>
 
               <p>
-                <button
-                  type="button"
-                  id="migratePhoto"
-                  class="secondary">
+                <button type="button" id="migratePhoto" class="secondary">
                   Gespeicherte Zuordnung übertragen
                 </button>
               </p>
-
               <p class="muted" id="migrationStatus"></p>
-
             </div>
           </details>
-
         </section>
 
         <section id="tab-news" hidden>
-
           <h2>News verwalten</h2>
 
           <form id="newsForm">
-
             <input id="newsId" type="hidden">
 
             <label for="newsTitle">Titel</label>
@@ -834,126 +327,392 @@ button:disabled{
             <textarea id="newsBody" required></textarea>
 
             <div class="actions">
-
-              <button type="submit">
-                News speichern
-              </button>
-
-              <button
-                type="button"
-                id="newsReset"
-                class="secondary">
+              <button type="submit">News speichern</button>
+              <button type="button" id="newsReset" class="secondary">
                 Neue Eingabe
               </button>
-
             </div>
           </form>
 
           <h3>Gespeicherte News</h3>
           <div id="newsItems"></div>
-
         </section>
 
         <section id="tab-benutzer" hidden>
-
           <h2>Benutzerrollen</h2>
-
           <p class="muted">
             Konten und Passwörter verwaltest du weiterhin
-            in Firebase Authentication.
-            Hier siehst du die Rollen aus Firestore.
+            in Firebase Authentication. Hier siehst du
+            die Rollen aus Firestore.
           </p>
-
           <button type="button" id="reloadUsers">
             Benutzer neu laden
           </button>
-
           <div id="users"></div>
-
         </section>
 
         <section id="tab-einstellungen" hidden>
-
           <h2>Einstellungen</h2>
-
           <form id="settingsForm">
-
-            <label for="siteTitle">
-              Webseitentitel
-            </label>
-
+            <label for="siteTitle">Webseitentitel</label>
             <input id="siteTitle" maxlength="120">
 
-            <label for="contact">
-              Kontaktinformationen
-            </label>
-
+            <label for="contact">Kontaktinformationen</label>
             <textarea id="contact"></textarea>
 
             <p>
-              <button type="submit">
-                Einstellungen speichern
-              </button>
+              <button type="submit">Einstellungen speichern</button>
             </p>
-
           </form>
         </section>
 
-        <!-- NEU: PRIVATE BESUCHERSTATISTIK -->
+        <!-- ECHTE BESUCHERSTATISTIK IM ADMIN -->
 
         <section id="tab-statistik" hidden>
-
           <h2>Besucherstatistik</h2>
-
-          <p>
-            Hier kannst du die Besucherstatistik
-            deiner Webseite www.jdotk.ch privat ansehen.
+          <p class="muted">
+            Echte Daten von Cloudflare Web Analytics für www.jdotk.ch.
+            Die Auswertung ist nur nach deiner Administrator-Anmeldung
+            sichtbar.
           </p>
 
-          <p>
-            Cloudflare Web Analytics zeigt dir unter anderem:
-            Seitenaufrufe, Besucherentwicklung,
-            Herkunftsländer, Zugriffsquellen und Geräte.
+          <div class="stats-controls" aria-label="Zeitraum">
+            <button type="button" data-stats-days="7" class="active">
+              7 Tage
+            </button>
+            <button type="button" data-stats-days="30">
+              30 Tage
+            </button>
+            <button type="button" id="refreshStats" class="secondary">
+              Neu laden
+            </button>
+          </div>
+
+          <p id="statsStatus" class="muted small"
+             role="status" aria-live="polite">
+            Wähle Statistik, um echte Besucherdaten zu laden.
           </p>
 
-          <p>
-            <a
-              class="stats-link"
-              href="https://dash.cloudflare.com/"
-              target="_blank"
-              rel="noopener noreferrer">
-              Private Cloudflare-Statistik öffnen
-            </a>
-          </p>
+          <div id="statsResults" hidden>
+            <div class="stats-summary">
+              <article>
+                <span>Seitenaufrufe</span>
+                <strong id="statsViews">–</strong>
+              </article>
+              <article>
+                <span>Besuche</span>
+                <strong id="statsVisits">–</strong>
+              </article>
+              <article>
+                <span>Zeitraum</span>
+                <strong id="statsRange">–</strong>
+              </article>
+            </div>
+
+            <h3>Seitenaufrufe pro Tag</h3>
+            <div class="stats-chart-scroll">
+              <div id="statsChart" class="stats-chart"
+                   role="img"
+                   aria-label="Tägliche Seitenaufrufe">
+              </div>
+            </div>
+
+            <div class="stats-detail-grid">
+              <div>
+                <h3>Herkunftsländer</h3>
+                <div id="statsCountries"></div>
+              </div>
+              <div>
+                <h3>Geräte</h3>
+                <div id="statsDevices"></div>
+              </div>
+              <div>
+                <h3>Zugriffsquellen</h3>
+                <div id="statsReferrers"></div>
+              </div>
+            </div>
+
+            <p id="statsUpdated" class="muted small"></p>
+          </div>
 
           <p class="muted small">
-            Melde dich bei Cloudflare an, öffne
-            «Web Analytics» und wähle www.jdotk.ch.
-            Die Daten bleiben in deinem Cloudflare-Konto.
+            Hinweis: Besuche sind keine eindeutig identifizierten
+            Personen. Cloudflare kann Daten statistisch hochrechnen.
+            <a href="https://dash.cloudflare.com/"
+               target="_blank"
+               rel="noopener noreferrer">
+              Cloudflare Web Analytics öffnen
+            </a>.
           </p>
-
         </section>
-
       </div>
     </div>
   </div>
 </main>
 
 <script type="module">
-
-const $ = id =>
-  document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const text = (value, fallback = "") =>
-  typeof value === "string"
-    ? value
-    : fallback;
+  typeof value === "string" ? value : fallback;
 
 const node = (tag, value = "") => {
   const element = document.createElement(tag);
   element.textContent = value;
   return element;
 };
+
+/* CLOUDFLARE-STATISTIK */
+
+const statsEndpoint =
+  "https://jdotk-statistik.jdotk.workers.dev/api/stats";
+
+let statsDays = 7;
+let statsRequestId = 0;
+
+const statsNumber = n =>
+  new Intl.NumberFormat("de-CH").format(
+    Math.max(0, Number(n) || 0)
+  );
+
+function showStatsBreakdown(id, items) {
+  const target = $(id);
+  target.replaceChildren();
+
+  const list = node("ul");
+  list.className = "stats-breakdown";
+
+  for (const item of Array.isArray(items) ? items : []) {
+    const li = node("li");
+
+    li.append(
+      node("span", text(item.name, "Unbekannt")),
+      node("strong", statsNumber(item.pageViews))
+    );
+
+    list.append(li);
+  }
+
+  target.append(
+    list.childElementCount
+      ? list
+      : node("p", "Noch keine Daten vorhanden.")
+  );
+}
+
+function renderStats(data) {
+  if (
+    !data ||
+    !data.totals ||
+    !Array.isArray(data.daily)
+  ) {
+    throw new Error("Ungültige Statistikantwort.");
+  }
+
+  $("statsViews").textContent =
+    statsNumber(data.totals.pageViews);
+
+  $("statsVisits").textContent =
+    statsNumber(data.totals.visits);
+
+  $("statsRange").textContent =
+    data.days === 30 ? "30 Tage" : "7 Tage";
+
+  const rows = data.daily;
+
+  const max = Math.max(
+    1,
+    ...rows.map(day =>
+      Math.max(0, Number(day.pageViews) || 0)
+    )
+  );
+
+  $("statsChart").replaceChildren();
+  const descriptions = [];
+
+  rows.forEach((day, i) => {
+    const date = text(day.date);
+    const views = Math.max(
+      0,
+      Number(day.pageViews) || 0
+    );
+
+    const col = node("div");
+    col.className = "stats-day";
+
+    const track = node("div");
+    track.className = "stats-track";
+
+    const bar = node("span");
+    bar.className = "stats-bar";
+
+    bar.style.height = views
+      ? Math.max(
+          2,
+          Math.round(100 * views / max)
+        ) + "%"
+      : "0";
+
+    bar.title =
+      date + ": " + statsNumber(views) +
+      " Seitenaufrufe";
+
+    track.append(bar);
+
+    const label = node(
+      "span",
+      rows.length <= 7 ||
+      i % 5 === 0 ||
+      i === rows.length - 1
+        ? date.slice(5)
+        : ""
+    );
+
+    label.className = "stats-day-label";
+    col.append(track, label);
+    $("statsChart").append(col);
+
+    descriptions.push(
+      date + ": " + statsNumber(views)
+    );
+  });
+
+  $("statsChart").setAttribute(
+    "aria-label",
+    "Seitenaufrufe pro Tag: " +
+      descriptions.join("; ")
+  );
+
+  showStatsBreakdown(
+    "statsCountries",
+    data.countries
+  );
+
+  showStatsBreakdown(
+    "statsDevices",
+    data.devices
+  );
+
+  showStatsBreakdown(
+    "statsReferrers",
+    data.referrers
+  );
+
+  $("statsUpdated").textContent =
+    "Daten abgerufen: " +
+    new Date().toLocaleString("de-CH");
+
+  $("statsResults").hidden = false;
+}
+
+async function loadStatistics() {
+  requireAdmin();
+
+  const user = auth.currentUser;
+  const requestId = ++statsRequestId;
+  const days = statsDays;
+
+  $("statsStatus").textContent =
+    "Echte Besucherstatistik wird geladen ...";
+
+  $("statsResults").hidden = true;
+  $("refreshStats").disabled = true;
+
+  try {
+    const idToken = await user.getIdToken();
+
+    const response = await fetch(
+      statsEndpoint + "?days=" + days,
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Bearer " + idToken
+        },
+        cache: "no-store"
+      }
+    );
+
+    const body = await response
+      .json()
+      .catch(() => ({}));
+
+    if (
+      requestId !== statsRequestId ||
+      !isAdmin ||
+      auth.currentUser?.uid !== user.uid
+    ) {
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        text(body.detail) ||
+        text(body.error) ||
+        "HTTP " + response.status
+      );
+    }
+
+    renderStats(body);
+
+    $("statsStatus").textContent =
+      "Statistik erfolgreich geladen.";
+
+  } catch (error) {
+    if (requestId !== statsRequestId) {
+      return;
+    }
+
+    $("statsResults").hidden = true;
+
+    $("statsStatus").textContent =
+      "Statistik konnte nicht geladen werden: " +
+      error.message;
+
+    console.error(
+      "Cloudflare-Statistik:",
+      error
+    );
+
+  } finally {
+    if (requestId === statsRequestId) {
+      $("refreshStats").disabled = false;
+    }
+  }
+}
+
+document
+  .querySelectorAll("[data-stats-days]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      statsDays = Number(
+        button.dataset.statsDays
+      );
+
+      document
+        .querySelectorAll("[data-stats-days]")
+        .forEach(other => {
+          other.classList.toggle(
+            "active",
+            other === button
+          );
+        });
+
+      if (isAdmin) {
+        loadStatistics();
+      }
+    });
+  });
+
+$("refreshStats").addEventListener(
+  "click",
+  () => {
+    if (isAdmin) {
+      loadStatistics();
+    }
+  }
+);
+
+/* BILDER UND KATEGORIEN */
 
 const categories = [
   "Food",
@@ -969,9 +728,7 @@ const categories = [
 ];
 
 const displayName = category =>
-  category === "Citys"
-    ? "City’s"
-    : category;
+  category === "Citys" ? "City’s" : category;
 
 const imagePattern =
   /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
@@ -1036,7 +793,7 @@ function photoNumber(path) {
     : 0;
 }
 
-/* BILDER AUF GITHUB LADEN */
+/* GITHUB-FOTOS EINLESEN */
 
 async function discoverPhotos(force = false) {
   if (photosLoaded && !force) return;
@@ -1126,7 +883,7 @@ async function discoverPhotos(force = false) {
     );
 }
 
-/* BILDZUORDNUNGEN AUS FIREBASE LADEN */
+/* BILDZUORDNUNGEN LADEN */
 
 async function loadMetadata() {
   requireAdmin();
@@ -1175,9 +932,7 @@ function editPhoto(photo) {
   const data =
     metadata.get(photo.path)?.data || {};
 
-  $("imagePath").value =
-    photo.path;
-
+  $("imagePath").value = photo.path;
   $("imageCategory").value =
     categoryFor(photo.path);
 
@@ -1196,8 +951,6 @@ function editPhoto(photo) {
     preventScroll: true
   });
 }
-
-/* FOTOS IM ADMIN ANZEIGEN */
 
 function showPhotos() {
   $("images").replaceChildren();
@@ -1229,20 +982,12 @@ function showPhotos() {
     article.className =
       "item photo-item";
 
-    const image =
-      node("img");
+    const image = node("img");
+    image.src = "/" + photo.path;
+    image.alt = "Vorschau";
+    image.loading = "lazy";
 
-    image.src =
-      "/" + photo.path;
-
-    image.alt =
-      "Vorschau";
-
-    image.loading =
-      "lazy";
-
-    const content =
-      node("div");
+    const content = node("div");
 
     content.append(
       node(
@@ -1315,7 +1060,7 @@ function showPhotos() {
     filtered.length <= photoLimit;
 }
 
-/* UMBENANNTE BILDER VERWALTEN */
+/* BILDPFADE NACH UMBENENNUNG ÜBERTRAGEN */
 
 function showPathMigration() {
   const existingPaths = new Set(
@@ -1395,7 +1140,7 @@ async function loadImages(force = false) {
   showPathMigration();
 }
 
-/* TEXTE LADEN */
+/* TEXTE UND EINSTELLUNGEN LADEN */
 
 async function loadTexts() {
   const snapshot = await fs.getDoc(
@@ -1412,8 +1157,6 @@ async function loadTexts() {
   $("intro").value =
     text(snapshot.data()?.einleitung);
 }
-
-/* EINSTELLUNGEN LADEN */
 
 async function loadSettings() {
   const snapshot = await fs.getDoc(
@@ -1457,11 +1200,8 @@ async function loadNews() {
   for (const document of docs) {
     const data = document.data();
 
-    const article =
-      node("article");
-
-    article.className =
-      "item";
+    const article = node("article");
+    article.className = "item";
 
     article.append(
       node(
@@ -1475,68 +1215,50 @@ async function loadNews() {
       )
     );
 
-    const actions =
-      node("div");
-
-    actions.className =
-      "actions";
+    const actions = node("div");
+    actions.className = "actions";
 
     const edit =
       node("button", "Bearbeiten");
 
-    edit.type =
-      "button";
+    edit.type = "button";
 
-    edit.addEventListener(
-      "click",
-      () => {
-        $("newsId").value =
-          document.id;
+    edit.addEventListener("click", () => {
+      $("newsId").value = document.id;
+      $("newsTitle").value =
+        text(data.title);
 
-        $("newsTitle").value =
-          text(data.title);
+      $("newsBody").value =
+        text(data.body);
 
-        $("newsBody").value =
-          text(data.body);
-
-        $("newsTitle").focus();
-      }
-    );
+      $("newsTitle").focus();
+    });
 
     const remove =
       node("button", "Löschen");
 
-    remove.type =
-      "button";
+    remove.type = "button";
+    remove.className = "danger";
 
-    remove.className =
-      "danger";
-
-    remove.addEventListener(
-      "click",
-      () => {
-        if (
-          !confirm(
-            "Diese News wirklich löschen?"
-          )
-        ) {
-          return;
-        }
-
-        run(async () => {
-          await fs.deleteDoc(
-            fs.doc(
-              db,
-              "news",
-              document.id
-            )
-          );
-
-          await loadNews();
-
-        }, "News gelöscht.");
+    remove.addEventListener("click", () => {
+      if (
+        !confirm("Diese News wirklich löschen?")
+      ) {
+        return;
       }
-    );
+
+      run(async () => {
+        await fs.deleteDoc(
+          fs.doc(
+            db,
+            "news",
+            document.id
+          )
+        );
+
+        await loadNews();
+      }, "News gelöscht.");
+    });
 
     actions.append(edit, remove);
     article.append(actions);
@@ -1565,11 +1287,8 @@ async function loadUsers() {
   $("users").replaceChildren();
 
   snapshot.forEach(document => {
-    const article =
-      node("div");
-
-    article.className =
-      "item";
+    const article = node("div");
+    article.className = "item";
 
     article.append(
       node(
@@ -1579,7 +1298,8 @@ async function loadUsers() {
 
       node(
         "p",
-        "Rolle: " + text(document.data().role)
+        "Rolle: " +
+        text(document.data().role)
       )
     );
 
@@ -1587,7 +1307,7 @@ async function loadUsers() {
   });
 }
 
-/* SCHALTFLÄCHEN */
+/* BEDIENELEMENTE */
 
 $("imageReset").addEventListener(
   "click",
@@ -1596,11 +1316,10 @@ $("imageReset").addEventListener(
 
 $("reloadImages").addEventListener(
   "click",
-  () =>
-    run(
-      () => loadImages(true),
-      "Fotoliste neu eingelesen."
-    )
+  () => run(
+    () => loadImages(true),
+    "Fotoliste neu eingelesen."
+  )
 );
 
 $("moreAdminImages").addEventListener(
@@ -1618,46 +1337,39 @@ $("newsReset").addEventListener(
 
 $("reloadUsers").addEventListener(
   "click",
-  () =>
-    run(
-      loadUsers,
-      "Benutzer neu geladen."
-    )
+  () => run(
+    loadUsers,
+    "Benutzer neu geladen."
+  )
 );
 
 document
   .querySelectorAll("[data-photo-filter]")
   .forEach(button => {
+    button.addEventListener("click", () => {
+      photoFilter =
+        button.dataset.photoFilter;
 
-    button.addEventListener(
-      "click",
-      () => {
-        photoFilter =
-          button.dataset.photoFilter;
+      photoLimit = 30;
 
-        photoLimit = 30;
+      document
+        .querySelectorAll("[data-photo-filter]")
+        .forEach(other =>
+          other.classList.toggle(
+            "active",
+            other === button
+          )
+        );
 
-        document
-          .querySelectorAll("[data-photo-filter]")
-          .forEach(other =>
-            other.classList.toggle(
-              "active",
-              other === button
-            )
-          );
-
-        showPhotos();
-      }
-    );
-
+      showPhotos();
+    });
   });
 
-/* BILDZUORDNUNGEN ÜBERTRAGEN */
+/* UMBENANNTE FOTOS */
 
 $("migratePhoto").addEventListener(
   "click",
   () => {
-
     const oldPath =
       $("oldPhotoPath").value;
 
@@ -1726,7 +1438,7 @@ $("migratePhoto").addEventListener(
   }
 );
 
-/* FIREBASE UND ANMELDUNG */
+/* FIREBASE-ANMELDUNG */
 
 try {
   const [
@@ -1735,7 +1447,6 @@ try {
     firebaseAuth,
     firestore
   ] = await Promise.all([
-
     import("./firebase-config.js"),
 
     import(
@@ -1749,7 +1460,6 @@ try {
     import(
       "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
     )
-
   ]);
 
   authApi = firebaseAuth;
@@ -1765,20 +1475,17 @@ try {
 
   authApi.onAuthStateChanged(
     auth,
-
     async user => {
       isAdmin = false;
+      statsRequestId++;
 
-      $("dashboard").hidden =
-        true;
-
-      $("gate").hidden =
-        false;
+      $("statsResults").hidden = true;
+      $("dashboard").hidden = true;
+      $("gate").hidden = false;
 
       if (!user) {
         $("gateStatus").textContent =
           "Nicht angemeldet. Bitte zuerst login.html öffnen und anmelden.";
-
         return;
       }
 
@@ -1795,8 +1502,7 @@ try {
         );
 
         if (
-          auth.currentUser?.uid !==
-          user.uid
+          auth.currentUser?.uid !== user.uid
         ) {
           return;
         }
@@ -1807,7 +1513,6 @@ try {
         ) {
           $("gateStatus").textContent =
             "Zugriff verweigert: Dieses Konto hat nicht die Rolle admin.";
-
           return;
         }
 
@@ -1820,11 +1525,8 @@ try {
             "Administrator"
           );
 
-        $("gate").hidden =
-          true;
-
-        $("dashboard").hidden =
-          false;
+        $("gate").hidden = true;
+        $("dashboard").hidden = false;
 
         report(
           "Administratorzugriff bestätigt."
@@ -1832,7 +1534,6 @@ try {
 
         try {
           await loadTexts();
-
         } catch (error) {
           report(
             "Texte konnten nicht geladen werden: " +
@@ -1847,7 +1548,6 @@ try {
           error.message;
       }
     },
-
     error => {
       $("gateStatus").textContent =
         "Anmeldung fehlgeschlagen: " +
@@ -1855,23 +1555,22 @@ try {
     }
   );
 
-  /* ABMELDEN */
-
   $("logout").addEventListener(
     "click",
     async () => {
       isAdmin = false;
+      statsRequestId++;
+
       await authApi.signOut(auth);
       location.href = "/login.html";
     }
   );
 
-  /* MENÜ – AUCH DER NEUE STATISTIKBEREICH */
+  /* ADMIN-MENÜ */
 
   document
     .querySelectorAll("[data-tab]")
     .forEach(button => {
-
       button.addEventListener(
         "click",
         async () => {
@@ -1895,7 +1594,6 @@ try {
             );
 
           try {
-
             if (
               button.dataset.tab === "bilder"
             ) {
@@ -1926,8 +1624,13 @@ try {
               await loadSettings();
             }
 
-            // Statistik öffnet nur die private Seite.
-            // Dafür ist kein Firebase-Zugriff nötig.
+            if (
+              button.dataset.tab === "statistik"
+            ) {
+              await loadStatistics();
+            } else {
+              statsRequestId++;
+            }
 
           } catch (error) {
             report(
@@ -1938,7 +1641,6 @@ try {
           }
         }
       );
-
     });
 
   /* TEXTE SPEICHERN */
@@ -2003,7 +1705,7 @@ try {
     }
   );
 
-  /* BILDZUORDNUNG SPEICHERN */
+  /* BILDER SPEICHERN */
 
   $("imageForm").addEventListener(
     "submit",
@@ -2068,9 +1770,7 @@ try {
             "gallery",
             id
           ),
-
           data,
-
           {
             merge: true
           }
@@ -2088,7 +1788,6 @@ try {
   $("hideImage").addEventListener(
     "click",
     () => {
-
       run(async () => {
         const path =
           $("imagePath").value;
@@ -2126,7 +1825,6 @@ try {
         await loadImages();
 
       }, "Zuordnung entfernt. Das Foto wird öffentlich nicht mehr angezeigt.");
-
     }
   );
 
@@ -2138,7 +1836,6 @@ try {
       event.preventDefault();
 
       run(async () => {
-
         const data = {
           title:
             $("newsTitle").value.trim(),
@@ -2169,9 +1866,7 @@ try {
               "news",
               id
             ),
-
             data,
-
             {
               merge: true
             }
@@ -2206,7 +1901,6 @@ try {
     error.message +
     ". Prüfe firebase-config.js neben admin.html.";
 }
-
 </script>
 </body>
 </html>
