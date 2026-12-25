@@ -60,6 +60,26 @@ body.viewer-open{overflow:hidden}
 @media(max-width:790px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.top{justify-content:center;text-align:center}nav{justify-content:center}.photo img{height:190px}}
 @media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.top{gap:9px}nav{gap:3px}nav a{padding:7px 9px;font-size:13px}.hero{padding:55px 17px}main{padding-top:19px!important}.panel{padding:20px;margin-bottom:17px}.gallery{grid-template-columns:1fr;gap:14px}.photo img{height:245px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+/* Aktuelles und News 2.3 */
+#newsList:empty + #externalNews[hidden] + #newsEmpty {display:block}
+#newsEmpty {display:none}
+#newsList:not(:empty) + #externalNews {margin-top:24px}
+#externalNews > h3 {margin:5px 0 4px;font-size:20px;color:var(--navy)}
+#externalNews > p {margin:4px 0 16px;font-size:14px;color:#50657a}
+#externalNews .news {grid-template-columns:repeat(3,minmax(0,1fr))}
+#externalNews article {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#externalNews small {align-self:flex-start;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:650;background:#e3edff;color:#214e91}
+#externalNews .local {background:#dcf3ed;color:#135f50}
+#externalNews .science {background:#ede8fb;color:#573792}
+#externalNews .economy {background:#fcefd8;color:#804b11}
+#externalNews .security {background:#fbe5e9;color:#893349}
+#externalNews h4 {font-size:18px;line-height:1.4;margin:13px 0;color:var(--navy)}
+#externalNews time {margin-top:auto;font-size:13px;color:#50657a}
+#externalNews .sources {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-top:1px solid var(--border);padding-top:10px;margin-top:12px}
+#externalNews a {color:#1c55bc;font-size:15px;font-weight:650;text-underline-offset:3px}
+#externalNews article > a {font-size:12px;margin:0 0 12px}
+@media(max-width:920px){#externalNews .news{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#externalNews .news{grid-template-columns:1fr;gap:12px}#externalNews article{padding:16px}}
   </style>
 </head>
 
@@ -105,7 +125,7 @@ body.viewer-open{overflow:hidden}
       </p>
     </section>
 
-    <section class="panel" id="news">
+    <section class="panel" id="news" data-version="2.3">
       <h2>Aktuelles und News</h2>
 
       <div class="news" id="newsList">
@@ -114,6 +134,7 @@ body.viewer-open{overflow:hidden}
         </p>
       </div>
       <div id="externalNews" hidden></div>
+      <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
     </section>
 
     <section class="panel" id="bilder">
@@ -217,8 +238,62 @@ body.viewer-open{overflow:hidden}
         return el;
       }
 
+      const badges = {
+        Schweiz: "local", Zürich: "local", Wetter: "local",
+        Wirtschaft: "economy", Verkehr: "economy",
+        Technologie: "science", Wissenschaft: "science", Cybersicherheit: "security"
+      };
+      const directions = {
+        N: "nördlich", NNE: "nordnordöstlich", NE: "nordöstlich", ENE: "ostnordöstlich",
+        E: "östlich", ESE: "ostsüdöstlich", SE: "südöstlich", SSE: "südsüdöstlich",
+        S: "südlich", SSW: "südsüdwestlich", SW: "südwestlich", WSW: "westsüdwestlich",
+        W: "westlich", WNW: "westnordwestlich", NW: "nordwestlich", NNW: "nordnordwestlich"
+      };
+      const regions = {
+        "Southwest Indian Ridge": "Südwestindischer Rücken",
+        "Southeast Indian Ridge": "Südostindischer Rücken",
+        "Central Indian Ridge": "Zentralindischer Rücken",
+        "Pacific-Antarctic Ridge": "Pazifisch-Antarktischer Rücken",
+        "western Indian-Antarctic Ridge": "Westlicher Indisch-Antarktischer Rücken",
+        "south of the Fiji Islands": "Südlich der Fidschi-Inseln",
+        "North Atlantic Ocean": "Nordatlantik", "South Atlantic Ocean": "Südatlantik"
+      };
+      const countries = {
+        "Papua New Guinea": "Papua-Neuguinea", India: "Indien", Philippines: "Philippinen",
+        Indonesia: "Indonesien", Bangladesh: "Bangladesch", Mexico: "Mexiko",
+        China: "China", Greece: "Griechenland", Italy: "Italien", Turkey: "Türkei",
+        Russia: "Russland", Iceland: "Island", "New Zealand": "Neuseeland",
+        Fiji: "Fidschi", "Solomon Islands": "Salomonen", "United States": "USA"
+      };
+
+      function displayTitle(x) {
+        if (x.source !== "USGS") return x.title;
+        const parts = x.title.split(" · ");
+        if (parts.length !== 2) return x.title;
+        let place = parts[1];
+        if (Object.hasOwn(regions, place)) place = regions[place];
+        place = place.replace(/^(\d+(?:\.\d+)?)\s*km\s+([NSEW]{1,3})\s+of\s+/i,
+          (original, km, dir) => {
+            const direction = directions[dir.toUpperCase()];
+            return direction ? km + " km " + direction + " von " : original;
+          });
+        const names = place.split(", ");
+        const last = names.length - 1;
+        if (Object.hasOwn(countries, names[last])) names[last] = countries[names[last]];
+        return parts[0] + " · " + names.join(", ");
+      }
+
+      function selectItems(items, pinned, limit) {
+        const mixed = items.some(x => x.source !== "USGS");
+        const ordered = items.sort((a, b) =>
+          Number(pinned.has(b.url)) - Number(pinned.has(a.url)) || b.time - a.time);
+        let quakes = 0;
+        return ordered.filter(x => !mixed || x.source !== "USGS" || ++quakes <= 2)
+          .slice(0, limit);
+      }
+
       function link(card, href, label) {
-        const a = add(add(card, "p", ""), "a", label + " ↗");
+        const a = add(card, "a", label + " ↗");
         a.href = href;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
@@ -282,20 +357,23 @@ body.viewer-open{overflow:hidden}
             const data = await res.json();
             if (current !== controller || root.hidden) return;
             if (!Array.isArray(data.items) || !Number.isFinite(data.checked)) throw Error();
-            const shown = data.items.filter(x => allowed(x, data, c, hidden))
-              .sort((a, b) => Number(pinned.has(b.url)) - Number(pinned.has(a.url)) || b.time - a.time)
-              .slice(0, c.limit);
+            const shown = selectItems(
+              data.items.filter(x => allowed(x, data, c, hidden)), pinned, c.limit
+            );
+            const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
             info.textContent = shown.length
-              ? "Letzte Prüfung am " + date(data.checked) + " · Schweizer Zeit"
-              : "Keine aktuellen Meldungen.";
+              ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
+              : "Keine aktuellen externen Meldungen.";
             grid.replaceChildren();
             for (const x of shown) {
               const card = add(grid, "article", "");
-              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category);
-              add(card, "h3", x.title);
-              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
-              link(card, x.url, labels[x.source]);
+              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category).className = badges[x.category] || "";
+              add(card, "h4", displayTitle(x));
               if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
+              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
+              const links = add(card, "div", "");
+              links.className = "sources";
+              link(links, x.url, labels[x.source]);
             }
           } catch {
             if (current === controller && !root.hidden) {
@@ -567,16 +645,6 @@ body.viewer-open{overflow:hidden}
         )
         .slice(0, 12);
 
-      if (!items.length) {
-        $("newsList").append(
-          node(
-            "p",
-            "Noch keine News vorhanden."
-          )
-        );
-        return;
-      }
-
       for (const item of items) {
         const article = node("article");
 
@@ -717,7 +785,7 @@ body.viewer-open{overflow:hidden}
           $("newsList").replaceChildren(
             node(
               "p",
-              "News momentan nicht verfügbar."
+              "Eigene Nachrichten sind momentan nicht verfügbar."
             )
           );
         }
