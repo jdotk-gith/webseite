@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
@@ -114,6 +113,7 @@ body.viewer-open{overflow:hidden}
           News werden geladen ...
         </p>
       </div>
+      <div id="externalNews" hidden></div>
     </section>
 
     <section class="panel" id="bilder">
@@ -156,6 +156,25 @@ body.viewer-open{overflow:hidden}
         Kontaktinformationen folgen.
       </p>
     </section>
+    <section class="panel" id="datenschutz">
+      <details>
+        <summary style="cursor:pointer;font-weight:700">Datenschutz bei automatischen Meldungen</summary>
+        <p>Dein Browser liest die Anzeigeeinstellungen über Google Firebase
+        und lädt die Meldungen über jdotk.ch bei Cloudflare. Dabei verarbeiten
+        diese Anbieter technische Verbindungsdaten wie deine IP-Adresse.</p>
+        <p>Ein Cloudflare Worker ruft die ausgewählten Quellen nach einem
+        festen Zeitplan ab und speichert die Ergebnisse vorübergehend.
+        Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service
+        Bund oder von Open-Meteo (Wetter für Zürich). Der Worker leitet
+        deine IP-Adresse nicht an diese Quellen weiter.</p>
+        <p>Die Nachrichtenfunktion setzt keine eigenen Cookies und fragt
+        deinen Standort nicht ab. Quellenlinks öffnen sich in einem neuen
+        Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
+        IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
+        <p>Die Meldungen ersetzen keine amtlichen Warnungen.
+        Bei Fragen findest du die Angaben unter <a href="#kontakt">Kontakt</a>.</p>
+      </details>
+    </section>
   </main>
 
   <!-- Fotoansicht: kleines X, keine Drehknöpfe. -->
@@ -169,6 +188,7 @@ body.viewer-open{overflow:hidden}
   </div>
 
   <footer>
+    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen</a></p>
     <p id="footerName">Meine Webseite</p>
 
     <p>
@@ -178,6 +198,117 @@ body.viewer-open{overflow:hidden}
   </footer>
 
   <script type="module">
+    function externalNews(fs, db) {
+      const root = document.getElementById("externalNews");
+      const labels = {
+        Bund: "News Service Bund",
+        USGS: "USGS",
+        Wetter: "Open-Meteo"
+      };
+      const hour = 3600000;
+      const date = t => new Date(t).toLocaleString("de-CH", {
+        timeZone: "Europe/Zurich", dateStyle: "medium", timeStyle: "short"
+      });
+
+      function add(parent, tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+
+      function link(card, href, label) {
+        const a = add(add(card, "p", ""), "a", label + " ↗");
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.referrerPolicy = "no-referrer";
+      }
+
+      function allowed(item, data, config, hidden) {
+        if (!item || !Object.hasOwn(labels, item.source) ||
+            config[item.source] !== true || hidden.has(item.url) ||
+            !config.categories.includes(item.category) ||
+            typeof item.title !== "string" || !Number.isFinite(item.time)) return false;
+        const last = data.status?.[item.source];
+        const now = Date.now();
+        const hours = item.source === "Wetter" ? 2 : item.source === "USGS" ? 24 : 168;
+        if (!Number.isFinite(last) || now - last >= 6 * hour ||
+            now - item.time >= hours * hour || item.time > now + 900000) return false;
+        try {
+          const u = new URL(item.url);
+          return u.protocol === "https:" && !u.username && !u.password && !u.port && (
+            (item.source === "Bund" && u.hostname.endsWith(".admin.ch")) ||
+            (item.source === "Wetter" && u.hostname === "open-meteo.com") ||
+            (item.source === "USGS" && u.hostname === "earthquake.usgs.gov")
+          );
+        } catch { return false; }
+      }
+
+      let timer, controller;
+      function clear() {
+        clearInterval(timer);
+        controller?.abort();
+        root.replaceChildren();
+        root.hidden = true;
+      }
+
+      fs.onSnapshot(fs.doc(db, "newsConfig", "public"), snapshot => {
+        clear();
+        const c = snapshot.data();
+        if (!c?.enabled || ![15, 30, 60].includes(c.minutes) ||
+            !Number.isInteger(c.limit) || c.limit < 1 || c.limit > 20 ||
+            ![c.categories, c.hidden, c.pinned].every(Array.isArray)) return;
+        root.hidden = false;
+        const hidden = new Set(c.hidden);
+        const pinned = new Set(c.pinned);
+        add(root, "h3", "Ereignisse und Meldungen");
+        if (c.Bund) add(root, "p", "Die Themen der Bundesmeldungen werden automatisch zugeordnet.").className = "muted";
+        const info = add(root, "p", "Meldungen werden geladen …");
+        info.role = "status";
+        info.className = "muted";
+        const grid = add(root, "div", "");
+        grid.className = "news";
+
+        async function refresh() {
+          controller?.abort();
+          const current = controller = new AbortController();
+          const timeout = setTimeout(() => current.abort(), 10000);
+          try {
+            const res = await fetch("/api/news", {
+              cache: "no-store", credentials: "omit", redirect: "error", signal: current.signal
+            });
+            if (!res.ok) throw Error();
+            const data = await res.json();
+            if (current !== controller || root.hidden) return;
+            if (!Array.isArray(data.items) || !Number.isFinite(data.checked)) throw Error();
+            const shown = data.items.filter(x => allowed(x, data, c, hidden))
+              .sort((a, b) => Number(pinned.has(b.url)) - Number(pinned.has(a.url)) || b.time - a.time)
+              .slice(0, c.limit);
+            info.textContent = shown.length
+              ? "Letzte Prüfung am " + date(data.checked) + " · Schweizer Zeit"
+              : "Keine aktuellen Meldungen.";
+            grid.replaceChildren();
+            for (const x of shown) {
+              const card = add(grid, "article", "");
+              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category);
+              add(card, "h3", x.title);
+              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
+              link(card, x.url, labels[x.source]);
+              if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
+            }
+          } catch {
+            if (current === controller && !root.hidden) {
+              grid.replaceChildren();
+              info.textContent = "Externe Meldungen sind momentan nicht verfügbar.";
+            }
+          } finally { clearTimeout(timeout); }
+        }
+        refresh();
+        timer = setInterval(refresh, c.minutes * 60000);
+      }, clear);
+    }
+
 
     const $ = id =>
       document.getElementById(id);
@@ -505,6 +636,7 @@ body.viewer-open{overflow:hidden}
 
       const db =
         fs.getFirestore(app);
+      externalNews(fs, db);
 
       // STARTSEITENTEXTE
 
