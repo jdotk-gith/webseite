@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.0">
+<html lang="de-CH" data-version="3.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -629,7 +629,7 @@ const weatherCities = {
         } catch { return false; }
       }
 
-      const order = ["Schweiz","Zürich","International","Wirtschaft","Technologie",
+      const order = ["Schweiz","International","Wirtschaft","Technologie",
                      "Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
       const aliases = {
         bern:["Berne"], basel:["Bâle","Basilea"], genf:["Geneva","Ginevra"],
@@ -671,7 +671,7 @@ const weatherCities = {
         const hidden = new Set(c.hidden);
         const pinned = new Set(c.pinned);
         const enabled = [...new Set([...order,...c.categories])]
-          .filter(t=>typeof t==="string" && t.trim() && t!=="Alle" && c.categories.includes(t));
+          .filter(t=>typeof t==="string" && t.trim() && t!=="Alle" && t!=="Zürich" && c.categories.includes(t));
         if (!enabled.includes(topic)) topic="";
         const filters=add(root,"div","");
         filters.id="newsFilters";
