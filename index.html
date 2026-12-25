@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.3">
+<html lang="de-CH" data-version="3.4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -125,6 +125,10 @@ body.viewer-open{overflow:hidden}
 #newsLocation p{font-size:14px;margin:6px 0}
 @media(max-width:790px){#newsFilters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){#newsFilters{grid-template-columns:repeat(2,minmax(0,1fr))}#newsFilters button{font-size:clamp(11px,3vw,13px)}#newsPlace{width:100%}}
+#newsLinks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#externalNews #newsLinks a{padding:10px 14px;min-height:44px;border-radius:10px;background:#edf4ff;border:1px solid #c7dbfa;color:#174caa;text-decoration:none;text-align:center;overflow-wrap:anywhere}
+#externalNews #newsLinks a:hover{background:#dceaff;text-decoration:underline}
+@media(max-width:540px){#newsLinks a{width:100%}}
   </style>
 </head>
 
@@ -266,7 +270,7 @@ body.viewer-open{overflow:hidden}
         Bund oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
         <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt die Daten für alle freigegebenen Orte zusammen. Die Wahl wird beim Neuladen zurückgesetzt. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
-        deinen Standort nicht ab. Quellenlinks öffnen sich in einem neuen
+        deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
         <p>Die Meldungen ersetzen keine amtlichen Warnungen.
@@ -528,6 +532,172 @@ const weatherCities = {
       },stop);
     }
 
+    const localLinks = {
+  "aarau": [
+    "https://www.aarau.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Aarau%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "altdorf": [
+    "https://altdorf.ch/aktuelles/neuigkeiten",
+    "https://news.google.com/search?q=%22Altdorf%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "appenzell": [
+    "https://www.appenzell.org/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Appenzell%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "basel": [
+    "https://www.bs.ch/medien/medienmitteilungen",
+    "https://news.google.com/search?q=%22Basel%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "bellinzona": [
+    "https://www.bellinzona.ch/Area-media-36cd3400",
+    "https://news.google.com/search?q=%22Bellinzona%22+site%3Ach+when%3A7d&hl=it&gl=CH&ceid=CH%3Ait"
+  ],
+  "bern": [
+    "https://www.bern.ch/mediencenter/medienmitteilungen",
+    "https://news.google.com/search?q=%22Bern%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "biel": [
+    "https://www.biel-bienne.ch/de/news.html/28",
+    "https://news.google.com/search?q=%22Biel%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "chur": [
+    "https://www.chur.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Chur%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "davos": [
+    "https://www.gemeindedavos.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Davos%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "delemont": [
+    "https://www.delemont.ch/fr/Accueil/Dernieres-actualites-de-Delemont.html",
+    "https://news.google.com/search?q=%22Del%C3%A9mont%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "duebendorf": [
+    "https://www.duebendorf.ch/news",
+    "https://news.google.com/search?q=%22D%C3%BCbendorf%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "frauenfeld": [
+    "https://www.frauenfeld.ch/politik-verwaltung/verwaltung/aktuelles/medienmitteilungen.html/564",
+    "https://news.google.com/search?q=%22Frauenfeld%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "fribourg": [
+    "https://www.ville-fribourg.ch/communique-presse",
+    "https://news.google.com/search?q=%22Freiburg%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "genf": [
+    "https://www.ge.ch/publication?type=86",
+    "https://news.google.com/search?q=%22Gen%C3%A8ve%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "glarus": [
+    "https://www.glarus.ch/services/mediennewsletter/mitteilungen.html/3422",
+    "https://news.google.com/search?q=%22Glarus%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "herisau": [
+    "https://www.herisau.ch/index.php/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Herisau%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "kreuzlingen": [
+    "https://www.kreuzlingen.ch/wir-fuer-sie/alle-meldungen",
+    "https://news.google.com/search?q=%22Kreuzlingen%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "koeniz": [
+    "https://www.koeniz.ch/aktuell/news.page/106",
+    "https://news.google.com/search?q=%22K%C3%B6niz%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "lachauxdefonds": [
+    "https://www.ne.ch/page/flux-rss",
+    "https://news.google.com/search?q=%22La+Chaux-de-Fonds%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "lausanne": [
+    "https://www.lausanne.ch/applications/actualites/index.php",
+    "https://news.google.com/search?q=%22Lausanne%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "liestal": [
+    "https://www.liestal.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Liestal%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "locarno": [
+    "https://www.locarno.ch/news/",
+    "https://news.google.com/search?q=%22Locarno%22+site%3Ach+when%3A7d&hl=it&gl=CH&ceid=CH%3Ait"
+  ],
+  "lugano": [
+    "https://www.lugano.ch/area-stampa/comunicati-stampa.html",
+    "https://news.google.com/search?q=%22Lugano%22+site%3Ach+when%3A7d&hl=it&gl=CH&ceid=CH%3Ait"
+  ],
+  "luzern": [
+    "https://www.stadtluzern.ch/aktuelles",
+    "https://news.google.com/search?q=%22Luzern%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "montreux": [
+    "https://www.montreux.ch/autorites-et-services-communaux/publications/communiques",
+    "https://news.google.com/search?q=%22Montreux%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "neuchatel": [
+    "https://www.neuchatelville.ch/medias/medias-et-communiques/",
+    "https://news.google.com/search?q=%22Neuch%C3%A2tel%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "olten": [
+    "https://www.olten.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Olten%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "rapperswil": [
+    "https://www.rapperswil-jona.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Rapperswil-Jona%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "sarnen": [
+    "https://www.sarnen.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Sarnen%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "schaffhausen": [
+    "https://www.stadt-schaffhausen.ch/medienmitteilungen",
+    "https://news.google.com/search?q=%22Schaffhausen%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "schwyz": [
+    "https://www.gemeindeschwyz.ch/schwyzaktuell",
+    "https://news.google.com/search?q=%22Schwyz%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "sion": [
+    "https://www.sion.ch/communiques",
+    "https://news.google.com/search?q=%22Sion%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "solothurn": [
+    "https://www.stadt-solothurn.ch/medienmitteilungen",
+    "https://news.google.com/search?q=%22Solothurn%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "stgallen": [
+    "https://www.daten.stadt.sg.ch/explore/dataset/newsfeed-stadtverwaltung-stgallen/",
+    "https://news.google.com/search?q=%22St.+Gallen%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "stans": [
+    "https://www.stans.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Stans%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "thun": [
+    "https://www.thun.ch/medienmitteilungen",
+    "https://news.google.com/search?q=%22Thun%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "uster": [
+    "https://www.uster.ch/aktuellesinformationen",
+    "https://news.google.com/search?q=%22Uster%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "winterthur": [
+    "https://stadt.winterthur.ch/medien",
+    "https://news.google.com/search?q=%22Winterthur%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "yverdon": [
+    "https://www.yverdon-les-bains.ch/medias/communiques-de-presse",
+    "https://news.google.com/search?q=%22Yverdon-les-Bains%22+site%3Ach+when%3A7d&hl=fr&gl=CH&ceid=CH%3Afr"
+  ],
+  "zug": [
+    "https://stadtzug.ch/de/news",
+    "https://news.google.com/search?q=%22Zug%22+ZG+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ],
+  "zuerich": [
+    "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen.html",
+    "https://news.google.com/search?q=%22Z%C3%BCrich%22+site%3Ach+when%3A7d&hl=de&gl=CH&ceid=CH%3Ade"
+  ]
+};
     function externalNews(fs, db) {
       const root = document.getElementById("externalNews");
       const labels = {
@@ -706,6 +876,28 @@ const weatherCities = {
         place.value=city;
         place.addEventListener("change",()=>{city=place.value;render();});
         add(locationBox,"p","Die Auswahl zeigt vorhandene Meldungen mit Ortsangabe oder Ortsnamen im Titel.").className="muted";
+        const local=add(locationBox,"div","");
+        local.id="newsLinks";
+        const publicLabels={
+          genf:"Kanton Genf · Medienmitteilungen",
+          basel:"Kanton Basel-Stadt · Medienmitteilungen",
+          lachauxdefonds:"Kanton Neuenburg · RSS-Angebot",
+          appenzell:"Bezirk Appenzell · Neuigkeiten",
+          stgallen:"Stadt St. Gallen · Datenportal"
+        };
+        let lastCity=null;
+        function updateLinks(){
+          const id=activeCities.has(place.value)?place.value:"";
+          if(lastCity===id) return;
+          lastCity=id;
+          local.replaceChildren();
+          local.hidden=!id;
+          if(!id) return;
+          const [official,search]=localLinks[id];
+          const name=weatherCities[id].replace(/ \([A-Z]{2}\)$/,"");
+          link(local,official,publicLabels[id] || "Offizielle Meldungen · "+name);
+          link(local,search,"Google News · "+name);
+        }
         if (c.Bund) add(root, "p", "Die Themen der Bundesmeldungen werden automatisch zugeordnet.").className = "muted";
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
@@ -721,6 +913,7 @@ const weatherCities = {
             btn.setAttribute("aria-pressed",String(topic===value));
           }
           locationBox.hidden=topic!=="Schweiz" || !activeCities.size;
+          updateLinks();
           if(!feedData) return;
           const data=feedData;
           const matches=data.items.filter(x=>{
