@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="de-CH">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 2.1 – jdotk.ch</title>
+<title>Administration 2.2 – jdotk.ch</title>
 
 <style>
 :root {
@@ -814,7 +813,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 2.1</h1>
+    <h1>Administration 2.2</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -1165,6 +1164,7 @@ button:disabled {
           <h3>Gespeicherte News</h3>
 
           <div id="newsItems"></div>
+          <div id="externalNews"></div>
 
         </section>
 
@@ -1494,7 +1494,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 2.1 · Worker-Schnittstelle Version 2.0
+            · Administration Version 2.2 · Worker-Schnittstelle Version 2.0
 
           </p>
 
@@ -1509,6 +1509,141 @@ button:disabled {
 </main>
 
 <script type="module">
+function externalNews(fs,db,admin) {
+  const root=document.getElementById("externalNews");
+  const ref=fs.doc(db,"newsConfig","public");
+  const labels={Bund:"News Service Bund",USGS:"USGS",Wetter:"Open-Meteo"};
+  const categories=["Schweiz","Zürich","International","Wirtschaft","Technologie","Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
+  const date=t=>t?new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"medium",timeStyle:"short"}):"noch nie";
+  const add=(parent,tag,txt="")=>{
+    const el=document.createElement(tag);
+    el.textContent=txt;
+    parent.append(el);
+    return el;
+  };
+  let live=true,timer,abort,stop;
+  function render(c) {
+    clearInterval(timer);
+    abort?.abort();
+    const ctrl=abort=new AbortController();
+    root.replaceChildren();
+    root.hidden=!admin&&!c.enabled;
+    if (root.hidden) return;
+    add(root,"h3","Ereignisse und Meldungen");
+    const checks={};
+    function check(parent,title,on) {
+      const label=add(parent,"label");
+      const box=add(label,"input");
+      box.type="checkbox";
+      box.checked=!!on;
+      label.append(" "+title+" ");
+      return box;
+    }
+    const hidden=new Set(c.hidden), pinned=new Set(c.pinned);
+    if (admin) {
+      checks.enabled=check(root,"Automatische Meldungen anzeigen",c.enabled);
+      add(root,"h4","Quellen");
+      for (const [key,name] of Object.entries(labels))
+        checks[key]=check(root,name,c[key]);
+      add(root,"p","Open-Meteo nur für nicht kommerzielle Nutzung aktivieren. Beim Bund werden nur eigene Themenangaben und Links angezeigt.");
+      add(root,"h4","Rubriken");
+      const fields=categories.map(n=>check(root,n,c.categories.includes(n)));
+      const limit=add(add(root,"label","Anzahl (1–20) "),"input");
+      Object.assign(limit,{type:"number",min:"1",max:"20",required:true,value:c.limit});
+      const select=add(add(root,"label","Abrufintervall "),"select");
+      for (const n of [15,30,60]) select.add(new Option(n+" Minuten",n));
+      select.value=c.minutes;
+      add(root,"p","Ausblenden betrifft nur die Anzeige. Feed und Einstellungen sind öffentlich. Keine vertraulichen Angaben speichern.");
+      const save=add(root,"button","News-Einstellungen speichern");
+      save.type="button";
+      const msg=add(root,"p");
+      msg.role="status";
+      save.onclick=async()=>{
+        if (!live || !isAdmin || !limit.reportValidity()) return;
+        const next={limit:Number(limit.value),minutes:Number(select.value),
+          categories:categories.filter((_,i)=>fields[i].checked),
+          hidden:[...hidden],pinned:[...pinned]};
+        for(const k in checks) next[k]=checks[k].checked;
+        if(next.enabled && (!next.categories.length || !Object.keys(labels).some(k=>next[k]))) {
+          msg.textContent="Bitte mindestens eine Quelle und eine Rubrik wählen.";
+          return;
+        }
+        save.disabled=true;
+        try {
+          await fs.setDoc(ref,next);
+          if(live) {
+            render(next);
+            add(root,"p","Gespeichert. Neue Quellen erscheinen nach dem nächsten Abruf.");
+          }
+        } catch { msg.textContent="Speichern fehlgeschlagen. Firestore-Regeln prüfen."; }
+        finally {save.disabled=false;}
+      };
+    } else {
+      add(root,"p","Die Themen des Bundes werden automatisch zugeordnet. Die verlinkten Originale öffnen sich in einem neuen Tab. Erst beim Öffnen erhält die Quelle Verbindungsdaten wie deine IP-Adresse.").className="muted";
+    }
+    const info=add(root,"p","Meldungen werden geladen …");
+    info.role="status";
+    const grid=add(root,"div");
+    grid.className=admin?"":"news";
+    async function refresh() {
+      try {
+        const res=await fetch("/api/news",{credentials:"omit",cache:"no-store",
+          signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(8000)])});
+        if(!res.ok) throw Error();
+        const data=await res.json();
+        if(ctrl.signal.aborted) return;
+        const items=data.items.filter(x=>{
+          const u=new URL(x.url);
+          return u.protocol==="https:" && !u.username && !u.password && !u.port &&
+            (x.source==="Bund" && u.hostname.endsWith(".admin.ch") ||
+             x.source==="Wetter" && u.hostname==="open-meteo.com" ||
+             x.source==="USGS" && u.hostname==="earthquake.usgs.gov") &&
+            Date.now()-data.status[x.source]<21600000 &&
+            Date.now()-x.time<(x.source==="Wetter"?7200000:x.source==="USGS"?86400000:604800000);
+        });
+        const shown=admin?items:items.filter(x=>c[x.source] && c.categories.includes(x.category) && !hidden.has(x.url))
+          .sort((a,b)=>Number(pinned.has(b.url))-Number(pinned.has(a.url)) || b.time-a.time).slice(0,c.limit);
+        info.textContent=(shown.length?"Letzte Prüfung "+date(data.checked):"Keine aktuellen Meldungen.")+" · Schweizer Zeit";
+        grid.replaceChildren();
+        if(admin) {
+          for(const [key,t] of Object.entries(data.status)) add(grid,"p",labels[key]+" · letzter Erfolg "+date(t));
+          if(data.errors.length) add(grid,"p","Letzte Abruffehler · "+data.errors.map(e=>labels[e.name]+" "+date(e.time)).join(" / "));
+          for(const set of [hidden,pinned]) for(const url of set)
+            if(!data.items.some(x=>x.url===url)) set.delete(url);
+        }
+        for(const x of shown) {
+          const card=add(grid,"article");
+          add(card,"small",(pinned.has(x.url)?"Angeheftet · ":"")+x.category);
+          add(card,"h3",x.title);
+          add(card,"time",date(x.time)).dateTime=new Date(x.time).toISOString();
+          const link=(href,title)=>Object.assign(add(add(card,"p"),"a",title),{
+            href,target:"_blank",rel:"noopener noreferrer",referrerPolicy:"no-referrer"});
+          link(x.url,labels[x.source]+" ↗");
+          if(x.source==="Wetter") link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0 · Modellwerte, Wind gerundet");
+          if(admin) {
+            const hide=check(card,"Ausblenden",hidden.has(x.url));
+            const pin=check(card,"Anheften",pinned.has(x.url));
+            hide.onchange=()=>{if(hide.checked){hidden.add(x.url);pinned.delete(x.url);pin.checked=false;}else hidden.delete(x.url);};
+            pin.onchange=()=>{if(pin.checked){pinned.add(x.url);hidden.delete(x.url);hide.checked=false;}else pinned.delete(x.url);};
+          }
+        }
+      } catch {
+        if(!ctrl.signal.aborted) {
+          grid.replaceChildren();
+          info.textContent=admin?"Kein Feed verfügbar. Aktivierung, Cron, KV und Worker-Protokoll prüfen.":"Externe Meldungen sind momentan nicht verfügbar.";
+        }
+      }
+    }
+    refresh();
+    if(!admin) timer=setInterval(refresh,c.minutes*60000);
+  }
+  if(admin) fs.getDoc(ref).then(s=>{
+    if(live) render(s.data()||{enabled:false,Bund:false,USGS:true,Wetter:false,categories,limit:6,minutes:15,hidden:[],pinned:[]});
+  }).catch(()=>{if(live) root.textContent="News-Konfiguration nicht lesbar. Firestore-Regeln prüfen.";});
+  else stop=fs.onSnapshot(ref,s=>render(s.data()||{enabled:false}),()=>render({enabled:false}));
+  return ()=>{live=false;stop?.();abort?.abort();clearInterval(timer);root.replaceChildren();};
+}
+
 
 /* =========================================
    ALLGEMEINE HILFSFUNKTIONEN
@@ -2618,6 +2753,7 @@ const githubTreeUrl =
 let auth, authApi, fs, db;
 
 let isAdmin = false;
+let clearExternal;
 
 let photos = [];
 
@@ -3684,6 +3820,7 @@ try {
     async user => {
 
       isAdmin = false;
+      clearExternal?.();
 
       cancelStatistics(true);
 
@@ -3739,6 +3876,7 @@ try {
         }
 
         isAdmin = true;
+        clearExternal = externalNews(fs,db,true);
 
         $("userName").textContent =
 
@@ -3793,6 +3931,7 @@ try {
     error => {
 
       isAdmin = false;
+      clearExternal?.();
 
       cancelStatistics(true);
 
@@ -3817,6 +3956,7 @@ try {
     async () => {
 
       isAdmin = false;
+      clearExternal?.();
 
       cancelStatistics(true);
 
