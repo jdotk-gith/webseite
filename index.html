@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.5">
+<html lang="de-CH" data-version="2.6">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,7 +61,10 @@ body.viewer-open{overflow:hidden}
 @media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.top{gap:9px}nav{gap:3px}nav a{padding:7px 9px;font-size:13px}.hero{padding:55px 17px}main{padding-top:19px!important}.panel{padding:20px;margin-bottom:17px}.gallery{grid-template-columns:1fr;gap:14px}.photo img{height:245px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 /* Aktuelles und News 2.3 */
-#newsList:empty + #externalNews[hidden] + #newsEmpty {display:block}
+#newsList:empty + #newsEmpty {display:block}
+#externalNews:not([hidden]) + #feedUnavailable, #wxContent:not([hidden]) + #wxUnavailable {display:none}
+#updates a[aria-current="location"]{background:#eff5ff;color:#174fbd}
+#meldungen,#wetter,#news{scroll-margin-top:16px}
 #newsEmpty {display:none}
 #newsList:not(:empty) + #externalNews {margin-top:24px}
 #externalNews > h3 {margin:5px 0 4px;font-size:20px;color:var(--navy)}
@@ -124,9 +127,8 @@ body.viewer-open{overflow:hidden}
           <summary>Aktuelles</summary>
           <div>
             <a id="ownLink" href="#news">Eigene News</a>
-            <a id="feedLink" href="#externalNews" hidden>Ereignisse und Meldungen</a>
-            <a href="#wetter" id="wxNav" hidden>Wetter Schweiz</a>
-            <a id="allLink" href="#news" hidden>Übersicht</a>
+            <a id="feedLink" href="#meldungen">Ereignisse und Meldungen</a>
+            <a href="#wetter" id="wxNav">Wetter Schweiz</a>
           </div>
         </details>
         <a href="#bilder">Bilder</a>
@@ -159,19 +161,24 @@ body.viewer-open{overflow:hidden}
       </p>
     </section>
 
-    <section class="panel" id="news" data-version="2.3">
-      <h2>Aktuelles und News</h2>
+    <section class="panel" id="news" hidden>
+      <h2>Eigene News</h2>
 
       <div class="news" id="newsList">
         <p class="muted">
           News werden geladen ...
         </p>
       </div>
-      <div id="externalNews" hidden></div>
       <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
     </section>
+    <section class="panel" id="meldungen" hidden>
+      <h2>Ereignisse und Meldungen</h2>
+      <div id="externalNews" hidden></div>
+      <p class="muted" id="feedUnavailable">Externe Meldungen sind derzeit nicht aktiviert oder nicht verfügbar.</p>
+    </section>
 
-    <section class="panel" id="wetter" hidden aria-labelledby="wxHeading">
+    <section class="panel" id="wetter" hidden aria-label="Wetter Schweiz">
+      <div id="wxContent" hidden>
       <div class="wx-head">
         <h2 id="wxHeading">Wetter Schweiz</h2>
         <label>Ort auswählen
@@ -182,6 +189,8 @@ body.viewer-open{overflow:hidden}
       <p class="wx-foot">Wetterdaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
+      </div>
+      <p class="muted" id="wxUnavailable">Wetter Schweiz: Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p>
     </section>
 
     <section class="panel" id="bilder">
@@ -268,18 +277,26 @@ body.viewer-open{overflow:hidden}
     const menu = document.getElementById("updates");
     const toggle = menu.querySelector("summary");
     const list = menu.querySelector("div");
-    const feed = document.getElementById("externalNews");
-    const own = document.getElementById("newsList");
-    function sync() {
-      const empty = !own.childElementCount;
-      document.getElementById("ownLink").hidden = empty;
-      document.getElementById("feedLink").hidden = feed.hidden;
-      document.getElementById("allLink").hidden = !empty || !feed.hidden;
+    const sections = ["news", "meldungen", "wetter"];
+    function showSection(scroll = false) {
+      const target = location.hash.slice(1);
+      for (const id of sections) {
+        document.getElementById(id).hidden = id !== target;
+      }
+      for (const link of list.querySelectorAll("a")) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      if (scroll && sections.includes(target)) {
+        document.getElementById(target).scrollIntoView();
+      }
     }
-    const observer = new MutationObserver(sync);
-    observer.observe(own,{childList:true});
-    observer.observe(feed,{attributes:true,attributeFilter:["hidden"]});
-    sync();
+    window.addEventListener("hashchange", () => showSection(true));
+    list.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (link && link.hash === location.hash) showSection(true);
+    });
+    showSection(true);
     function position() {
       if (!menu.open) return;
       const left = menu.getBoundingClientRect().left;
@@ -346,7 +363,7 @@ const weatherCities = {
   "zuerich": "Zürich (ZH)"
 };
     function startWeather(fs, db) {
-      const panel = $("wetter"), nav = $("wxNav"), select = $("wxPlace"), out = $("wxResult");
+      const panel = $("wxContent"), select = $("wxPlace"), out = $("wxResult");
       let timer, request, config, feed;
       const local = new Intl.DateTimeFormat("de-CH", {
         timeZone:"Europe/Zurich",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
@@ -436,7 +453,7 @@ const weatherCities = {
         request?.abort();
         request=null;
         feed=null;
-        panel.hidden=nav.hidden=true;
+        panel.hidden=true;
         out.replaceChildren();
       }
       fs.onSnapshot(fs.doc(db,"weatherConfig","public"),snapshot=>{
@@ -449,7 +466,7 @@ const weatherCities = {
         select.replaceChildren();
         for(const id of ids) select.add(new Option(weatherCities[id],id));
         select.value=ids.includes(before)?before:config.home;
-        panel.hidden=nav.hidden=false;
+        panel.hidden=false;
         out.textContent="Wetterdaten werden geladen …";
         refresh();
         timer=setInterval(refresh,config.minutes*60000);
@@ -574,7 +591,6 @@ const weatherCities = {
         root.hidden = false;
         const hidden = new Set(c.hidden);
         const pinned = new Set(c.pinned);
-        add(root, "h3", "Ereignisse und Meldungen");
         if (c.Bund) add(root, "p", "Die Themen der Bundesmeldungen werden automatisch zugeordnet.").className = "muted";
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
