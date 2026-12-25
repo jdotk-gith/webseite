@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 2.3 – jdotk.ch</title>
+<title>Administration 2.4 – jdotk.ch</title>
 
 <style>
 :root {
@@ -810,6 +810,13 @@ button:disabled {
 #wxCities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:5px 15px;margin-top:14px}
 #tab-wetter .wxCheck{display:flex;gap:10px;align-items:center;margin:0;padding:7px 0;cursor:pointer}
 #tab-wetter input[type=checkbox]{flex:none;padding:0;margin:0}
+#externalNews .newsCheck{display:flex;align-items:center;gap:10px;margin:0;padding:7px 0;cursor:pointer}
+#externalNews input[type=checkbox]{margin:0;padding:0;flex:none}
+#externalNews .newsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:5px 15px}
+#externalNews .localNews{padding:14px;border:1px solid var(--border);border-radius:12px;margin:8px 0 16px}
+#externalNews .localNews summary{cursor:pointer;font-weight:700}
+#externalNews .newsActions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#externalNews [hidden]{display:none!important}
 </style>
 </head>
 
@@ -817,7 +824,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 2.3</h1>
+    <h1>Administration 2.4</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -1526,7 +1533,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 2.3 · Worker-Schnittstelle Version 2.0
+            · Administration Version 2.4 · Worker-Schnittstelle Version 2.0
 
           </p>
 
@@ -1545,7 +1552,7 @@ function externalNews(fs,db,admin) {
   const root=document.getElementById("externalNews");
   const ref=fs.doc(db,"newsConfig","public");
   const labels={Bund:"News Service Bund",USGS:"USGS",Wetter:"Open-Meteo"};
-  const categories=["Schweiz","Zürich","International","Wirtschaft","Technologie","Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
+  const categories=["Schweiz","International","Wirtschaft","Technologie","Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
   const date=t=>t?new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"medium",timeStyle:"short"}):"noch nie";
   const add=(parent,tag,txt="")=>{
     const el=document.createElement(tag);
@@ -1566,6 +1573,7 @@ function externalNews(fs,db,admin) {
     function check(parent,title,on) {
       const label=add(parent,"label");
       const box=add(label,"input");
+      label.className="newsCheck";
       box.type="checkbox";
       box.checked=!!on;
       label.append(" "+title+" ");
@@ -1579,7 +1587,38 @@ function externalNews(fs,db,admin) {
         checks[key]=check(root,name,c[key]);
       add(root,"p","Open-Meteo nur für nicht kommerzielle Nutzung aktivieren. Beim Bund werden nur eigene Themenangaben und Links angezeigt.");
       add(root,"h4","Rubriken");
-      const fields=categories.map(n=>check(root,n,c.categories.includes(n)));
+      const swiss=check(root,"Schweiz",c.categories.includes("Schweiz"));
+      const details=add(root,"details");
+      details.className="localNews";
+      const summary=add(details,"summary");
+      const ids=Object.keys(weatherCities);
+      const actions=add(details,"div");
+      actions.className="newsActions";
+      const all=add(actions,"button","Alle auswählen");
+      const none=add(actions,"button","Alle abwählen");
+      all.type=none.type="button";
+      add(details,"p","Die Auswahl gilt für lokale Meldungen auf der Startseite. Landesweite Meldungen und die Wetterauswahl bleiben unabhängig.");
+      const towns=add(details,"div");
+      towns.className="newsGrid";
+      const boxes=new Map(ids.map(id=>[id,check(towns,weatherCities[id],
+        !Array.isArray(c.newsCities)||c.newsCities.includes(id))]));
+      const selectedIds=()=>ids.filter(id=>boxes.get(id).checked);
+      function syncCities(){
+        details.hidden=!swiss.checked;
+        summary.textContent="Ortschaften · "+selectedIds().length+" von "+ids.length+" ausgewählt";
+      }
+      function chooseAll(value){
+        for(const box of boxes.values()) box.checked=value;
+        syncCities();
+      }
+      all.onclick=()=>chooseAll(true);
+      none.onclick=()=>chooseAll(false);
+      swiss.onchange=syncCities;
+      for(const box of boxes.values()) box.onchange=syncCities;
+      syncCities();
+      const topics=add(root,"div");
+      topics.className="newsGrid";
+      const fields=[swiss,...categories.slice(1).map(n=>check(topics,n,c.categories.includes(n)))];
       const limit=add(add(root,"label","Anzahl (1–20) "),"input");
       Object.assign(limit,{type:"number",min:"1",max:"20",required:true,value:c.limit});
       const select=add(add(root,"label","Abrufintervall "),"select");
@@ -1595,20 +1634,46 @@ function externalNews(fs,db,admin) {
         const next={limit:Number(limit.value),minutes:Number(select.value),
           categories:categories.filter((_,i)=>fields[i].checked),
           hidden:[...hidden],pinned:[...pinned]};
+        const chosen=selectedIds();
+        // Ohne Zusatzfeld gilt wie bisher die vollständige Ortsliste.
+        if(chosen.length!==ids.length) next.newsCities=chosen;
+        // Kompatibilität mit dem bisherigen Worker und der Startseite 3.1.
+        if(swiss.checked && chosen.includes("zuerich")) next.categories.splice(1,0,"Zürich");
         for(const k in checks) next[k]=checks[k].checked;
         if(next.enabled && (!next.categories.length || !Object.keys(labels).some(k=>next[k]))) {
           msg.textContent="Bitte mindestens eine Quelle und eine Rubrik wählen.";
           return;
         }
         save.disabled=true;
+        msg.textContent="Einstellungen werden gespeichert …";
         try {
           await fs.setDoc(ref,next);
-          if(live) {
-            render(next);
-            add(root,"p","Gespeichert. Neue Quellen erscheinen nach dem nächsten Abruf.");
+        } catch(error) {
+          save.disabled=false;
+          msg.textContent="Speichern fehlgeschlagen ("+(error.code||"unbekannter Fehler")+")."+
+            (error.code==="permission-denied" && next.newsCities ? " Bitte die Berechtigung für newsCities in den Firestore-Regeln prüfen." : "");
+          return;
+        }
+        if(!live || !isAdmin) return;
+        try {
+          const saved=(await fs.getDocFromServer(ref)).data();
+          if(!live || !isAdmin) return;
+          if(!saved || [...Object.keys(next),"newsCities"].some(k=>
+            JSON.stringify(saved[k])!==JSON.stringify(next[k]))) {
+            msg.textContent="Die Serverwerte weichen von der Eingabe ab. Bitte die Seite neu laden und die Einstellungen prüfen.";
+            return;
           }
-        } catch { msg.textContent="Speichern fehlgeschlagen. Firestore-Regeln prüfen."; }
-        finally {save.disabled=false;}
+          render(saved);
+          const sources=Object.keys(labels).filter(k=>saved[k]).map(k=>labels[k]);
+          const result=add(root,"p",saved.enabled
+            ? "Gespeichert und geprüft. Aktive Quellen: "+sources.join(", ")+". Änderungen gelten ab dem nächsten Worker-Abruf."
+            : "Gespeichert und geprüft. Automatische Meldungen sind deaktiviert.");
+          result.role="status";
+          root.insertBefore(result,root.children[1]);
+          result.scrollIntoView({block:"nearest"});
+        } catch {
+          msg.textContent="Gespeichert. Die Kontrolle auf dem Server war nicht möglich. Bitte neu laden und prüfen.";
+        } finally {save.disabled=false;}
       };
     } else {
       add(root,"p","Die Themen des Bundes werden automatisch zugeordnet. Die verlinkten Originale öffnen sich in einem neuen Tab. Erst beim Öffnen erhält die Quelle Verbindungsdaten wie deine IP-Adresse.").className="muted";
@@ -1638,6 +1703,9 @@ function externalNews(fs,db,admin) {
         info.textContent=(shown.length?"Letzte Prüfung "+date(data.checked):"Keine aktuellen Meldungen.")+" · Schweizer Zeit";
         grid.replaceChildren();
         if(admin) {
+          const expected=Object.keys(labels).filter(k=>c[k]).join();
+          if(c.enabled && typeof data.key==="string" && data.key!==expected)
+            add(grid,"p","Die Quellen beim letzten Worker-Abruf ("+(data.key||"keine")+") weichen von den gespeicherten Quellen ("+expected+") ab. Nach dem nächsten Abruf erneut prüfen.");
           for(const [key,t] of Object.entries(data.status)) add(grid,"p",labels[key]+" · letzter Erfolg "+date(t));
           if(data.errors.length) add(grid,"p","Letzte Abruffehler · "+data.errors.map(e=>labels[e.name]+" "+date(e.time)).join(" / "));
           for(const set of [hidden,pinned]) for(const url of set)
@@ -1645,7 +1713,7 @@ function externalNews(fs,db,admin) {
         }
         for(const x of shown) {
           const card=add(grid,"article");
-          add(card,"small",(pinned.has(x.url)?"Angeheftet · ":"")+x.category);
+          add(card,"small",(pinned.has(x.url)?"Angeheftet · ":"")+(x.category==="Zürich"?"Schweiz · Zürich":x.category));
           add(card,"h3",x.title);
           add(card,"time",date(x.time)).dateTime=new Date(x.time).toISOString();
           const link=(href,title)=>Object.assign(add(add(card,"p"),"a",title),{
