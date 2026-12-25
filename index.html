@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.7">
+<html lang="de-CH" data-version="2.8">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -109,6 +109,14 @@ body.viewer-open{overflow:hidden}
 #updates a:hover,#updates a:focus-visible{background:#eff5ff;color:#174fbd}
 #externalNews,#news,#wetter{scroll-margin-top:16px}
 @media(max-width:540px){#updates summary{padding:7px 9px;font-size:13px}}
+#currentArea{--navHeight:76px}
+#currentNav{position:sticky;top:8px;z-index:10;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px;padding:6px;background:white;border:1px solid var(--border);border-radius:15px;box-shadow:0 4px 16px #142d481a;margin-bottom:16px}
+#currentNav a{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;padding:8px 5px;line-height:1.3;background:#f0f5fa;color:var(--navy);overflow-wrap:anywhere}
+#currentNav a:hover,#currentNav a:focus-visible{background:#dfeaff}
+#currentNav a[aria-current]{color:white;background:var(--blue)}
+#currentArea .panel,#currentArea .panel :focus,#externalNews{scroll-margin-top:calc(var(--navHeight) + 22px)}
+@media(max-width:540px){#currentNav{gap:3px;padding:4px}#currentNav a{font-size:clamp(11px,3.2vw,13px);padding:6px 2px}}
+@media(max-height:340px){#currentNav{position:static}#currentArea .panel,#currentArea .panel :focus,#externalNews{scroll-margin-top:16px}}
   </style>
 </head>
 
@@ -161,6 +169,12 @@ body.viewer-open{overflow:hidden}
       </p>
     </section>
 
+    <div id="currentArea">
+      <nav id="currentNav" aria-label="Aktuelles">
+        <a href="#news">Eigene News</a>
+        <a href="#meldungen">Ereignisse und Meldungen</a>
+        <a href="#wetter">Wetter Schweiz</a>
+      </nav>
     <section class="panel" id="news">
       <h2>Eigene News</h2>
 
@@ -192,6 +206,8 @@ body.viewer-open{overflow:hidden}
       </div>
       <div id="wxUnavailable"><h2>Wetter Schweiz</h2><p class="muted">Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p></div>
     </section>
+
+    </div>
 
     <section class="panel" id="bilder">
       <h2>Bildergalerie</h2>
@@ -277,14 +293,43 @@ body.viewer-open{overflow:hidden}
     const menu = document.getElementById("updates");
     const toggle = menu.querySelector("summary");
     const list = menu.querySelector("div");
-    function markCurrentLink() {
-      for (const link of list.querySelectorAll("a")) {
-        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+    const bar = document.getElementById("currentNav");
+    const links = Array.from(bar.querySelectorAll("a"));
+    const panels = links.map(link => document.getElementById(link.hash.slice(1)));
+    const allLinks = [...links, ...list.querySelectorAll("a")];
+    let active = "", pending = false;
+    function highlight() {
+      pending = false;
+      const edge = window.innerHeight <= 340 ? 24 : bar.getBoundingClientRect().bottom + 24;
+      let id = panels[0].id;
+      for (const panel of panels) {
+        if (panel.getBoundingClientRect().top <= edge) id = panel.id;
+      }
+      if (id === active) return;
+      active = id;
+      for (const link of allLinks) {
+        if (link.hash === "#" + id) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
     }
-    window.addEventListener("hashchange", markCurrentLink);
-    markCurrentLink();
+    function schedule() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(highlight);
+      }
+    }
+    function measure() {
+      bar.parentElement.style.setProperty("--navHeight", bar.offsetHeight + "px");
+      schedule();
+    }
+    measure();
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", measure);
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(measure);
+      observer.observe(bar);
+      panels.forEach(panel => observer.observe(panel));
+    }
     function position() {
       if (!menu.open) return;
       const left = menu.getBoundingClientRect().left;
