@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.1">
+<html lang="de-CH" data-version="3.3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -643,7 +643,12 @@ const weatherCities = {
         return [id, [...new Set([id,label,...names,...(aliases[id] || [])].map(words))]];
       });
       function localIds(x) {
-        if (x.source === "USGS" || x.category === "International") return [];
+        if (x.source === "USGS") return [];
+        // Internationale Bundesmeldungen nur mit explizit zugeordnetem Ort anzeigen.
+        if (x.category === "International") {
+          if (x.source !== "Bund" || !Array.isArray(x.cityIds)) return [];
+          return places.map(([id])=>id).filter(id=>x.cityIds.includes(id));
+        }
         const fields = [x.cityId,x.placeId,x.city,x.place,x.location,x.cities,x.places,x.cityIds]
           .flat().filter(v=>typeof v==="string" && v.trim()).map(words);
         const title = " " + words(x.title) + " ";
@@ -672,6 +677,10 @@ const weatherCities = {
         const pinned = new Set(c.pinned);
         const enabled = [...new Set([...order,...c.categories])]
           .filter(t=>typeof t==="string" && t.trim() && t!=="Alle" && t!=="Zürich" && c.categories.includes(t));
+        const availableCities=Object.entries(weatherCities).filter(([id])=>
+          !Array.isArray(c.newsCities)||c.newsCities.includes(id));
+        const activeCities=new Set(availableCities.map(([id])=>id));
+        if (!activeCities.has(city)) city="";
         if (!enabled.includes(topic)) topic="";
         const filters=add(root,"div","");
         filters.id="newsFilters";
@@ -693,7 +702,7 @@ const weatherCities = {
         place.id="newsPlace";
         place.setAttribute("aria-controls","newsResults");
         place.add(new Option("Ganze Schweiz",""));
-        for(const [id,name] of Object.entries(weatherCities)) place.add(new Option(name,id));
+        for(const [id,name] of availableCities) place.add(new Option(name,id));
         place.value=city;
         place.addEventListener("change",()=>{city=place.value;render();});
         add(locationBox,"p","Die Auswahl zeigt vorhandene Meldungen mit Ortsangabe oder Ortsnamen im Titel.").className="muted";
@@ -711,14 +720,15 @@ const weatherCities = {
             btn.classList.toggle("active",topic===value);
             btn.setAttribute("aria-pressed",String(topic===value));
           }
-          locationBox.hidden=topic!=="Schweiz";
+          locationBox.hidden=topic!=="Schweiz" || !activeCities.size;
           if(!feedData) return;
           const data=feedData;
           const matches=data.items.filter(x=>{
             if(!allowed(x,data,c,hidden)) return false;
+            const ids=localIds(x);
+            if(ids.length && !ids.some(id=>activeCities.has(id))) return false;
             if(!topic) return true;
             if(topic!=="Schweiz") return x.category===topic;
-            const ids=localIds(x);
             return place.value ? ids.includes(place.value) : x.category==="Schweiz" || ids.length>0;
           });
           const shown=selectItems(matches,pinned,c.limit);
@@ -731,7 +741,7 @@ const weatherCities = {
             grid.replaceChildren();
             for (const x of shown) {
               const card = add(grid, "article", "");
-              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category).className = badges[x.category] || "";
+              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + (x.category==="Zürich"?"Schweiz":x.category)).className = badges[x.category] || "";
               add(card, "h4", displayTitle(x));
               if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
               add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
