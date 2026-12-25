@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 2.4 – jdotk.ch</title>
+<title>Administration 2.5 – jdotk.ch</title>
 
 <style>
 :root {
@@ -817,6 +817,7 @@ button:disabled {
 #externalNews .localNews summary{cursor:pointer;font-weight:700}
 #externalNews .newsActions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 #externalNews [hidden]{display:none!important}
+#mkBox{min-width:0;border:0;padding:0;margin:0}.mkOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(202px,100%),1fr));gap:10px;margin:10px 0}.mkOptions label{display:flex;align-items:center;gap:8px;margin:0}.mkOptions input{flex:none;margin:0}#mkBox button{margin:10px 6px 0 0}
 </style>
 </head>
 
@@ -824,7 +825,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 2.4</h1>
+    <h1>Administration 2.5</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -877,6 +878,7 @@ button:disabled {
         </button>
 
         <button type="button" data-tab="wetter">Wetter</button>
+        <button type="button" data-tab="boerse">Börse &amp; Krypto</button>
 
         <button type="button"
                 data-tab="benutzer">
@@ -1181,6 +1183,17 @@ button:disabled {
 
         </section>
 
+        <section id="tab-boerse" hidden>
+          <h2>Börse &amp; Krypto</h2>
+          <p>Die Einstellungen sind öffentlich. TradingView wird erst auf Wunsch des Besuchers geladen. Das Intervall gilt für den Worker, die EZB veröffentlicht Tageskurse.</p>
+          <form id="mkForm"><fieldset id="mkBox" disabled>
+            <div id="mkFields"></div>
+            <label>Hauptwährung<select id="mkHome"></select></label>
+            <label>Top-Kryptowährungen<select id="mkCount"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
+            <label>Intervall<select id="mkMinutes"><option value="5">5 Minuten</option><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></label>
+            <button type="submit">Börseneinstellungen speichern</button>
+          </fieldset></form><p role="status" id="mkStatus"></p>
+        </section>
         <section id="tab-wetter" hidden>
           <h2>Wetter Schweiz</h2>
           <p>Die Besucher wählen ihren Ort direkt im Browser. Die kostenlose Open-Meteo-API ist nur für nicht kommerzielle Nutzung vorgesehen.</p>
@@ -1533,7 +1546,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 2.4 · Worker-Schnittstelle Version 2.0
+            · Administration Version 2.5 · Worker-Schnittstelle Version 2.0
 
           </p>
 
@@ -2969,6 +2982,73 @@ function weatherAdmin(fs,db) {
     $("wxCities").replaceChildren();home.replaceChildren();msg.textContent="";};
 }
 
+const marketCodes="CHF EUR USD GBP JPY CAD AUD CNY HKD SGD NOK SEK DKK INR BRL TRY".split(" ");
+const marketGroups={indices:"Indizes",stocks:"Aktien",crypto:"Krypto",metals:"Edelmetalle",fx:"Devisen"};
+const marketSymbols={
+ indices:{"SIX:SMI":"SMI","SIX:SPI":"SPI","NASDAQ:NDX":"Nasdaq-100","NASDAQ:IXIC":"Nasdaq Composite","SP:SPX":"S&P 500","DJ:DJI":"Dow Jones","XETR:DAX":"DAX","TVC:SX5E":"Euro Stoxx 50","TVC:UKX":"FTSE 100","TVC:NI225":"Nikkei 225","TVC:HSI":"Hang Seng"},
+ stocks:{"SIX:NESN":"Nestlé","SIX:NOVN":"Novartis","SIX:ROG":"Roche","NASDAQ:AAPL":"Apple","NASDAQ:MSFT":"Microsoft","NASDAQ:NVDA":"Nvidia","XETR:SIE":"Siemens"},
+ metals:{XAU:"Gold",XAG:"Silber",XPT:"Platin",XPD:"Palladium"}
+};
+const marketDefaults={enabled:false,indices:true,stocks:true,crypto:true,metals:true,fx:true,
+ home:"CHF",codes:marketCodes,original:true,choice:true,minutes:5,count:20,
+ symbols:Object.values(marketSymbols).flatMap(x=>Object.keys(x))};
+const currencyName=new Intl.DisplayNames(["de-CH"],{type:"currency"});
+const currencyText=c=>c+" · "+currencyName.of(c);
+
+let clearMarkets;
+function marketsAdmin(fs,db){
+ const form=$("mkForm"),msg=$("mkStatus"),wrap=$("mkFields"),ref=fs.doc(db,"content","boerse");
+ let active=true;
+ const options={enabled:"Börse & Krypto anzeigen",...marketGroups,choice:"Währungsauswahl erlauben",original:"USD-Originalpreis zusätzlich anzeigen (Krypto und Metalle)"};
+ const check=(label,key,group,checked)=>{
+   const el=document.createElement("label"),input=document.createElement("input");
+   input.type="checkbox";input.name=group;input.value=key;input.checked=checked;
+   el.append(input,label);return el;
+ };
+ const group=(title,items)=>{
+   const h=document.createElement("h3"),grid=document.createElement("div");
+   grid.className="mkOptions";h.textContent=title;grid.append(...items);wrap.append(h,grid);
+ };
+ const list=name=>Array.from(wrap.querySelectorAll('input[name="'+name+'"]:checked'),el=>el.value);
+ function updateHome(){
+   const h=$("mkHome"),value=h.value;
+   h.replaceChildren(...list("codes").map(k=>new Option(currencyText(k),k)));
+   if(list("codes").includes(value))h.value=value;
+ }
+ function show(c){
+   wrap.replaceChildren();
+   group("Anzeige",Object.entries(options).map(([k,v])=>check(v,k,"flags",c[k])));
+   group("Währungen",marketCodes.map(k=>check(currencyText(k),k,"codes",c.codes.includes(k))));
+   for(const state of [true,false]){
+     const b=document.createElement("button");b.type="button";b.className="secondary";
+     b.textContent=state?"Alle Währungen auswählen":"Alle abwählen";
+     b.onclick=()=>{wrap.querySelectorAll('[name=codes]').forEach(el=>el.checked=state);updateHome()};
+     wrap.append(b);
+   }
+   for(const [k,v] of Object.entries(marketSymbols))group(marketGroups[k],Object.entries(v).map(([id,name])=>check(name,id,"symbols",c.symbols.includes(id))));
+   updateHome();$("mkHome").value=c.home;$("mkMinutes").value=c.minutes;$("mkCount").value=c.count;
+   $("mkBox").disabled=false;
+ }
+ wrap.onchange=updateHome;
+ fs.getDoc(ref).then(s=>{if(active)show({...marketDefaults,...s.data()})}).catch(()=>{if(active)msg.textContent="Einstellungen nicht verfügbar."});
+ form.onsubmit=async e=>{
+   e.preventDefault();if(!active||!isAdmin)return;
+   const codes=list("codes"),symbols=list("symbols"),flags=list("flags"),home=$("mkHome").value;
+   const c={codes,symbols,home,minutes:Number($("mkMinutes").value),count:Number($("mkCount").value)};
+   for(const key of Object.keys(options))c[key]=flags.includes(key);
+   if(!codes.includes(home)){msg.textContent="Bitte mindestens eine Währung wählen.";return}
+   if(c.enabled&&!Object.keys(marketGroups).some(k=>c[k])){msg.textContent="Bitte mindestens eine Rubrik wählen.";return}
+   for(const [k,v] of Object.entries(marketSymbols))if(c.enabled&&c[k]&&!Object.keys(v).some(id=>symbols.includes(id))){
+     msg.textContent="Bitte Auswahl prüfen – "+marketGroups[k];return
+   }
+   $("mkBox").disabled=true;
+   try{await fs.setDoc(ref,c);if(active)msg.textContent="Gespeichert. Neue Daten folgen beim nächsten Worker-Abruf."}
+   catch(err){if(active)msg.textContent="Speichern fehlgeschlagen ("+err.code+")."}
+   finally{if(active)$("mkBox").disabled=false}
+ };
+ return ()=>{active=false;form.onsubmit=null;wrap.replaceChildren();$("mkBox").disabled=true;msg.textContent=""};
+}
+
 let clearWeather;
 let clearExternal;
 
@@ -4038,7 +4118,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();
+      clearWeather?.();clearMarkets?.();
 
       cancelStatistics(true);
 
@@ -4096,6 +4176,7 @@ try {
         isAdmin = true;
         clearExternal = externalNews(fs,db,true);
         clearWeather = weatherAdmin(fs,db);
+        clearMarkets = marketsAdmin(fs,db);
 
         $("userName").textContent =
 
@@ -4151,7 +4232,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();
+      clearWeather?.();clearMarkets?.();
 
       cancelStatistics(true);
 
@@ -4177,7 +4258,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();
+      clearWeather?.();clearMarkets?.();
 
       cancelStatistics(true);
 
