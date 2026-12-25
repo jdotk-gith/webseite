@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.4">
+<html lang="de-CH" data-version="3.5">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,7 +129,25 @@ body.viewer-open{overflow:hidden}
 #externalNews #newsLinks a{padding:10px 14px;min-height:44px;border-radius:10px;background:#edf4ff;border:1px solid #c7dbfa;color:#174caa;text-decoration:none;text-align:center;overflow-wrap:anywhere}
 #externalNews #newsLinks a:hover{background:#dceaff;text-decoration:underline}
 @media(max-width:540px){#newsLinks a{width:100%}}
-  </style>
+  #currentNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#currentNav:has(#chooseMarket[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#mkTabs{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));margin:16px 0}
+#boerse{margin-top:20px;overflow-wrap:anywhere}
+#boerse label{font-weight:700;font-size:14px;color:var(--navy);min-width:0;display:block}
+#boerse select,#boerse input{display:block;width:100%;min-width:0;font:16px system-ui;padding:11px;background:white;color:var(--ink);border:1px solid #abbfd3;border-radius:9px;margin-top:5px}
+#mkSelect{max-width:345px}
+#mkBody button{font:inherit;font-weight:650;background:var(--blue);color:white;cursor:pointer;padding:10px 16px;border:0;border-radius:10px}
+.mkGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr));gap:14px;margin:16px 0}
+.mkCard,.mkCalc,.mkWidget{min-width:0;padding:18px;border:1px solid var(--border);background:#f8fafe;border-radius:14px;margin:0}
+.mkWidget,.mkCalc{margin:16px 0}.mkWidget iframe{border:none;width:100%;display:block;background:white}
+.mkCard h4,.mkCalc h3{margin:4px 0 8px;color:var(--navy)}.mkCard strong,.mkCalc output{display:block;font-size:1.23rem;color:var(--navy);font-weight:750;font-variant-numeric:tabular-nums}
+.mkCalc output{margin-top:15px}.mkCard svg{width:100%;height:34px;margin-top:10px}
+#boerse small,#mkStamp{color:#506580;font-size:13px;display:block}
+.mkUp{color:#087346}.mkDown,.mkWarn{color:#a82a26}.mkUp,.mkDown{font-weight:650;font-size:14px}
+.mkLinks{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}#boerse summary{cursor:pointer;font-weight:650}
+.mkInputs{display:grid;grid-template-columns:1fr 1.5fr auto 1.5fr;gap:10px;align-items:end}
+@media(max-width:720px){#currentNav:not(:has(#chooseMarket[hidden])),#mkTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.mkInputs{grid-template-columns:minmax(0,1fr)}#mkTabs button,#currentNav button{font-size:13px;white-space:normal}.mkWidget{padding:6px}}
+</style>
 </head>
 
 <body>
@@ -149,6 +167,7 @@ body.viewer-open{overflow:hidden}
             <a id="ownLink" href="#news">Eigene News</a>
             <a id="feedLink" href="#meldungen">Ereignisse und Meldungen</a>
             <a href="#wetter" id="wxNav">Wetter Schweiz</a>
+            <a href="#boerse" id="mkNav" hidden>Börse &amp; Krypto</a>
           </div>
         </details>
         <a href="#bilder">Bilder</a>
@@ -188,6 +207,7 @@ body.viewer-open{overflow:hidden}
         <button type="button" id="chooseNews" aria-controls="news" aria-pressed="false" aria-expanded="false">Eigene News</button>
         <button type="button" id="chooseFeed" aria-controls="meldungen" aria-pressed="false" aria-expanded="false">Ereignisse und Meldungen</button>
         <button type="button" id="chooseWeather" aria-controls="wetter" aria-pressed="false" aria-expanded="false">Wetter Schweiz</button>
+        <button type="button" id="chooseMarket" aria-controls="boerse" aria-pressed="false" aria-expanded="false" hidden>Börse &amp; Krypto</button>
       </div>
       <p class="muted" id="currentHint">Wähle eine Kategorie aus, um die Inhalte anzuzeigen.</p>
     <section id="news" aria-labelledby="chooseNews" hidden>
@@ -203,6 +223,12 @@ body.viewer-open{overflow:hidden}
       <p class="muted" id="feedUnavailable">Externe Meldungen sind derzeit nicht aktiviert oder nicht verfügbar.</p>
     </section>
 
+    <section id="boerse" aria-labelledby="chooseMarket" hidden>
+      <div id="mkTabs" role="group" aria-label="Börsenrubriken" class="filters"></div>
+      <label>Hauptwährung<select id="mkSelect"></select></label>
+      <div id="mkBody"></div>
+      <div id="mkStamp"></div>
+    </section>
     <section id="wetter" aria-labelledby="chooseWeather" hidden>
       <div id="wxContent" hidden>
       <div class="wx-head">
@@ -260,7 +286,7 @@ body.viewer-open{overflow:hidden}
     </section>
     <section class="panel" id="datenschutz">
       <details>
-        <summary style="cursor:pointer;font-weight:700">Datenschutz bei automatischen Meldungen und Wetter</summary>
+        <summary style="cursor:pointer;font-weight:700">Datenschutz bei Meldungen, Wetter und Börse</summary>
         <p>Dein Browser liest die Anzeigeeinstellungen über Google Firebase
         und lädt Meldungen und Wetterdaten über jdotk.ch bei Cloudflare. Dabei verarbeiten
         diese Anbieter technische Verbindungsdaten wie deine IP-Adresse.</p>
@@ -273,6 +299,7 @@ body.viewer-open{overflow:hidden}
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
+        <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Erst nach Klick auf «TradingView laden» stellt dein Browser eine Verbindung zu TradingView her. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
         <p>Die Meldungen ersetzen keine amtlichen Warnungen.
         Bei Fragen findest du die Angaben unter <a href="#kontakt">Kontakt</a>.</p>
       </details>
@@ -290,7 +317,7 @@ body.viewer-open{overflow:hidden}
   </div>
 
   <footer>
-    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen und Wetter</a></p>
+    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen, Wetter und Börse</a></p>
     <p id="footerName">Meine Webseite</p>
 
     <p>
@@ -318,7 +345,8 @@ body.viewer-open{overflow:hidden}
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
         button.setAttribute("aria-expanded", String(active));
-        document.getElementById(categories[i]).hidden = !active;
+        const panel = document.getElementById(categories[i]);
+        if (panel.hidden === active) panel.hidden = !active;
       });
       for (const link of links) {
         if (link.hash === "#" + selected) link.setAttribute("aria-current","location");
@@ -421,6 +449,217 @@ const weatherCities = {
   "zug": "Zug (ZG)",
   "zuerich": "Zürich (ZH)"
 };
+const marketCodes="CHF EUR USD GBP JPY CAD AUD CNY HKD SGD NOK SEK DKK INR BRL TRY".split(" ");
+const marketGroups={indices:"Indizes",stocks:"Aktien",crypto:"Krypto",metals:"Edelmetalle",fx:"Devisen"};
+const marketSymbols={
+ indices:{"SIX:SMI":"SMI","SIX:SPI":"SPI","NASDAQ:NDX":"Nasdaq-100","NASDAQ:IXIC":"Nasdaq Composite","SP:SPX":"S&P 500","DJ:DJI":"Dow Jones","XETR:DAX":"DAX","TVC:SX5E":"Euro Stoxx 50","TVC:UKX":"FTSE 100","TVC:NI225":"Nikkei 225","TVC:HSI":"Hang Seng"},
+ stocks:{"SIX:NESN":"Nestlé","SIX:NOVN":"Novartis","SIX:ROG":"Roche","NASDAQ:AAPL":"Apple","NASDAQ:MSFT":"Microsoft","NASDAQ:NVDA":"Nvidia","XETR:SIE":"Siemens"},
+ metals:{XAU:"Gold",XAG:"Silber",XPT:"Platin",XPD:"Palladium"}
+};
+const marketDefaults={enabled:false,indices:true,stocks:true,crypto:true,metals:true,fx:true,
+ home:"CHF",codes:marketCodes,original:true,choice:true,minutes:5,count:20,
+ symbols:Object.values(marketSymbols).flatMap(x=>Object.keys(x))};
+const currencyName=new Intl.DisplayNames(["de-CH"],{type:"currency"});
+const currencyText=c=>c+" · "+currencyName.of(c);
+
+function startMarkets(fs,db){
+ const box=$("boerse"),nav=$("mkNav"),main=$("mkBody"),selector=$("mkSelect"),tabs=$("mkTabs"),stamp=$("mkStamp");
+ let cfg,group="",currency,data,timer,ctrl,consent=false;
+ const date=t=>new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"short",timeStyle:"short"});
+ const add=(parent,tag,label="",cls="")=>{
+   const el=document.createElement(tag);el.textContent=label;el.className=cls;parent.append(el);return el;
+ };
+ function link(p,url,label){
+   const a=add(p,"a",label+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;
+ }
+ function button(p,label,fn){
+   const b=add(p,"button",label);b.type="button";b.onclick=fn;return b;
+ }
+ function options(el,selected){
+   el.replaceChildren(...cfg.codes.map(c=>new Option(currencyText(c),c)));el.value=selected;
+ }
+ const number=n=>n.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:Math.abs(n)<1?8:Math.abs(n)<100?4:2});
+ function rates(){
+   const f=data?.feeds?.fx;
+   return f&&Date.now()-Date.parse(f.date+"T00:00:00Z")<=7*86400000?f.rates:null;
+ }
+ function convert(n,a,b){
+   if(a===b)return n;
+   const r=rates();return r?.[a]&&r[b]?n*r[b]/r[a]:NaN;
+ }
+ function calculator(stock){
+   const p=add(main,"div","","mkCalc");
+   add(p,"h3",stock?"Aktienkurs umrechnen":"Währungsrechner");
+   if(stock)add(p,"p","Originalkurs aus dem Widget von Hand eingeben. Die Umrechnung erfolgt mit EZB-Referenzkursen.","muted");
+   const row=add(p,"div","","mkInputs");
+   const amount=add(add(row,"label",stock?"Kurs pro Aktie":"Betrag"),"input");
+   amount.type="text";amount.inputMode="decimal";amount.value=stock?"":"100";amount.placeholder="0.00";
+   const from=add(add(row,"label","Von"),"select");
+   const swap=button(row,"⇄",()=>{const v=from.value;from.value=to.value;to.value=v;compute()});
+   swap.setAttribute("aria-label","Währungen vertauschen");
+   const to=add(add(row,"label","Nach"),"select");
+   options(from,(stock?["USD","EUR"]:["EUR","USD"]).find(x=>cfg.codes.includes(x)&&x!==currency)||cfg.codes.find(x=>x!==currency)||currency);
+   options(to,currency);
+   const out=add(p,"output");out.setAttribute("aria-live","polite");
+   function compute(){
+     const raw=amount.value.trim().replace(/['’\s]/g,"").replace(",",".");
+     const n=convert(Number(raw),from.value,to.value);
+     out.textContent=!/^\d+(?:\.\d+)?$/.test(raw)?"Bitte einen gültigen Betrag eingeben.":Number.isFinite(n)?to.value+" "+number(n):"Wechselkurs nicht verfügbar.";
+   }
+   row.oninput=compute;compute();
+ }
+ function chart(p,history){
+   if(!history||history.length<2)return;
+   const values=history.map(x=>x[1]),low=Math.min(...values),high=Math.max(...values);
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("viewBox","0 0 200 34");svg.setAttribute("role","img");
+   svg.setAttribute("aria-label","USD-Verlauf seit "+date(history[0][0])+" bis "+date(history.at(-1)[0]));
+   const line=document.createElementNS(svg.namespaceURI,"polyline");
+   line.setAttribute("points",values.map((v,i)=>[2+196*(history[i][0]-history[0][0])/(history.at(-1)[0]-history[0][0]),high===low?17:31-28*(v-low)/(high-low)].join(",")).join(" "));
+   line.setAttribute("fill","none");line.setAttribute("stroke","#2563eb");line.setAttribute("stroke-width","2");svg.append(line);p.append(svg);
+ }
+ function quote(grid,x){
+   const card=add(grid,"article","","mkCard");
+   add(card,"small",x.rank?"#"+x.rank+" · "+x.symbol:x.symbol+" · pro Feinunze");
+   add(card,"h4",x.name||marketSymbols.metals[x.symbol]);
+   const price=convert(x.usd,"USD",currency);
+   add(card,"strong",Number.isFinite(price)?currency+" "+number(price):"USD "+number(x.usd));
+   if(currency!=="USD"&&cfg.original&&Number.isFinite(price))add(card,"small","USD "+number(x.usd));
+   if(Number.isFinite(x.change))add(card,"div",(x.change>0?"+":"")+x.change.toFixed(2)+" % · "+(x.rank?"24 h":"ca. 24 h")+" in USD",x.change>0?"mkUp":x.change<0?"mkDown":"");
+   if(x.time)add(card,"small","Stand "+date(x.time));
+   chart(card,x.history);
+ }
+ function widget(){
+   const stock=group==="stocks",chosen=Object.entries(marketSymbols[group]).filter(([s])=>cfg.symbols.includes(s));
+   add(main,"p",stock?"Originalwährung der Börse · Umrechnung im Rechner unten.":"Indexstände in Punkten · unabhängig von der Hauptwährung.");
+   add(main,"p","SIX · Tagesschlusskurse. Andere Märkte können verzögert sein. Verfügbarkeit und Datenstand gemäss TradingView.","muted");
+   const host=add(main,"div","","mkWidget");
+   if(!consent){
+     add(host,"p","Beim Laden erhält TradingView deine IP-Adresse und Browserdaten.");
+     button(host,"TradingView laden",()=>{consent=true;render()});
+   }else{
+     const f=add(host,"iframe");f.title=marketGroups[group]+" von TradingView";
+     f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
+     f.referrerPolicy="no-referrer";f.height="515";
+     const opts={colorTheme:"light",dateRange:"3M",showChart:true,locale:"de",width:"100%",height:465,
+       tabs:[{title:marketGroups[group],symbols:chosen.map(([s,d])=>({s,d}))}]};
+     f.srcdoc='<!doctype html><html lang="de"><meta charset="utf-8"><style>body{margin:0;font:13px system-ui}a{color:#2563eb}</style><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/markets/?utm_source=www.tradingview.com&amp;utm_medium=widget_new&amp;utm_campaign=market-overview" rel="noopener nofollow" target="_blank"><span class="blue-text">World markets</span></a><span class="trademark"> by TradingView</span></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>'+JSON.stringify(opts)+'<\/script></div></html>';
+     button(host,"Widget schliessen",()=>{consent=false;render()});
+   }
+   const links=add(main,"details");add(links,"summary","Einzelkurse direkt bei TradingView öffnen");
+   const groupLinks=add(links,"div","","mkLinks");
+   for(const [s,d] of chosen)link(groupLinks,"https://www.tradingview.com/symbols/"+s.replace(":","-")+"/",d);
+   if(stock)calculator(true);
+ }
+ function render(){
+   main.replaceChildren();stamp.replaceChildren();
+   for(const b of tabs.children){
+     b.classList.toggle("active",b.value===group);b.setAttribute("aria-pressed",String(b.value===group));
+   }
+   const feeds=data?.feeds||{}, errors=data?.errors||[];
+   if(group==="indices"||group==="stocks")widget();
+   if(group==="fx"){
+     calculator(false);
+     if(rates()){
+       const g=add(main,"div","","mkGrid");
+       for(const c of cfg.codes.filter(c=>c!==currency)){
+         const card=add(g,"article","","mkCard");add(card,"small","1 "+c);add(card,"strong",currency+" "+number(convert(1,c,currency)));
+       }
+     }
+   }
+   if(group==="crypto"||group==="metals"){
+     const crypto=group==="crypto";
+     const names=crypto?["crypto"]:Object.keys(marketSymbols.metals).filter(s=>cfg.symbols.includes(s));
+     const visible=names.filter(k=>feeds[k]&&Date.now()-feeds[k].at<=7200000);
+     const p=add(main,"p","","muted");
+     link(p,crypto?"https://www.coinlore.com/":"https://gold-api.com/",crypto?"CoinLore":"Gold API");
+     if(visible.length)p.append(" · Abruf "+date(Math.min(...visible.map(k=>feeds[k].at)))+" · keine Echtzeitgarantie");
+     if(!data)add(main,"p","Noch keine Kursdaten verfügbar.");
+     else if(visible.length<names.length||names.some(k=>errors.includes(k)))add(main,"p","Abruf teilweise fehlgeschlagen. Letzte verfügbare Kurse, soweit vorhanden.","mkWarn");
+     if(crypto)add(main,"p","Top "+cfg.count+" nach Marktkapitalisierung · Änderungen und Verlauf in USD.","muted");
+     const grid=add(main,"div","","mkGrid");
+     for(const k of visible)for(const x of feeds[k].rows.slice(0,cfg.count))quote(grid,x);
+     add(main,"small","Verlauf in USD über bis zu 24 Stunden, sobald mehrere Messwerte vorliegen.");
+   }
+   updateStamp();
+ }
+ function updateStamp(){
+   stamp.replaceChildren();
+   const feeds=data?.feeds||{}, errors=data?.errors||[];
+   if(group!=="indices"){
+     if(!rates())add(stamp,"p","Wechselkurse fehlen oder sind zu alt. Keine Umrechnung möglich.","mkWarn");
+     else {
+       const p=add(stamp,"p","Eigene Umrechnung auf Basis der ");
+       link(p,"https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.de.html","EZB-Referenzkurse");
+       p.append(" · Tagesstand "+feeds.fx.date.split("-").reverse().join(".")+(errors.includes("fx")?" · letzter Abruf fehlgeschlagen":""));
+     }
+   }
+   add(stamp,"p","Schweizer Zeit · Kurse können verzögert sein. Nur zur Information, keine Anlageberatung oder Transaktionskurse.");
+ }
+ function stop(){
+   clearInterval(timer);ctrl?.abort();ctrl=null;main.replaceChildren();stamp.replaceChildren();data=null;
+ }
+ async function refresh(){
+   ctrl?.abort();const current=ctrl=new AbortController(),timeout=setTimeout(()=>current.abort(),10000);
+   let next;
+   try{
+     const r=await fetch("/api/boerse",{cache:"no-store",credentials:"omit",signal:current.signal,redirect:"error"});
+     if(r.ok){const json=await r.json();if(json.version==="1.0"&&json.feeds&&Date.now()-json.checked<7200000)next=json}
+   }catch{}finally{clearTimeout(timeout)}
+   if(ctrl!==current)return;
+   data=next;
+   if(main.querySelector(".mkCalc")){
+     const amount=main.querySelector("input").value, pair=Array.from(main.querySelectorAll("select"),el=>el.value);
+     if(group==="stocks"){
+
+       const oldCalc=main.querySelector(".mkCalc");
+       oldCalc.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
+       updateStamp();return;
+     }
+     render();main.querySelector("input").value=amount;main.querySelectorAll("select").forEach((el,i)=>el.value=pair[i]);
+     main.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
+   }else if(group!=="indices")render();
+ }
+ function open(){
+   stop();if(box.hidden||!cfg?.enabled){consent=false;return;}
+   render();refresh();timer=setInterval(refresh,cfg.minutes*60000);
+ }
+ new MutationObserver(open).observe(box,{attributes:true,attributeFilter:["hidden"]});
+ function hide(){
+   stop();cfg=null;nav.hidden=$("chooseMarket").hidden=true;if(!box.hidden)box.hidden=true;
+   if(location.hash==="#boerse")$("currentHint").hidden=false;
+ }
+ fs.onSnapshot(fs.doc(db,"content","boerse"),snap=>{
+   const c={...marketDefaults,...snap.data()};
+   if(!c.enabled||!Array.isArray(c.codes)||!Array.isArray(c.symbols))return hide();
+   c.codes=marketCodes.filter(k=>c.codes.includes(k));
+   if(!c.codes.includes(c.home)||![5,15,30,60].includes(c.minutes))return hide();
+   const groups=Object.keys(marketGroups).filter(k=>c[k]);
+   if(!groups.length)return hide();
+   cfg=c;currency=c.home;
+   try{const saved=localStorage.getItem("jdotk.currency");if(c.choice&&c.codes.includes(saved))currency=saved}catch{}
+   options(selector,currency);selector.parentNode.hidden=!c.choice;
+   selector.onchange=()=>{
+     const prev=main.querySelector("input")?.value;
+     const from=main.querySelector("select")?.value;
+     currency=selector.value;
+     try{localStorage.setItem("jdotk.currency",currency)}catch{}
+     render();
+     if(prev!==undefined){
+       main.querySelector("input").value=prev;
+       if(from!==currency)main.querySelector("select").value=from;
+       main.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
+     }
+   };
+   tabs.replaceChildren();
+   if(!groups.includes(group))group=groups[0];
+   for(const k of groups)button(tabs,marketGroups[k],()=>{group=k;render()}).value=k;
+   nav.hidden=$("chooseMarket").hidden=false;
+   if(location.hash==="#boerse"){if(box.hidden)box.hidden=false;$("currentHint").hidden=true}
+   open();
+ },hide);
+}
+
     function startWeather(fs, db) {
       const panel = $("wxContent"), select = $("wxPlace"), out = $("wxResult");
       let timer, request, config, feed;
@@ -1291,6 +1530,7 @@ const weatherCities = {
         fs.getFirestore(app);
       externalNews(fs, db);
       startWeather(fs, db);
+      startMarkets(fs, db);
 
       // STARTSEITENTEXTE
 
