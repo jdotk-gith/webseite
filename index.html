@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH">
+<html lang="de-CH" data-version="2.4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,6 +80,20 @@ body.viewer-open{overflow:hidden}
 #externalNews article > a {font-size:12px;margin:0 0 12px}
 @media(max-width:920px){#externalNews .news{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#externalNews .news{grid-template-columns:1fr;gap:12px}#externalNews article{padding:16px}}
+#wetter .wx-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+#wetter .wx-head h2{margin:0}
+#wetter label{font-size:13px;font-weight:650;color:var(--navy);max-width:100%}
+#wetter select{display:block;max-width:100%;width:260px;padding:10px;border:1px solid #aabed1;border-radius:9px;background:white;color:var(--navy);font:inherit;font-size:16px}
+#wetter select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.wx-now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;color:white;padding:clamp(16px,3vw,28px);background:linear-gradient(118deg,#142d48,#22577e);border-radius:14px}
+.wx-now h3,.wx-now p{margin:0}.wx-now h3{font-size:19px;color:white}.wx-now strong{font-size:clamp(29px,4vw,42px);line-height:1.35;letter-spacing:-.02em}
+.wx-now dl{display:flex;flex-wrap:wrap;gap:14px 26px;margin:0}.wx-now dt{font-size:13px;color:#dbeafe}.wx-now dd{font-size:19px;font-weight:700;margin:0}
+.wx-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:12px 0}
+.wx-days li{display:flex;flex-direction:column;gap:3px;align-items:center;padding:14px 8px;background:#f5f9fd;border:1px solid var(--border);border-radius:12px;text-align:center;font-size:14px}
+.wx-days b{color:var(--navy)}.wx-days strong{margin-top:auto;font-size:16px;color:var(--navy)}.wx-days small{color:#365b80;font-size:13px}
+.wx-icon{font-size:30px;line-height:1.35}.wx-foot{font-size:13px;color:#50657a;margin:10px 0 0}.wx-foot a{color:#1c55bc}
+@media(max-width:800px){.wx-days{grid-template-columns:1fr}.wx-days li{display:grid;grid-template-columns:1fr 36px 1.5fr 1.2fr 1fr;padding:10px;text-align:left}.wx-days strong{margin:0;font-size:14px}}
+@media(max-width:560px){#wetter label,#wetter select{width:100%}.wx-days li{grid-template-columns:36px 1fr auto;gap:0 8px}.wx-icon{grid-column:1;grid-row:1/3}.wx-days b{grid-column:2}.wx-days span:not(.wx-icon){grid-column:2;grid-row:2}.wx-days strong{grid-area:1/3}.wx-days small{grid-area:2/3;text-align:right}.wx-now dl{gap:10px 18px}.wx-now dd{font-size:16px}}
   </style>
 </head>
 
@@ -95,6 +109,7 @@ body.viewer-open{overflow:hidden}
         <a href="#start">Start</a>
         <a href="#ueber">Über mich</a>
         <a href="#news">News</a>
+        <a href="#wetter" id="wxNav" hidden>Wetter</a>
         <a href="#bilder">Bilder</a>
         <a href="#kontakt">Kontakt</a>
         <a class="login" href="/login.html">
@@ -135,6 +150,19 @@ body.viewer-open{overflow:hidden}
       </div>
       <div id="externalNews" hidden></div>
       <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
+    </section>
+
+    <section class="panel" id="wetter" hidden aria-labelledby="wxHeading">
+      <div class="wx-head">
+        <h2 id="wxHeading">Wetter Schweiz</h2>
+        <label>Ort auswählen
+          <select id="wxPlace" aria-controls="wxResult"></select>
+        </label>
+      </div>
+      <div id="wxResult" aria-live="polite" aria-atomic="true"></div>
+      <p class="wx-foot">Wetterdaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+        · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
     </section>
 
     <section class="panel" id="bilder">
@@ -179,16 +207,16 @@ body.viewer-open{overflow:hidden}
     </section>
     <section class="panel" id="datenschutz">
       <details>
-        <summary style="cursor:pointer;font-weight:700">Datenschutz bei automatischen Meldungen</summary>
+        <summary style="cursor:pointer;font-weight:700">Datenschutz bei automatischen Meldungen und Wetter</summary>
         <p>Dein Browser liest die Anzeigeeinstellungen über Google Firebase
-        und lädt die Meldungen über jdotk.ch bei Cloudflare. Dabei verarbeiten
+        und lädt Meldungen und Wetterdaten über jdotk.ch bei Cloudflare. Dabei verarbeiten
         diese Anbieter technische Verbindungsdaten wie deine IP-Adresse.</p>
         <p>Ein Cloudflare Worker ruft die ausgewählten Quellen nach einem
         festen Zeitplan ab und speichert die Ergebnisse vorübergehend.
         Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service
-        Bund oder von Open-Meteo (Wetter für Zürich). Der Worker leitet
+        Bund oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
-        <p>Die Nachrichtenfunktion setzt keine eigenen Cookies und fragt
+        <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt die Daten für alle freigegebenen Orte zusammen. Die Wahl wird beim Neuladen zurückgesetzt. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
         deinen Standort nicht ab. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
@@ -209,7 +237,7 @@ body.viewer-open{overflow:hidden}
   </div>
 
   <footer>
-    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen</a></p>
+    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen und Wetter</a></p>
     <p id="footerName">Meine Webseite</p>
 
     <p>
@@ -219,6 +247,160 @@ body.viewer-open{overflow:hidden}
   </footer>
 
   <script type="module">
+const weatherCities = {
+  "aarau": "Aarau (AG)",
+  "altdorf": "Altdorf (UR)",
+  "appenzell": "Appenzell (AI)",
+  "basel": "Basel (BS)",
+  "bellinzona": "Bellinzona (TI)",
+  "bern": "Bern (BE)",
+  "biel": "Biel / Bienne (BE)",
+  "chur": "Chur (GR)",
+  "davos": "Davos (GR)",
+  "delemont": "Delémont (JU)",
+  "duebendorf": "Dübendorf (ZH)",
+  "frauenfeld": "Frauenfeld (TG)",
+  "fribourg": "Freiburg / Fribourg (FR)",
+  "genf": "Genf / Genève (GE)",
+  "glarus": "Glarus (GL)",
+  "herisau": "Herisau (AR)",
+  "kreuzlingen": "Kreuzlingen (TG)",
+  "koeniz": "Köniz (BE)",
+  "lachauxdefonds": "La Chaux-de-Fonds (NE)",
+  "lausanne": "Lausanne (VD)",
+  "liestal": "Liestal (BL)",
+  "locarno": "Locarno (TI)",
+  "lugano": "Lugano (TI)",
+  "luzern": "Luzern (LU)",
+  "montreux": "Montreux (VD)",
+  "neuchatel": "Neuenburg / Neuchâtel (NE)",
+  "olten": "Olten (SO)",
+  "rapperswil": "Rapperswil-Jona (SG)",
+  "sarnen": "Sarnen (OW)",
+  "schaffhausen": "Schaffhausen (SH)",
+  "schwyz": "Schwyz (SZ)",
+  "sion": "Sitten / Sion (VS)",
+  "solothurn": "Solothurn (SO)",
+  "stgallen": "St. Gallen (SG)",
+  "stans": "Stans (NW)",
+  "thun": "Thun (BE)",
+  "uster": "Uster (ZH)",
+  "winterthur": "Winterthur (ZH)",
+  "yverdon": "Yverdon-les-Bains (VD)",
+  "zug": "Zug (ZG)",
+  "zuerich": "Zürich (ZH)"
+};
+    function startWeather(fs, db) {
+      const panel = $("wetter"), nav = $("wxNav"), select = $("wxPlace"), out = $("wxResult");
+      let timer, request, config, feed;
+      const local = new Intl.DateTimeFormat("de-CH", {
+        timeZone:"Europe/Zurich",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
+      });
+      const dayLabel = new Intl.DateTimeFormat("de-CH", {
+        timeZone:"Europe/Zurich",weekday:"short",day:"2-digit",month:"2-digit"
+      });
+      const one = n => n.toLocaleString("de-CH",{maximumFractionDigits:1});
+      function condition(code, day=1) {
+        if(code===0) return [day?"☀️":"🌙",day?"Sonnig":"Klar"];
+        if(code===1) return [day?"🌤️":"🌙","Meist klar"];
+        if(code===2) return [day?"⛅":"☁️","Teilweise bewölkt"];
+        if(code===3) return ["☁️","Bedeckt"];
+        if([45,48].includes(code)) return ["🌫️","Nebel"];
+        if([56,57,66,67].includes(code)) return ["🌧️","Gefrierender Regen"];
+        if([51,53,55].includes(code)) return ["🌦️","Nieselregen"];
+        if([61,63,65].includes(code)) return ["🌧️","Regen"];
+        if([80,81,82].includes(code)) return ["🌦️","Regenschauer"];
+        if([71,73,75,77,85,86].includes(code)) return ["❄️","Schneefall"];
+        if([95,96,99].includes(code)) return ["⛈️","Gewitter"];
+        return ["–","Wetterlage unbekannt"];
+      }
+      function el(parent,tag,value="",cls="") {
+        const elem=document.createElement(tag);
+        elem.className=cls;
+        elem.textContent=value;
+        parent.append(elem);
+        return elem;
+      }
+      function paint() {
+        out.replaceChildren();
+        const id=select.value;
+        const w=feed?.places?.[id];
+        if(!w || !Number.isFinite(w.updated) || Date.now()-w.updated>=10800000 ||
+           !Array.isArray(w.days) || w.days.length!==5) {
+          el(out,"p","Für diesen Ort sind zurzeit keine aktuellen Wetterdaten verfügbar.");
+          return;
+        }
+        const [icon,desc]=condition(w.code,w.day);
+        const banner=el(out,"div","","wx-now");
+        const place=el(banner,"div");
+        el(place,"h3",weatherCities[id]);
+        el(place,"strong",icon+" "+one(w.temp)+" °C");
+        el(place,"p",desc);
+        const values=el(banner,"dl");
+        for(const [name,value] of [
+          ["Wind",Math.round(w.wind)+" km/h"],
+          ["Luftfeuchtigkeit",Math.round(w.humidity)+" %"],
+          ["Niederschlag (15 Min.)",one(w.rain)+" mm"]]) {
+          const group=el(values,"div");
+          el(group,"dt",name);
+          el(group,"dd",value);
+        }
+        el(out,"p",(w.updated<feed.checked?"Gespeicherte Daten vom ":"Aktualisiert am ")+local.format(w.updated)+" · Schweizer Zeit","wx-foot");
+        el(out,"h3","5-Tage-Prognose");
+        const list=el(out,"ol","","wx-days");
+        for(const d of w.days) {
+          const li=el(list,"li"), [symbol,text]=condition(d.code);
+          el(li,"b",dayLabel.format(new Date(d.date+"T12:00:00Z")));
+          el(li,"span",symbol,"wx-icon").setAttribute("aria-hidden","true");
+          el(li,"span",text);
+          el(li,"strong",Math.round(d.max)+"° / "+Math.round(d.min)+"°");
+          el(li,"small",one(d.rain)+" mm");
+        }
+        el(out,"p","Höchst- und Tiefstwerte in °C · Niederschlag pro Tag","wx-foot");
+      }
+      select.addEventListener("change",paint);
+      async function refresh() {
+        request?.abort();
+        const active=request=new AbortController();
+        const timeout=setTimeout(()=>active.abort(),10000);
+        try {
+          const r=await fetch("/api/wetter",{credentials:"omit",cache:"no-store",redirect:"error",signal:active.signal});
+          if(!r.ok) throw Error();
+          const json=await r.json();
+          if(request!==active || panel.hidden) return;
+          feed=json;
+          paint();
+        } catch {
+          if(request!==active || panel.hidden) return;
+          feed=null;
+          out.textContent="Die Wetterdaten sind momentan nicht verfügbar.";
+        } finally {clearTimeout(timeout);}
+      }
+      function stop() {
+        clearInterval(timer);
+        request?.abort();
+        request=null;
+        feed=null;
+        panel.hidden=nav.hidden=true;
+        out.replaceChildren();
+      }
+      fs.onSnapshot(fs.doc(db,"weatherConfig","public"),snapshot=>{
+        stop();
+        config=snapshot.data();
+        if(!config?.enabled || !Array.isArray(config.cities) || ![15,30,60].includes(config.minutes)) return;
+        const ids=Object.keys(weatherCities).filter(id=>config.cities.includes(id));
+        if(!ids.includes(config.home)) return;
+        const before=select.value;
+        select.replaceChildren();
+        for(const id of ids) select.add(new Option(weatherCities[id],id));
+        select.value=ids.includes(before)?before:config.home;
+        panel.hidden=nav.hidden=false;
+        out.textContent="Wetterdaten werden geladen …";
+        refresh();
+        timer=setInterval(refresh,config.minutes*60000);
+      },stop);
+    }
+
     function externalNews(fs, db) {
       const root = document.getElementById("externalNews");
       const labels = {
@@ -705,6 +887,7 @@ body.viewer-open{overflow:hidden}
       const db =
         fs.getFirestore(app);
       externalNews(fs, db);
+      startWeather(fs, db);
 
       // STARTSEITENTEXTE
 
