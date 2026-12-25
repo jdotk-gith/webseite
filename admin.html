@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 2.2 – jdotk.ch</title>
+<title>Administration 2.3 – jdotk.ch</title>
 
 <style>
 :root {
@@ -806,6 +806,10 @@ button:disabled {
     transition: none;
   }
 }
+#wxControls{border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0;margin:0}
+#wxCities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:5px 15px;margin-top:14px}
+#tab-wetter .wxCheck{display:flex;gap:10px;align-items:center;margin:0;padding:7px 0;cursor:pointer}
+#tab-wetter input[type=checkbox]{flex:none;padding:0;margin:0}
 </style>
 </head>
 
@@ -813,7 +817,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 2.2</h1>
+    <h1>Administration 2.3</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -864,6 +868,8 @@ button:disabled {
                 data-tab="news">
           News
         </button>
+
+        <button type="button" data-tab="wetter">Wetter</button>
 
         <button type="button"
                 data-tab="benutzer">
@@ -1166,6 +1172,32 @@ button:disabled {
           <div id="newsItems"></div>
           <div id="externalNews"></div>
 
+        </section>
+
+        <section id="tab-wetter" hidden>
+          <h2>Wetter Schweiz</h2>
+          <p>Die Besucher wählen ihren Ort direkt im Browser. Die kostenlose Open-Meteo-API ist nur für nicht kommerzielle Nutzung vorgesehen.</p>
+          <p>Die bisherige Quelle «Open-Meteo» im Tab News liefert nur Zürich. Lass sie ausgeschaltet, um doppelte Wetteranzeigen zu vermeiden.</p>
+          <form id="wxForm">
+            <fieldset id="wxControls" disabled>
+              <legend>Anzeige auf der Startseite</legend>
+              <label class="wxCheck"><input type="checkbox" id="wxEnabled">Wetter anzeigen</label>
+              <label for="wxHome">Standardort</label>
+              <select id="wxHome" required></select>
+              <label for="wxMinutes">Aktualisierung</label>
+              <select id="wxMinutes"><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select>
+              <h3 id="wxCount">Verfügbare Orte</h3>
+              <div class="actions">
+                <button class="secondary" id="wxAll" type="button">Alle Orte</button>
+                <button class="secondary" id="wxCap" type="button">26 Kantonssitze</button>
+                <button class="secondary" id="wxOnly" type="button">Nur Standardort</button>
+              </div>
+              <div id="wxCities"></div>
+              <p class="muted">Der Standardort muss ausgewählt bleiben. Wähle zuerst einen anderen Standardort, wenn du ihn entfernen möchtest.</p>
+              <button type="submit" id="wxSave">Wetter-Einstellungen speichern</button>
+            </fieldset>
+          </form>
+          <p role="status" id="wxMsg"></p>
         </section>
 
         <!-- BENUTZER -->
@@ -1494,7 +1526,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 2.2 · Worker-Schnittstelle Version 2.0
+            · Administration Version 2.3 · Worker-Schnittstelle Version 2.0
 
           </p>
 
@@ -2753,6 +2785,123 @@ const githubTreeUrl =
 let auth, authApi, fs, db;
 
 let isAdmin = false;
+const weatherCities = {
+  "aarau": "Aarau (AG)",
+  "altdorf": "Altdorf (UR)",
+  "appenzell": "Appenzell (AI)",
+  "basel": "Basel (BS)",
+  "bellinzona": "Bellinzona (TI)",
+  "bern": "Bern (BE)",
+  "biel": "Biel / Bienne (BE)",
+  "chur": "Chur (GR)",
+  "davos": "Davos (GR)",
+  "delemont": "Delémont (JU)",
+  "duebendorf": "Dübendorf (ZH)",
+  "frauenfeld": "Frauenfeld (TG)",
+  "fribourg": "Freiburg / Fribourg (FR)",
+  "genf": "Genf / Genève (GE)",
+  "glarus": "Glarus (GL)",
+  "herisau": "Herisau (AR)",
+  "kreuzlingen": "Kreuzlingen (TG)",
+  "koeniz": "Köniz (BE)",
+  "lachauxdefonds": "La Chaux-de-Fonds (NE)",
+  "lausanne": "Lausanne (VD)",
+  "liestal": "Liestal (BL)",
+  "locarno": "Locarno (TI)",
+  "lugano": "Lugano (TI)",
+  "luzern": "Luzern (LU)",
+  "montreux": "Montreux (VD)",
+  "neuchatel": "Neuenburg / Neuchâtel (NE)",
+  "olten": "Olten (SO)",
+  "rapperswil": "Rapperswil-Jona (SG)",
+  "sarnen": "Sarnen (OW)",
+  "schaffhausen": "Schaffhausen (SH)",
+  "schwyz": "Schwyz (SZ)",
+  "sion": "Sitten / Sion (VS)",
+  "solothurn": "Solothurn (SO)",
+  "stgallen": "St. Gallen (SG)",
+  "stans": "Stans (NW)",
+  "thun": "Thun (BE)",
+  "uster": "Uster (ZH)",
+  "winterthur": "Winterthur (ZH)",
+  "yverdon": "Yverdon-les-Bains (VD)",
+  "zug": "Zug (ZG)",
+  "zuerich": "Zürich (ZH)"
+};
+const weatherSeats = ["aarau", "altdorf", "appenzell", "basel", "bellinzona", "bern", "chur", "delemont", "frauenfeld", "fribourg", "genf", "glarus", "herisau", "lausanne", "liestal", "luzern", "neuchatel", "sarnen", "schaffhausen", "schwyz", "sion", "solothurn", "stgallen", "stans", "zug", "zuerich"];
+function weatherAdmin(fs,db) {
+  const ref=fs.doc(db,"weatherConfig","public");
+  const controls=$("wxControls"),msg=$("wxMsg"),home=$("wxHome"),form=$("wxForm");
+  const enabled=$("wxEnabled"),interval=$("wxMinutes"),save=$("wxSave");
+  const ids=Object.keys(weatherCities),boxes=new Map();
+  let live=true;
+  const allowed=()=>live && isAdmin;
+  controls.disabled=true;
+  save.disabled=false;
+  msg.textContent="Einstellungen werden geladen …";
+  $("wxCities").replaceChildren();
+  home.replaceChildren();
+  function sync() {
+    const preferred=home.value;
+    const selected=ids.filter(id=>boxes.get(id).checked);
+    home.replaceChildren();
+    for(const id of selected) home.add(new Option(weatherCities[id],id));
+    if(selected.includes(preferred)) home.value=preferred;
+    for(const [id,box] of boxes) box.disabled=id===home.value;
+    $("wxCount").textContent="Verfügbare Orte · "+selected.length+" von "+ids.length;
+  }
+  function choose(test) {
+    for(const [id,box] of boxes) box.checked=test(id);
+    sync();
+  }
+  fs.getDoc(ref).then(doc=>{
+    if(!allowed()) return;
+    const c=doc.data()||{enabled:false,home:"zuerich",cities:ids,minutes:30};
+    if(!Array.isArray(c.cities)||!ids.includes(c.home)||!c.cities.includes(c.home)) throw Error();
+    enabled.checked=c.enabled===true;
+    interval.value=String(c.minutes);
+    for(const id of ids) {
+      const label=document.createElement("label");
+      label.className="wxCheck";
+      const box=document.createElement("input");
+      box.type="checkbox";
+      box.checked=c.cities.includes(id);
+      box.onchange=sync;
+      boxes.set(id,box);
+      label.append(box," "+weatherCities[id]);
+      $("wxCities").append(label);
+    }
+    sync();
+    home.value=c.home;
+    sync();
+    home.onchange=sync;
+    $("wxAll").onclick=()=>choose(()=>true);
+    $("wxCap").onclick=()=>choose(id=>weatherSeats.includes(id));
+    $("wxOnly").onclick=()=>choose(id=>id===home.value);
+    controls.disabled=false;
+    msg.textContent=doc.exists()?"":"Noch keine Einstellungen gespeichert. Wetter ist ausgeschaltet.";
+  }).catch(()=>{if(allowed()) msg.textContent="Einstellungen nicht lesbar. Firestore-Regeln und Konfiguration prüfen.";});
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!allowed()||controls.disabled||save.disabled) return;
+    const cities=ids.filter(id=>boxes.get(id).checked);
+    if(!cities.includes(home.value)) {msg.textContent="Bitte den Standardort auswählen.";return;}
+    const data={enabled:enabled.checked,home:home.value,minutes:Number(interval.value),cities};
+    controls.disabled=true;
+    msg.textContent="Speichern …";
+    try {
+      await fs.setDoc(ref,data);
+      if(allowed()) msg.textContent=data.enabled?"Gespeichert. Neue Orte erhalten beim nächsten Wetterabruf Daten.":"Gespeichert. Wetter ist ausgeschaltet.";
+    } catch {
+      if(allowed()) msg.textContent="Speichern fehlgeschlagen. Bitte Firestore-Regeln prüfen.";
+    } finally {if(allowed()) controls.disabled=false;}
+  };
+  return ()=>{live=false;controls.disabled=true;form.onsubmit=null;home.onchange=null;
+    for(const name of ["wxAll","wxCap","wxOnly"]) $(name).onclick=null;
+    $("wxCities").replaceChildren();home.replaceChildren();msg.textContent="";};
+}
+
+let clearWeather;
 let clearExternal;
 
 let photos = [];
@@ -3821,6 +3970,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
+      clearWeather?.();
 
       cancelStatistics(true);
 
@@ -3877,6 +4027,7 @@ try {
 
         isAdmin = true;
         clearExternal = externalNews(fs,db,true);
+        clearWeather = weatherAdmin(fs,db);
 
         $("userName").textContent =
 
@@ -3932,6 +4083,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
+      clearWeather?.();
 
       cancelStatistics(true);
 
@@ -3957,6 +4109,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
+      clearWeather?.();
 
       cancelStatistics(true);
 
