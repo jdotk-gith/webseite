@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.9">
+<html lang="de-CH" data-version="3.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -116,6 +116,15 @@ body.viewer-open{overflow:hidden}
 #currentArea h3{overflow-wrap:anywhere}
 #currentArea .wx-head{margin-bottom:14px}
 @media(max-width:360px){#currentNav button{padding-inline:1px}}
+#newsFilters{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
+#newsFilters button{white-space:normal;line-height:1.35;overflow-wrap:anywhere;font-size:13px}
+#newsLocation{margin:16px 0}
+#newsLocation label{display:block;font-size:13px;font-weight:650;color:var(--navy)}
+#newsPlace{display:block;max-width:100%;width:260px;padding:10px;border:1px solid #aabed1;border-radius:9px;background:white;color:var(--navy);font:inherit;font-size:16px}
+#newsPlace:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#newsLocation p{font-size:14px;margin:6px 0}
+@media(max-width:790px){#newsFilters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){#newsFilters{grid-template-columns:repeat(2,minmax(0,1fr))}#newsFilters button{font-size:clamp(11px,3vw,13px)}#newsPlace{width:100%}}
   </style>
 </head>
 
@@ -620,6 +629,30 @@ const weatherCities = {
         } catch { return false; }
       }
 
+      const order = ["Schweiz","Zürich","International","Wirtschaft","Technologie",
+                     "Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
+      const aliases = {
+        bern:["Berne"], basel:["Bâle","Basilea"], genf:["Geneva","Ginevra"],
+        zuerich:["Zurich","Zurigo"], luzern:["Lucerne"], stgallen:["Sankt Gallen","Saint-Gall"],
+        schaffhausen:["Schaffhouse"], thun:["Thoune"], zug:["Zoug"], chur:["Coire"]
+      };
+      const words = value => String(value).toLowerCase().normalize("NFD")
+        .replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+      const places = Object.entries(weatherCities).map(([id,label]) => {
+        const names = label.replace(/ \([A-Z]{2}\)$/,"").split(" / ");
+        return [id, [...new Set([id,label,...names,...(aliases[id] || [])].map(words))]];
+      });
+      function localIds(x) {
+        if (x.source === "USGS" || x.category === "International") return [];
+        const fields = [x.cityId,x.placeId,x.city,x.place,x.location,x.cities,x.places,x.cityIds]
+          .flat().filter(v=>typeof v==="string" && v.trim()).map(words);
+        const title = " " + words(x.title) + " ";
+        return places.filter(([id,names]) =>
+          (id==="zuerich" && x.category==="Zürich") ||
+          names.some(name=>fields.length ? fields.includes(name) : title.includes(" "+name+" "))
+        ).map(([id])=>id);
+      }
+      let topic = "", city = "";
       let timer, controller;
       function clear() {
         clearInterval(timer);
@@ -637,12 +670,77 @@ const weatherCities = {
         root.hidden = false;
         const hidden = new Set(c.hidden);
         const pinned = new Set(c.pinned);
+        const enabled = [...new Set([...order,...c.categories])]
+          .filter(t=>typeof t==="string" && t.trim() && t!=="Alle" && c.categories.includes(t));
+        if (!enabled.includes(topic)) topic="";
+        const filters=add(root,"div","");
+        filters.id="newsFilters";
+        filters.className="filters";
+        filters.setAttribute("role","group");
+        filters.setAttribute("aria-label","Meldungen nach Rubrik filtern");
+        const buttons=["",...enabled].map(value=>{
+          const btn=add(filters,"button",value || "Alle");
+          btn.type="button";
+          btn.setAttribute("aria-controls","newsResults");
+          btn.addEventListener("click",()=>{topic=value; render();});
+          return [value,btn];
+        });
+        const locationBox=add(root,"div","");
+        locationBox.id="newsLocation";
+        const label=add(locationBox,"label","Ort auswählen");
+        label.htmlFor="newsPlace";
+        const place=add(locationBox,"select","");
+        place.id="newsPlace";
+        place.setAttribute("aria-controls","newsResults");
+        place.add(new Option("Ganze Schweiz",""));
+        for(const [id,name] of Object.entries(weatherCities)) place.add(new Option(name,id));
+        place.value=city;
+        place.addEventListener("change",()=>{city=place.value;render();});
+        add(locationBox,"p","Die Auswahl zeigt vorhandene Meldungen mit Ortsangabe oder Ortsnamen im Titel.").className="muted";
         if (c.Bund) add(root, "p", "Die Themen der Bundesmeldungen werden automatisch zugeordnet.").className = "muted";
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
         info.className = "muted";
         const grid = add(root, "div", "");
         grid.className = "news";
+
+        grid.id="newsResults";
+        let feedData=null;
+        function render() {
+          for(const [value,btn] of buttons){
+            btn.classList.toggle("active",topic===value);
+            btn.setAttribute("aria-pressed",String(topic===value));
+          }
+          locationBox.hidden=topic!=="Schweiz";
+          if(!feedData) return;
+          const data=feedData;
+          const matches=data.items.filter(x=>{
+            if(!allowed(x,data,c,hidden)) return false;
+            if(!topic) return true;
+            if(topic!=="Schweiz") return x.category===topic;
+            const ids=localIds(x);
+            return place.value ? ids.includes(place.value) : x.category==="Schweiz" || ids.length>0;
+          });
+          const shown=selectItems(matches,pinned,c.limit);
+            const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
+            info.textContent = shown.length
+              ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
+              : (topic === "Schweiz" && place.value
+                ? "Für " + weatherCities[place.value] + " liegen derzeit keine passenden Meldungen vor."
+                : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
+            grid.replaceChildren();
+            for (const x of shown) {
+              const card = add(grid, "article", "");
+              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category).className = badges[x.category] || "";
+              add(card, "h4", displayTitle(x));
+              if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
+              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
+              const links = add(card, "div", "");
+              links.className = "sources";
+              link(links, x.url, labels[x.source]);
+            }
+        }
+        render();
 
         async function refresh() {
           controller?.abort();
@@ -656,26 +754,11 @@ const weatherCities = {
             const data = await res.json();
             if (current !== controller || root.hidden) return;
             if (!Array.isArray(data.items) || !Number.isFinite(data.checked)) throw Error();
-            const shown = selectItems(
-              data.items.filter(x => allowed(x, data, c, hidden)), pinned, c.limit
-            );
-            const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
-            info.textContent = shown.length
-              ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
-              : "Keine aktuellen externen Meldungen.";
-            grid.replaceChildren();
-            for (const x of shown) {
-              const card = add(grid, "article", "");
-              add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + x.category).className = badges[x.category] || "";
-              add(card, "h4", displayTitle(x));
-              if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
-              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
-              const links = add(card, "div", "");
-              links.className = "sources";
-              link(links, x.url, labels[x.source]);
-            }
+            feedData = data;
+            render();
           } catch {
             if (current === controller && !root.hidden) {
+              feedData = null;
               grid.replaceChildren();
               info.textContent = "Externe Meldungen sind momentan nicht verfügbar.";
             }
