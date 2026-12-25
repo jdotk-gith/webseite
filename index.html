@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.8">
+<html lang="de-CH" data-version="2.9">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -109,14 +109,13 @@ body.viewer-open{overflow:hidden}
 #updates a:hover,#updates a:focus-visible{background:#eff5ff;color:#174fbd}
 #externalNews,#news,#wetter{scroll-margin-top:16px}
 @media(max-width:540px){#updates summary{padding:7px 9px;font-size:13px}}
-#currentArea{--navHeight:76px}
-#currentNav{position:sticky;top:8px;z-index:10;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px;padding:6px;background:white;border:1px solid var(--border);border-radius:15px;box-shadow:0 4px 16px #142d481a;margin-bottom:16px}
-#currentNav a{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;padding:8px 5px;line-height:1.3;background:#f0f5fa;color:var(--navy);overflow-wrap:anywhere}
-#currentNav a:hover,#currentNav a:focus-visible{background:#dfeaff}
-#currentNav a[aria-current]{color:white;background:var(--blue)}
-#currentArea .panel,#currentArea .panel :focus,#externalNews{scroll-margin-top:calc(var(--navHeight) + 22px)}
-@media(max-width:540px){#currentNav{gap:3px;padding:4px}#currentNav a{font-size:clamp(11px,3.2vw,13px);padding:6px 2px}}
-@media(max-height:340px){#currentNav{position:static}#currentArea .panel,#currentArea .panel :focus,#externalNews{scroll-margin-top:16px}}
+#currentNav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#currentNav button{white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding-inline:4px}
+#currentArea .news{min-width:0}
+#currentArea #newsList{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+#currentArea h3{overflow-wrap:anywhere}
+#currentArea .wx-head{margin-bottom:14px}
+@media(max-width:360px){#currentNav button{padding-inline:1px}}
   </style>
 </head>
 
@@ -169,15 +168,16 @@ body.viewer-open{overflow:hidden}
       </p>
     </section>
 
-    <div id="currentArea">
-      <nav id="currentNav" aria-label="Aktuelles">
-        <a href="#news">Eigene News</a>
-        <a href="#meldungen">Ereignisse und Meldungen</a>
-        <a href="#wetter">Wetter Schweiz</a>
-      </nav>
-    <section class="panel" id="news">
-      <h2>Eigene News</h2>
-
+    <section class="panel" id="currentArea" aria-labelledby="currentTitle">
+      <h2 id="currentTitle">Aktuelles</h2>
+      <p class="muted">Wähle eine Kategorie.</p>
+      <div class="filters" id="currentNav" role="group" aria-label="Kategorien für Aktuelles">
+        <button type="button" id="chooseNews" aria-controls="news" aria-pressed="false" aria-expanded="false">Eigene News</button>
+        <button type="button" id="chooseFeed" aria-controls="meldungen" aria-pressed="false" aria-expanded="false">Ereignisse und Meldungen</button>
+        <button type="button" id="chooseWeather" aria-controls="wetter" aria-pressed="false" aria-expanded="false">Wetter Schweiz</button>
+      </div>
+      <p class="muted" id="currentHint">Wähle eine Kategorie aus, um die Inhalte anzuzeigen.</p>
+    <section id="news" aria-labelledby="chooseNews" hidden>
       <div class="news" id="newsList">
         <p class="muted">
           News werden geladen ...
@@ -185,16 +185,14 @@ body.viewer-open{overflow:hidden}
       </div>
       <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
     </section>
-    <section class="panel" id="meldungen">
-      <h2>Ereignisse und Meldungen</h2>
+    <section id="meldungen" aria-labelledby="chooseFeed" hidden>
       <div id="externalNews" hidden></div>
       <p class="muted" id="feedUnavailable">Externe Meldungen sind derzeit nicht aktiviert oder nicht verfügbar.</p>
     </section>
 
-    <section class="panel" id="wetter" aria-label="Wetter Schweiz">
+    <section id="wetter" aria-labelledby="chooseWeather" hidden>
       <div id="wxContent" hidden>
       <div class="wx-head">
-        <h2 id="wxHeading">Wetter Schweiz</h2>
         <label>Ort auswählen
           <select id="wxPlace" aria-controls="wxResult"></select>
         </label>
@@ -204,10 +202,10 @@ body.viewer-open{overflow:hidden}
         · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
       </div>
-      <div id="wxUnavailable"><h2>Wetter Schweiz</h2><p class="muted">Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p></div>
+      <div id="wxUnavailable"><p class="muted">Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p></div>
     </section>
 
-    </div>
+    </section>
 
     <section class="panel" id="bilder">
       <h2>Bildergalerie</h2>
@@ -293,43 +291,58 @@ body.viewer-open{overflow:hidden}
     const menu = document.getElementById("updates");
     const toggle = menu.querySelector("summary");
     const list = menu.querySelector("div");
-    const bar = document.getElementById("currentNav");
-    const links = Array.from(bar.querySelectorAll("a"));
-    const panels = links.map(link => document.getElementById(link.hash.slice(1)));
-    const allLinks = [...links, ...list.querySelectorAll("a")];
-    let active = "", pending = false;
-    function highlight() {
-      pending = false;
-      const edge = window.innerHeight <= 340 ? 24 : bar.getBoundingClientRect().bottom + 24;
-      let id = panels[0].id;
-      for (const panel of panels) {
-        if (panel.getBoundingClientRect().top <= edge) id = panel.id;
-      }
-      if (id === active) return;
-      active = id;
-      for (const link of allLinks) {
-        if (link.hash === "#" + id) link.setAttribute("aria-current", "location");
+    const area = document.getElementById("currentArea");
+    const hint = document.getElementById("currentHint");
+    const buttons = Array.from(document.querySelectorAll("#currentNav button"));
+    const links = Array.from(list.querySelectorAll("a"));
+    const categories = buttons.map(button => button.getAttribute("aria-controls"));
+    let selected = "";
+    function choose(id) {
+      selected = categories.includes(id) ? id : "";
+      hint.hidden = Boolean(selected);
+      buttons.forEach((button, i) => {
+        const active = categories[i] === selected;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+        button.setAttribute("aria-expanded", String(active));
+        document.getElementById(categories[i]).hidden = !active;
+      });
+      for (const link of links) {
+        if (link.hash === "#" + selected) link.setAttribute("aria-current","location");
         else link.removeAttribute("aria-current");
       }
     }
-    function schedule() {
-      if (!pending) {
-        pending = true;
-        requestAnimationFrame(highlight);
-      }
+    function followHash() {
+      const id = location.hash.slice(1);
+      if (categories.includes(id) || id === "currentArea") {
+        choose(id);
+        area.scrollIntoView({block:"start"});
+      } else if (!id) choose("");
     }
-    function measure() {
-      bar.parentElement.style.setProperty("--navHeight", bar.offsetHeight + "px");
-      schedule();
+    buttons.forEach((button, i) => {
+      button.addEventListener("click", () => {
+        choose(selected === categories[i] ? "" : categories[i]);
+        if (location.protocol !== "file:") {
+          try { history.replaceState(history.state, "", "#" + (selected || "currentArea")); }
+          catch { /* Die Auswahl funktioniert auch ohne URL-Änderung. */ }
+        }
+      });
+    });
+    for (const link of links) {
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        const id = link.hash.slice(1);
+        choose(id);
+        menu.open = false;
+        buttons[categories.indexOf(id)].focus({preventScroll:true});
+        if (location.hash === link.hash) {
+          event.preventDefault();
+          area.scrollIntoView({block:"start"});
+        }
+      });
     }
-    measure();
-    window.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", measure);
-    if ("ResizeObserver" in window) {
-      const observer = new ResizeObserver(measure);
-      observer.observe(bar);
-      panels.forEach(panel => observer.observe(panel));
-    }
+    window.addEventListener("hashchange", followHash);
+    followHash();
     function position() {
       if (!menu.open) return;
       const left = menu.getBoundingClientRect().left;
