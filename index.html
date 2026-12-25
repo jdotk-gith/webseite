@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.6">
+<html lang="de-CH" data-version="2.7">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -161,7 +161,7 @@ body.viewer-open{overflow:hidden}
       </p>
     </section>
 
-    <section class="panel" id="news" hidden>
+    <section class="panel" id="news">
       <h2>Eigene News</h2>
 
       <div class="news" id="newsList">
@@ -171,13 +171,13 @@ body.viewer-open{overflow:hidden}
       </div>
       <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
     </section>
-    <section class="panel" id="meldungen" hidden>
+    <section class="panel" id="meldungen">
       <h2>Ereignisse und Meldungen</h2>
       <div id="externalNews" hidden></div>
       <p class="muted" id="feedUnavailable">Externe Meldungen sind derzeit nicht aktiviert oder nicht verfügbar.</p>
     </section>
 
-    <section class="panel" id="wetter" hidden aria-label="Wetter Schweiz">
+    <section class="panel" id="wetter" aria-label="Wetter Schweiz">
       <div id="wxContent" hidden>
       <div class="wx-head">
         <h2 id="wxHeading">Wetter Schweiz</h2>
@@ -190,7 +190,7 @@ body.viewer-open{overflow:hidden}
         · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
       </div>
-      <p class="muted" id="wxUnavailable">Wetter Schweiz: Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p>
+      <div id="wxUnavailable"><h2>Wetter Schweiz</h2><p class="muted">Wetterdaten sind derzeit nicht aktiviert oder nicht verfügbar.</p></div>
     </section>
 
     <section class="panel" id="bilder">
@@ -277,26 +277,14 @@ body.viewer-open{overflow:hidden}
     const menu = document.getElementById("updates");
     const toggle = menu.querySelector("summary");
     const list = menu.querySelector("div");
-    const sections = ["news", "meldungen", "wetter"];
-    function showSection(scroll = false) {
-      const target = location.hash.slice(1);
-      for (const id of sections) {
-        document.getElementById(id).hidden = id !== target;
-      }
+    function markCurrentLink() {
       for (const link of list.querySelectorAll("a")) {
         if (link.hash === location.hash) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      if (scroll && sections.includes(target)) {
-        document.getElementById(target).scrollIntoView();
-      }
     }
-    window.addEventListener("hashchange", () => showSection(true));
-    list.addEventListener("click", event => {
-      const link = event.target.closest("a");
-      if (link && link.hash === location.hash) showSection(true);
-    });
-    showSection(true);
+    window.addEventListener("hashchange", markCurrentLink);
+    markCurrentLink();
     function position() {
       if (!menu.open) return;
       const left = menu.getBoundingClientRect().left;
