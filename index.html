@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.5">
+<html lang="de-CH" data-version="3.6">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -139,7 +139,7 @@ body.viewer-open{overflow:hidden}
 #mkBody button{font:inherit;font-weight:650;background:var(--blue);color:white;cursor:pointer;padding:10px 16px;border:0;border-radius:10px}
 .mkGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr));gap:14px;margin:16px 0}
 .mkCard,.mkCalc,.mkWidget{min-width:0;padding:18px;border:1px solid var(--border);background:#f8fafe;border-radius:14px;margin:0}
-.mkWidget,.mkCalc{margin:16px 0}.mkWidget iframe{border:none;width:100%;display:block;background:white}
+.mkWidget,.mkCalc{margin:16px 0}.mkWidget .tradingview-widget-container{width:100%;min-width:0}.mkWidget .tradingview-widget-copyright{font-size:13px;text-align:center}.mkWidget iframe{border:none;width:100%;display:block;background:white}
 .mkCard h4,.mkCalc h3{margin:4px 0 8px;color:var(--navy)}.mkCard strong,.mkCalc output{display:block;font-size:1.23rem;color:var(--navy);font-weight:750;font-variant-numeric:tabular-nums}
 .mkCalc output{margin-top:15px}.mkCard svg{width:100%;height:34px;margin-top:10px}
 #boerse small,#mkStamp{color:#506580;font-size:13px;display:block}
@@ -299,7 +299,7 @@ body.viewer-open{overflow:hidden}
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
-        <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Erst nach Klick auf «TradingView laden» stellt dein Browser eine Verbindung zu TradingView her. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
+        <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
         <p>Die Meldungen ersetzen keine amtlichen Warnungen.
         Bei Fragen findest du die Angaben unter <a href="#kontakt">Kontakt</a>.</p>
       </details>
@@ -535,18 +535,48 @@ function startMarkets(fs,db){
    add(main,"p","SIX · Tagesschlusskurse. Andere Märkte können verzögert sein. Verfügbarkeit und Datenstand gemäss TradingView.","muted");
    const host=add(main,"div","","mkWidget");
    if(!consent){
-     add(host,"p","Beim Laden erhält TradingView deine IP-Adresse und Browserdaten.");
+     add(host,"p","Beim Laden wird ein externes Skript von TradingView auf dieser Seite ausgeführt. TradingView erhält deine IP-Adresse und Browserdaten.");
      button(host,"TradingView laden",()=>{consent=true;render()});
    }else{
-     const f=add(host,"iframe");f.title=marketGroups[group]+" von TradingView";
-     f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
-     f.referrerPolicy="no-referrer";f.height="515";
-     const opts={colorTheme:"light",dateRange:"3M",showChart:true,locale:"de",width:"100%",height:465,
-       tabs:[{title:marketGroups[group],symbols:chosen.map(([s,d])=>({s,d}))}]};
-     f.srcdoc='<!doctype html><html lang="de"><meta charset="utf-8"><style>body{margin:0;font:13px system-ui}a{color:#2563eb}</style><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/markets/?utm_source=www.tradingview.com&amp;utm_medium=widget_new&amp;utm_campaign=market-overview" rel="noopener nofollow" target="_blank"><span class="blue-text">World markets</span></a><span class="trademark"> by TradingView</span></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>'+JSON.stringify(opts)+'<\/script></div></html>';
+     // TradingView erzeugt den eigenen Frame. Keine zusätzliche srcdoc-Sandbox.
+     const box=add(host,"div","","tradingview-widget-container");
+     add(box,"div","","tradingview-widget-container__widget");
+     const credit=add(box,"div","","tradingview-widget-copyright");
+     const attribution=add(credit,"a");
+     attribution.href="https://www.tradingview.com/markets/?utm_source=www.tradingview.com&utm_medium=widget_new&utm_campaign=market-overview";
+     attribution.target="_blank";
+     attribution.rel="noopener nofollow";
+     add(attribution,"span","World markets","blue-text");
+     add(credit,"span"," by TradingView","trademark");
+     const note=add(host,"p","Falls keine Kurse erscheinen, öffne die Einzelkurse unten.","muted");
+     note.setAttribute("role","status");
+     const script=document.createElement("script");
+     script.type="text/javascript";
+     script.async=true;
+     script.src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";
+     script.textContent=JSON.stringify({
+       title:marketGroups[group],colorTheme:"light",dateRange:"3M",showChart:true,
+       locale:"de",width:"100%",height:Math.max(520,265+chosen.length*40),
+       showSymbolLogo:true,isTransparent:false,
+       tabs:[{title:marketGroups[group],symbols:chosen.map(([s,d])=>({s,d}))}]
+     });
+     function failed(){
+       if(!host.isConnected)return;
+       box.hidden=true;
+       note.textContent="TradingView konnte nicht geladen werden. Die Einzelkurse sind unten verlinkt.";
+       links.open=true;
+     }
+     script.onerror=failed;
+     script.onload=()=>{
+       const frame=box.querySelector("iframe");
+       if(frame)frame.title=marketGroups[group]+" von TradingView";
+     };
+     box.append(script);
+     setTimeout(()=>{if(host.isConnected&&!box.querySelector("iframe"))failed()},12000);
      button(host,"Widget schliessen",()=>{consent=false;render()});
    }
    const links=add(main,"details");add(links,"summary","Einzelkurse direkt bei TradingView öffnen");
+   links.open=consent;
    const groupLinks=add(links,"div","","mkLinks");
    for(const [s,d] of chosen)link(groupLinks,"https://www.tradingview.com/symbols/"+s.replace(":","-")+"/",d);
    if(stock)calculator(true);
