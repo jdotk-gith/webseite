@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9">
+<html lang="de-CH" data-version="3.9.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -559,13 +559,13 @@ function startMarkets(fs,db){
    return number(n);
  }
  function metalControls(names,refreshPrices){
+   const calc=add(main,"div","","mkCalc");
    const bar=add(main,"div","","metalBar");
    const preset=add(add(bar,"label","Gewicht für alle Kurse"),"select");
    preset.replaceChildren(...presets.map(g=>new Option(weightName(g),String(g))));
    preset.value=String(grams);
    add(bar,"small","1 Feinunze = 31.1034768 g");
    preset.onchange=()=>{grams=Number(preset.value);refreshPrices()};
-   const calc=add(main,"div","","mkCalc");
    add(calc,"h3","Edelmetallrechner");
    const row=add(calc,"div","","metalInputs");
    const state=savedForms.metals??={symbol:names[0],amount:"1",unit:"oz",code:currency};
