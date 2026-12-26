@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.1">
+<html lang="de-CH" data-version="3.9.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -169,6 +169,9 @@ body.viewer-open{overflow:hidden}
 #boerse input:focus-visible,#boerse select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 @media(max-width:880px){.metalInputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.metalInputs{grid-template-columns:minmax(0,1fr)}.metalBar label{max-width:none}.metalBar small{padding:0}.mkCalc,.mkCard{padding:14px}.metalValue{padding:11px}}
+#newsResults details summary{cursor:pointer;color:#174ea6;font-weight:700}
+#newsResults details div{padding-top:.55rem}
+#newsResults details a{overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -1211,12 +1214,39 @@ function startMarkets(fs,db){
       }
 
       function selectItems(items, pinned, limit) {
-        const mixed = items.some(x => x.source !== "USGS");
-        const ordered = items.sort((a, b) =>
-          Number(pinned.has(b.url)) - Number(pinned.has(a.url)) || b.time - a.time);
-        let quakes = 0;
-        return ordered.filter(x => !mixed || x.source !== "USGS" || ++quakes <= 2)
-          .slice(0, limit);
+        const seen=new Set(), groups=new Map(), cards=[];
+        const ordered=items.slice().sort((a,b)=>
+          Number(pinned.has(b.url))-Number(pinned.has(a.url)) || b.time-a.time);
+        for(const x of ordered){
+          const url=new URL(x.url);
+          url.hash="";
+          if(seen.has(url.href)) continue;
+          seen.add(url.href);
+          const key=JSON.stringify([x.category,x.title.trim().toLowerCase()]);
+          if(x.source==="Bund" && groups.has(key)){
+            groups.get(key).related.push(x);
+            continue;
+          }
+          const card={...x,related:[]};
+          if(x.source==="Bund") groups.set(key,card);
+          cards.push(card);
+        }
+        const mixed=cards.some(x=>x.source!=="USGS");
+        const first=[],rest=[],topics=new Set();
+        let quakes=0;
+        for(const x of cards){
+          const fixed=pinned.has(x.url);
+          if(mixed && x.source==="USGS" && ++quakes>2 && !fixed) continue;
+          const category=x.category==="Zürich"?"Schweiz":x.category;
+          (fixed || !topics.has(category) ? first : rest).push(x);
+          topics.add(category);
+        }
+        return first.concat(rest).slice(0,limit);
+      }
+
+      function published(x){
+        return x.source==="Bund" && x.time%86400000===0
+          ? date(x.time).split(",")[0] : date(x.time);
       }
 
       function link(card, href, label) {
@@ -1379,16 +1409,30 @@ function startMarkets(fs,db){
               : (topic === "Schweiz" && place.value
                 ? "Für " + weatherCities[place.value] + " liegen derzeit keine passenden Meldungen vor."
                 : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
+            if(!shown.length && topic && topic!=="Schweiz"){
+              const query=encodeURIComponent(topic+" Schweiz when:7d");
+              link(add(info,"span"," "),"https://news.google.com/search?q="+query+"&hl=de&gl=CH&ceid=CH:de",
+                "Extern bei Google News nach "+topic+" suchen");
+            }
             grid.replaceChildren();
             for (const x of shown) {
               const card = add(grid, "article", "");
               add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + (x.category==="Zürich"?"Schweiz":x.category)).className = badges[x.category] || "";
               add(card, "h4", displayTitle(x));
               if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
-              add(card, "time", date(x.time)).dateTime = new Date(x.time).toISOString();
+              add(card, "time", published(x)).dateTime = new Date(x.time).toISOString();
               const links = add(card, "div", "");
               links.className = "sources";
-              link(links, x.url, labels[x.source]);
+              if(!x.related.length) link(links,x.url,labels[x.source]);
+              else {
+                const group=[x,...x.related];
+                const list=add(links,"details","");
+                add(list,"summary",group.length+" Meldungen · News Service Bund");
+                group.forEach((item,i)=>{
+                  const row=add(list,"div","");
+                  link(row,item.url,(pinned.has(item.url)?"Angeheftet · ":"")+"Meldung "+(i+1)+" · "+published(item));
+                });
+              }
             }
         }
         render();
