@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH">
+<html lang="de-CH" data-version="2.6">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1564,6 +1564,7 @@ button:disabled {
 function externalNews(fs,db,admin) {
   const root=document.getElementById("externalNews");
   const ref=fs.doc(db,"newsConfig","public");
+  const newsNames={ASTRA:"ASTRA · Unterwegs",BACS:"BACS · Im Fokus"};
   const labels={Bund:"News Service Bund",USGS:"USGS",Wetter:"Open-Meteo"};
   const categories=["Schweiz","International","Wirtschaft","Technologie","Wissenschaft","Wetter","Verkehr","Cybersicherheit"];
   const date=t=>t?new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"medium",timeStyle:"short"}):"noch nie";
@@ -1598,7 +1599,7 @@ function externalNews(fs,db,admin) {
       add(root,"h4","Quellen");
       for (const [key,name] of Object.entries(labels))
         checks[key]=check(root,name,c[key]);
-      add(root,"p","Open-Meteo nur für nicht kommerzielle Nutzung aktivieren. Beim Bund werden nur eigene Themenangaben und Links angezeigt.");
+      add(root,"p","Open-Meteo nur für nicht kommerzielle Nutzung aktivieren. Bund umfasst auch den ASTRA-Blog für Verkehr und BACS für Cybersicherheit, wenn die jeweilige Rubrik aktiv ist. Angezeigt werden eigene Themenangaben und Links.");
       add(root,"h4","Rubriken");
       const swiss=check(root,"Schweiz",c.categories.includes("Schweiz"));
       const details=add(root,"details");
@@ -1705,22 +1706,22 @@ function externalNews(fs,db,admin) {
         const items=data.items.filter(x=>{
           const u=new URL(x.url);
           return u.protocol==="https:" && !u.username && !u.password && !u.port &&
-            (x.source==="Bund" && u.hostname.endsWith(".admin.ch") ||
+            (x.source==="ASTRA" && u.hostname==="blog.astra.admin.ch" || x.source==="BACS" && u.hostname==="www.bacs.admin.ch" || x.source==="Bund" && u.hostname.endsWith(".admin.ch") ||
              x.source==="Wetter" && u.hostname==="open-meteo.com" ||
              x.source==="USGS" && u.hostname==="earthquake.usgs.gov") &&
             Date.now()-data.status[x.source]<21600000 &&
             Date.now()-x.time<(x.source==="Wetter"?7200000:x.source==="USGS"?86400000:604800000);
         });
-        const shown=admin?items:items.filter(x=>c[x.source] && c.categories.includes(x.category) && !hidden.has(x.url))
+        const shown=admin?items:items.filter(x=>c[Object.hasOwn(newsNames,x.source)?"Bund":x.source] && c.categories.includes(x.category) && !hidden.has(x.url))
           .sort((a,b)=>Number(pinned.has(b.url))-Number(pinned.has(a.url)) || b.time-a.time).slice(0,c.limit);
         info.textContent=(shown.length?"Letzte Prüfung "+date(data.checked):"Keine aktuellen Meldungen.")+" · Schweizer Zeit";
         grid.replaceChildren();
         if(admin) {
           const expected=Object.keys(labels).filter(k=>c[k]).join();
-          if(c.enabled && typeof data.key==="string" && data.key!==expected)
+          if(c.enabled && typeof data.key==="string" && data.key.split(",").filter(n=>!Object.hasOwn(newsNames,n)).join()!==expected)
             add(grid,"p","Die Quellen beim letzten Worker-Abruf ("+(data.key||"keine")+") weichen von den gespeicherten Quellen ("+expected+") ab. Nach dem nächsten Abruf erneut prüfen.");
-          for(const [key,t] of Object.entries(data.status)) add(grid,"p",labels[key]+" · letzter Erfolg "+date(t));
-          if(data.errors.length) add(grid,"p","Letzte Abruffehler · "+data.errors.map(e=>labels[e.name]+" "+date(e.time)).join(" / "));
+          for(const [key,t] of Object.entries(data.status)) add(grid,"p",(newsNames[key]||labels[key]||key)+" · letzter Erfolg "+(t?date(t):"noch nie"));
+          if(data.errors.length) add(grid,"p","Letzte Abruffehler · "+data.errors.map(e=>(newsNames[e.name]||labels[e.name]||e.name)+" "+date(e.time)+" "+(e.code||"")).join(" / "));
           for(const set of [hidden,pinned]) for(const url of set)
             if(!data.items.some(x=>x.url===url)) set.delete(url);
         }
@@ -1728,10 +1729,10 @@ function externalNews(fs,db,admin) {
           const card=add(grid,"article");
           add(card,"small",(pinned.has(x.url)?"Angeheftet · ":"")+(x.category==="Zürich"?"Schweiz · Zürich":x.category));
           add(card,"h3",x.title);
-          add(card,"time",date(x.time)).dateTime=new Date(x.time).toISOString();
+          add(card,"time",newsNames[x.source]?date(x.time).split(",")[0]:date(x.time)).dateTime=new Date(x.time).toISOString();
           const link=(href,title)=>Object.assign(add(add(card,"p"),"a",title),{
             href,target:"_blank",rel:"noopener noreferrer",referrerPolicy:"no-referrer"});
-          link(x.url,labels[x.source]+" ↗");
+          link(x.url,(newsNames[x.source]||labels[x.source])+" ↗");
           if(x.source==="Wetter") link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0 · Modellwerte, Wind gerundet");
           if(admin) {
             const hide=check(card,"Ausblenden",hidden.has(x.url));
