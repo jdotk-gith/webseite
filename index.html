@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.2">
+<html lang="de-CH" data-version="3.9.3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1154,7 +1154,7 @@ function startMarkets(fs,db){
     function externalNews(fs, db) {
       const root = document.getElementById("externalNews");
       const labels = {
-        Bund: "News Service Bund",
+        Bund: "News Service Bund", ASTRA:"ASTRA · Unterwegs", BACS:"BACS · Im Fokus",
         USGS: "USGS",
         Wetter: "Open-Meteo"
       };
@@ -1222,13 +1222,13 @@ function startMarkets(fs,db){
           url.hash="";
           if(seen.has(url.href)) continue;
           seen.add(url.href);
-          const key=JSON.stringify([x.category,x.title.trim().toLowerCase()]);
-          if(x.source==="Bund" && groups.has(key)){
+          const key=JSON.stringify([x.source,x.category,x.title.trim().toLowerCase()]);
+          if(["Bund","BACS","ASTRA"].includes(x.source) && groups.has(key)){
             groups.get(key).related.push(x);
             continue;
           }
           const card={...x,related:[]};
-          if(x.source==="Bund") groups.set(key,card);
+          if(["Bund","BACS","ASTRA"].includes(x.source)) groups.set(key,card);
           cards.push(card);
         }
         const mixed=cards.some(x=>x.source!=="USGS");
@@ -1245,7 +1245,7 @@ function startMarkets(fs,db){
       }
 
       function published(x){
-        return x.source==="Bund" && x.time%86400000===0
+        return ["Bund","BACS","ASTRA"].includes(x.source) && x.time%86400000===0
           ? date(x.time).split(",")[0] : date(x.time);
       }
 
@@ -1259,7 +1259,7 @@ function startMarkets(fs,db){
 
       function allowed(item, data, config, hidden) {
         if (!item || !Object.hasOwn(labels, item.source) ||
-            config[item.source] !== true || hidden.has(item.url) ||
+            config[["ASTRA","BACS"].includes(item.source)?"Bund":item.source] !== true || hidden.has(item.url) ||
             !config.categories.includes(item.category) ||
             typeof item.title !== "string" || !Number.isFinite(item.time)) return false;
         const last = data.status?.[item.source];
@@ -1270,6 +1270,8 @@ function startMarkets(fs,db){
         try {
           const u = new URL(item.url);
           return u.protocol === "https:" && !u.username && !u.password && !u.port && (
+            (item.source==="ASTRA" && u.hostname==="blog.astra.admin.ch" && item.category==="Verkehr") ||
+            (item.source==="BACS" && u.hostname==="www.bacs.admin.ch" && item.category==="Cybersicherheit") ||
             (item.source === "Bund" && u.hostname.endsWith(".admin.ch")) ||
             (item.source === "Wetter" && u.hostname === "open-meteo.com") ||
             (item.source === "USGS" && u.hostname === "earthquake.usgs.gov")
@@ -1409,7 +1411,13 @@ function startMarkets(fs,db){
               : (topic === "Schweiz" && place.value
                 ? "Für " + weatherCities[place.value] + " liegen derzeit keine passenden Meldungen vor."
                 : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
-            if(!shown.length && topic && topic!=="Schweiz"){
+            const official=new Map([
+              ["Verkehr",["https://blog.astra.admin.ch/","ASTRA · Beiträge zum Strassenverkehr"]],
+              ["Cybersicherheit",["https://www.bacs.admin.ch/de/im-fokus","BACS · Im Fokus"]],
+              ["Wetter",["https://www.meteoschweiz.admin.ch/","MeteoSchweiz · Wetter und Warnungen"]]
+            ]).get(topic);
+            if(official)link(add(info,"span"," · "),official[0],official[1]);
+            if(!shown.length && topic && topic!=="Schweiz" && !official){
               const query=encodeURIComponent(topic+" Schweiz when:7d");
               link(add(info,"span"," "),"https://news.google.com/search?q="+query+"&hl=de&gl=CH&ceid=CH:de",
                 "Extern bei Google News nach "+topic+" suchen");
@@ -1427,7 +1435,7 @@ function startMarkets(fs,db){
               else {
                 const group=[x,...x.related];
                 const list=add(links,"details","");
-                add(list,"summary",group.length+" Meldungen · News Service Bund");
+                add(list,"summary",group.length+" Meldungen · "+labels[x.source]);
                 group.forEach((item,i)=>{
                   const row=add(list,"div","");
                   link(row,item.url,(pinned.has(item.url)?"Angeheftet · ":"")+"Meldung "+(i+1)+" · "+published(item));
