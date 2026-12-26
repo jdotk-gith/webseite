@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.7">
+<html lang="de-CH" data-version="3.8">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,6 +153,12 @@ body.viewer-open{overflow:hidden}
 .mkLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:8px}
 .mkLinks a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:7px;text-align:center;text-decoration:none;font-size:14px;font-weight:650;color:#174e9d;background:#eff5ff;border:1px solid var(--border);border-radius:10px}
 .mkLinks a:hover{background:#dfebff;text-decoration:underline}
+.mkTiming{border:1px solid var(--border);background:#f8fafe;border-radius:14px;padding:16px 18px;margin:14px 0;font-size:14px}
+.mkTiming h3{margin:0 0 8px;color:var(--navy);font-size:17px}
+.mkTiming p{margin:5px 0}.mkTiming details{margin:10px 0}
+.mkSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin-top:10px}
+.mkSources a{display:block;background:white;border:1px solid var(--border);border-radius:9px;text-decoration:none;font-weight:700;text-align:center;padding:10px;color:#174e9d}
+.mkSources a:hover{background:#eff5ff}.mkSources small{font-weight:400}
 </style>
 </head>
 
@@ -305,7 +311,7 @@ body.viewer-open{overflow:hidden}
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
-        <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
+        <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Kurslinks öffnen SIX, Investing.com oder TradingView in einem neuen Tab. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
         <p>Die Meldungen ersetzen keine amtlichen Warnungen.
         Bei Fragen findest du die Angaben unter <a href="#kontakt">Kontakt</a>.</p>
       </details>
@@ -535,18 +541,65 @@ function startMarkets(fs,db){
    if(x.time)add(card,"small","Stand "+date(x.time));
    chart(card,x.history);
  }
+ // Die gespeicherten IDs aus Administration 2.5 bleiben gültig.
+ const currentSymbols={"SIX:SPI":"SIX:SXGE","SIX:ROG":"SIX:ROP"};
+ const sixBase="https://www.six-group.com/de/market-data/";
+ const sixShare=s=>sixBase+"shares/share-explorer/share-details."+s+"CHF4.html";
+ const marketDetails={
+   "SIX:NESN":sixShare("CH0038863350"),
+   "SIX:NOVN":sixShare("CH0012005267"),
+   "SIX:ROP":sixShare("CH1499059983"),
+   "SIX:SMI":sixBase+"indices/switzerland/equity/smi.html",
+   "SIX:SXGE":sixBase+"indices/switzerland/equity/spi.html",
+   "XETR:SIE":"equities/siemens",
+   "NASDAQ:AAPL":"equities/apple-computer-inc",
+   "NASDAQ:MSFT":"equities/microsoft-corp",
+   "NASDAQ:NVDA":"equities/nvidia-corp",
+   "NASDAQ:NDX":"indices/nq-100",
+   "NASDAQ:IXIC":"indices/nasdaq-composite",
+   "SP:SPX":"indices/us-spx-500",
+   "DJ:DJI":"indices/us-30",
+   "XETR:DAX":"indices/germany-30",
+   "TVC:SX5E":"indices/eu-stoxx50",
+   "TVC:UKX":"indices/uk-100",
+   "TVC:NI225":"indices/japan-ni225",
+   "TVC:HSI":"indices/hang-sen-40"
+ };
+ function marketTiming(stock,chosen,shown){
+   const panel=add(main,"section","","mkTiming");
+   add(panel,"h3","Kursstand prüfen");
+   const end=shown.filter(([id])=>/^(SIX|XETR):/.test(id)).map(([,d])=>d);
+   const delayed=stock?shown.filter(([id])=>id.startsWith("NASDAQ:")).map(([,d])=>d):[];
+   if(end.length)add(panel,"p","E · Tagesschlusskurs für "+end.join(", ")+".");
+   if(delayed.length)add(panel,"p","D · Zeitverzögerte Kurse für "+delayed.join(", ")+".");
+   add(panel,"p","Das Widget liefert dieser Seite keinen genauen Kurszeitpunkt. Datum oder Uhrzeit findest du je nach Verfügbarkeit bei der jeweiligen Quelle.","muted");
+   if(!stock && chosen.some(([s])=>!s.startsWith("SIX:"))){
+     const p=add(panel,"p");
+     link(p,"https://de.investing.com/indices/major-indices","Internationale Indizes mit Zeitangabe");
+     p.append(" · Spalte «Zeit» bei Investing.com");
+   }
+   const more=add(panel,"details");
+   add(more,"summary",stock?"Kursquellen für einzelne Titel":"Kursquellen für einzelne Indizes");
+   const grid=add(more,"div","","mkSources");
+   for(const [id,name] of chosen){
+     const url=marketDetails[id];if(!url)continue;
+     const swiss=id.startsWith("SIX:");
+     const a=link(grid,swiss?url:"https://de.investing.com/"+url,name);
+     add(a,"small",swiss?"SIX":"Investing.com");
+   }
+   add(panel,"small","Externe Seiten zeigen ihren eigenen Datenstand. Vergleichswerte können abgeleitet sein und von TradingView abweichen. Es gilt die Zeitangabe des jeweiligen Anbieters.");
+ }
  let allIndices=false;
  function widget(){
    const stock=group==="stocks";
-   // Administration 2.5 speichert SIX:SPI. Nur für die Anzeige auf SXGE abbilden.
    const chosen=Object.entries(marketSymbols[group])
-     .filter(([s])=>cfg.symbols.includes(s)||(s==="SIX:SPI"&&cfg.symbols.includes("SIX:SXGE")))
-     .map(([s,d])=>[s==="SIX:SPI"?"SIX:SXGE":s,d]);
+     .filter(([s])=>cfg.symbols.includes(s)||cfg.symbols.includes(currentSymbols[s]||s))
+     .map(([s,d])=>[currentSymbols[s]||s,s==="SIX:ROG"?"Roche PS":d]);
    const core=chosen.filter(([s])=>["SIX:SMI","SIX:SXGE","XETR:DAX"].includes(s));
    const compact=!stock&&core.length>0&&core.length<chosen.length;
    const shown=compact&&!allIndices?core:chosen;
    add(main,"p",stock?"Originalwährung der Börse · Umrechnung im Rechner unten.":"Indexstände in Punkten · unabhängig von der Hauptwährung.");
-   add(main,"p","SIX und Xetra · Tagesschlusskurse. Andere Märkte können verzögert sein. Verfügbarkeit und Datenstand gemäss TradingView.","muted");
+   marketTiming(stock,chosen,shown);
    if(compact){
      const line=add(main,"div","","mkToggle");
      const label=add(line,"label");
@@ -644,10 +697,10 @@ function startMarkets(fs,db){
      else {
        const p=add(stamp,"p","Eigene Umrechnung auf Basis der ");
        link(p,"https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.de.html","EZB-Referenzkurse");
-       p.append(" · Tagesstand "+feeds.fx.date.split("-").reverse().join(".")+(errors.includes("fx")?" · letzter Abruf fehlgeschlagen":""));
+       p.append((group==="stocks"?" · Wechselkursdatum ":" · Tagesstand ")+feeds.fx.date.split("-").reverse().join(".")+(errors.includes("fx")?" · letzter Abruf fehlgeschlagen":""));
      }
    }
-   add(stamp,"p","Schweizer Zeit · Kurse können verzögert sein. Nur zur Information, keine Anlageberatung oder Transaktionskurse.");
+   add(stamp,"p",(["stocks","indices"].includes(group)?"":"Zeitangaben auf dieser Seite in Schweizer Zeit · ")+"Kurse können verzögert sein. Nur zur Information, keine Anlageberatung oder Transaktionskurse.");
  }
  function stop(){
    clearInterval(timer);ctrl?.abort();ctrl=null;main.replaceChildren();stamp.replaceChildren();data=null;
