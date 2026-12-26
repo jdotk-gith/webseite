@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.8">
+<html lang="de-CH" data-version="3.9">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -159,6 +159,16 @@ body.viewer-open{overflow:hidden}
 .mkSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin-top:10px}
 .mkSources a{display:block;background:white;border:1px solid var(--border);border-radius:9px;text-decoration:none;font-weight:700;text-align:center;padding:10px;color:#174e9d}
 .mkSources a:hover{background:#eff5ff}.mkSources small{font-weight:400}
+.metalBar{display:flex;align-items:end;gap:8px 18px;flex-wrap:wrap;margin:18px 0}
+.metalBar label{flex:1 1 220px;max-width:345px}.metalBar small{padding-bottom:10px}
+.metalInputs{display:grid;grid-template-columns:1fr .85fr 1fr 1.5fr;gap:12px;align-items:end}
+.metalValue{padding:13px 16px;margin:16px 0 10px;border-radius:10px;background:#eaf2ff;border-left:4px solid #2563eb}
+.metalValue output{margin:0;color:#123e89;font-size:clamp(20px,3vw,26px)}
+.mkCard{display:flex;flex-direction:column;gap:3px}.mkCard svg{height:42px;padding-top:6px;margin-top:auto}
+.mkFlat{color:#526682;font-size:14px;font-weight:650}
+#boerse input:focus-visible,#boerse select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(max-width:880px){.metalInputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.metalInputs{grid-template-columns:minmax(0,1fr)}.metalBar label{max-width:none}.metalBar small{padding:0}.mkCalc,.mkCard{padding:14px}.metalValue{padding:11px}}
 </style>
 </head>
 
@@ -474,10 +484,17 @@ const marketDefaults={enabled:false,indices:true,stocks:true,crypto:true,metals:
 const currencyName=new Intl.DisplayNames(["de-CH"],{type:"currency"});
 const currencyText=c=>c+" · "+currencyName.of(c);
 
+const zurichClock=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function swissDate(t){
+ const d=new Date(t);
+ if(!Number.isFinite(d.getTime()))return "unbekannt";
+ const v=Object.fromEntries(zurichClock.formatToParts(d).map(p=>[p.type,p.value]));
+ return v.day+"."+v.month+"."+v.year+", "+v.hour+":"+v.minute+" Uhr";
+}
 function startMarkets(fs,db){
  const box=$("boerse"),nav=$("mkNav"),main=$("mkBody"),selector=$("mkSelect"),tabs=$("mkTabs"),stamp=$("mkStamp");
  let cfg,group="",currency,data,timer,ctrl,consent=false;
- const date=t=>new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"short",timeStyle:"short"});
+ const date=swissDate;
  const add=(parent,tag,label="",cls="")=>{
    const el=document.createElement(tag);el.textContent=label;el.className=cls;parent.append(el);return el;
  };
@@ -511,34 +528,116 @@ function startMarkets(fs,db){
    swap.setAttribute("aria-label","Währungen vertauschen");
    const to=add(add(row,"label","Nach"),"select");
    options(from,(stock?["USD","EUR"]:["EUR","USD"]).find(x=>cfg.codes.includes(x)&&x!==currency)||cfg.codes.find(x=>x!==currency)||currency);
-   options(to,currency);
+   const state=savedForms[group]??={amount:amount.value,from:from.value,to:currency};
+   amount.maxLength=24;amount.value=state.amount;
+   if(cfg.codes.includes(state.from))from.value=state.from;
+   options(to,cfg.codes.includes(state.to)?state.to:currency);
    const out=add(p,"output");out.setAttribute("aria-live","polite");
    function compute(){
-     const raw=amount.value.trim().replace(/['’\s]/g,"").replace(",",".");
-     const n=convert(Number(raw),from.value,to.value);
-     out.textContent=!/^\d+(?:\.\d+)?$/.test(raw)?"Bitte einen gültigen Betrag eingeben.":Number.isFinite(n)?to.value+" "+number(n):"Wechselkurs nicht verfügbar.";
+     Object.assign(state,{amount:amount.value,from:from.value,to:to.value});
+     const raw=decimal(amount.value),n=convert(raw,from.value,to.value);
+     out.textContent=!Number.isFinite(raw)?"Bitte einen gültigen Betrag eingeben.":Number.isFinite(n)?to.value+" "+priceText(n):loading?"Kurse werden geladen …":"Wechselkurs nicht verfügbar.";
    }
-   row.oninput=compute;compute();
+   row.oninput=row.onchange=compute;redraw=compute;
+ }
+ // Eine Feinunze (Troy Ounce) entspricht exakt 31,1034768 Gramm.
+ const ounce=31.1034768;
+ const presets=[1,5,10,20,50,100,250,500,1000,ounce];
+ const weightName=g=>g===ounce?"1 Feinunze":g===1000?"1 kg":g+" g";
+ const units={g:1,kg:1000,oz:ounce};
+ let grams=ounce,redraw=()=>{},loading=false,failedFetch=false;
+ const savedForms={};
+ const positive=n=>Number.isFinite(n)&&n>0;
+ const fresh=f=>f&&Number.isFinite(f.at)&&Date.now()-f.at<=7200000&&f.at<=Date.now()+300000&&Array.isArray(f.rows);
+ function decimal(v){
+   let raw=v.trim().replace(/^[.,]/,"0.");
+   if(!/^(?:\d+|\d{1,3}(?:['’\s]\d{3})+)(?:[.,]\d+)?$/.test(raw))return NaN;
+   return Number(raw.replace(/['’\s]/g,"").replace(",","."));
+ }
+ function priceText(n){
+   if(n>0&&n<0.00000001)return "< 0.00000001";
+   return number(n);
+ }
+ function metalControls(names,refreshPrices){
+   const bar=add(main,"div","","metalBar");
+   const preset=add(add(bar,"label","Gewicht für alle Kurse"),"select");
+   preset.replaceChildren(...presets.map(g=>new Option(weightName(g),String(g))));
+   preset.value=String(grams);
+   add(bar,"small","1 Feinunze = 31.1034768 g");
+   preset.onchange=()=>{grams=Number(preset.value);refreshPrices()};
+   const calc=add(main,"div","","mkCalc");
+   add(calc,"h3","Edelmetallrechner");
+   const row=add(calc,"div","","metalInputs");
+   const state=savedForms.metals??={symbol:names[0],amount:"1",unit:"oz",code:currency};
+   if(!names.includes(state.symbol))state.symbol=names[0];
+   if(!cfg.choice||!cfg.codes.includes(state.code))state.code=currency;
+   const metal=add(add(row,"label","Edelmetall"),"select");
+   metal.replaceChildren(...names.map(k=>new Option(marketSymbols.metals[k],k)));
+   metal.value=state.symbol;
+   const amount=add(add(row,"label","Gewicht"),"input");
+   amount.type="text";amount.inputMode="decimal";amount.value=state.amount;amount.maxLength=24;
+   const unit=add(add(row,"label","Einheit"),"select");
+   unit.replaceChildren(new Option("Gramm","g"),new Option("Kilogramm","kg"),new Option("Feinunzen","oz"));
+   unit.value=state.unit;
+   const code=add(add(row,"label","Währung"),"select");
+   options(code,state.code);code.disabled=!cfg.choice;
+   const result=add(calc,"div","","metalValue");
+   const out=add(result,"output");out.setAttribute("aria-live","polite");
+   const detail=add(result,"small");
+   add(calc,"small","Richtwert für reines Metall. Gebühren, Aufschläge und Steuern sind nicht eingerechnet.");
+   function compute(){
+     Object.assign(state,{symbol:metal.value,amount:amount.value,unit:unit.value,code:code.value});
+     const g=decimal(amount.value)*units[unit.value];
+     const f=data?.feeds?.[metal.value],x=fresh(f)?f.rows[0]:null;
+     detail.textContent="";
+     if(!positive(g)){out.textContent="Bitte ein Gewicht grösser als 0 eingeben.";return}
+     if(!x||!positive(x.usd)){out.textContent=loading?"Kurs wird geladen …":"Für dieses Metall fehlt der Kurs.";return}
+     const price=convert(x.usd*g/ounce,"USD",code.value);
+     if(!positive(price)){out.textContent="Umrechnung nicht verfügbar.";return}
+     out.textContent=code.value+" "+priceText(price);
+     detail.textContent=marketSymbols.metals[metal.value]+" · "+g.toLocaleString("de-CH",{maximumSignificantDigits:12})+" g · Kursstand "+date(x.time);
+   }
+   row.oninput=row.onchange=compute;
+   return compute;
  }
  function chart(p,history){
-   if(!history||history.length<2)return;
-   const values=history.map(x=>x[1]),low=Math.min(...values),high=Math.max(...values);
+   const pts=(Array.isArray(history)?history:[]).filter(v=>Array.isArray(v)&&positive(v[0])&&positive(v[1])).sort((a,b)=>a[0]-b[0]);
+   if(pts.length<2||pts.at(-1)[0]<=pts[0][0])return;
+   const values=pts.map(x=>x[1]),low=Math.min(...values),high=Math.max(...values);
+   const diff=values.at(-1)-values[0],color=diff>0?"#087346":diff<0?"#b1272a":"#64748b";
+   const point=([t,v])=>(3+194*(t-pts[0][0])/(pts.at(-1)[0]-pts[0][0])).toFixed(2)+","+(high===low?18:32-28*(v-low)/(high-low)).toFixed(2);
+   const coords=pts.map(point).join(" ");
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   svg.setAttribute("viewBox","0 0 200 34");svg.setAttribute("role","img");
-   svg.setAttribute("aria-label","USD-Verlauf seit "+date(history[0][0])+" bis "+date(history.at(-1)[0]));
-   const line=document.createElementNS(svg.namespaceURI,"polyline");
-   line.setAttribute("points",values.map((v,i)=>[2+196*(history[i][0]-history[0][0])/(history.at(-1)[0]-history[0][0]),high===low?17:31-28*(v-low)/(high-low)].join(",")).join(" "));
-   line.setAttribute("fill","none");line.setAttribute("stroke","#2563eb");line.setAttribute("stroke-width","2");svg.append(line);p.append(svg);
+   svg.setAttribute("viewBox","0 0 200 38");svg.setAttribute("role","img");
+   const text="USD-Verlauf "+(diff>0?"gestiegen":diff<0?"gefallen":"unverändert")+" · "+date(pts[0][0])+" bis "+date(pts.at(-1)[0]);
+   svg.setAttribute("aria-label",text);
+   function draw(tag,attrs){
+     const e=document.createElementNS(svg.namespaceURI,tag);
+     for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+     svg.append(e);return e;
+   }
+   draw("title",{}).textContent=text;
+   draw("polygon",{points:"3,37 "+coords+" 197,37",fill:color,opacity:"0.08"});
+   draw("polyline",{points:coords,fill:"none",stroke:color,"stroke-width":"2","stroke-linejoin":"round"});
+   draw("circle",{cx:"197",cy:point(pts.at(-1)).split(",")[1],r:"2.7",fill:color});
+   p.append(svg);
  }
  function quote(grid,x){
    const card=add(grid,"article","","mkCard");
-   add(card,"small",x.rank?"#"+x.rank+" · "+x.symbol:x.symbol+" · pro Feinunze");
+   add(card,"small",x.rank?"#"+x.rank+" · "+x.symbol:x.symbol+" · "+weightName(grams));
    add(card,"h4",x.name||marketSymbols.metals[x.symbol]);
-   const price=convert(x.usd,"USD",currency);
-   add(card,"strong",Number.isFinite(price)?currency+" "+number(price):"USD "+number(x.usd));
-   if(currency!=="USD"&&cfg.original&&Number.isFinite(price))add(card,"small","USD "+number(x.usd));
-   if(Number.isFinite(x.change))add(card,"div",(x.change>0?"+":"")+x.change.toFixed(2)+" % · "+(x.rank?"24 h":"ca. 24 h")+" in USD",x.change>0?"mkUp":x.change<0?"mkDown":"");
+   const usd=x.rank?x.usd:x.usd*(grams/ounce);
+   const price=convert(usd,"USD",currency);
+   add(card,"strong",positive(price)?currency+" "+priceText(price):"USD "+priceText(usd));
+   if(currency!=="USD"&&cfg.original&&positive(price))add(card,"small","USD "+priceText(usd));
    if(x.time)add(card,"small","Stand "+date(x.time));
+   const first=x.history?.[0];
+   const range=x.time&&first?(x.time-first[0])/3600000:0;
+   const change=x.rank?x.change:range>=23&&range<=24.1&&positive(first[1])?(x.usd/first[1]-1)*100:null;
+   if(Number.isFinite(change)){
+     const v=Number(change.toFixed(2));
+     add(card,"div",(v>0?"+":"")+v.toFixed(2)+" % · "+(x.rank?"24 h":"ca. 24 h")+" in USD",v>0?"mkUp":v<0?"mkDown":"mkFlat");
+   }else if(!x.rank)add(card,"small","24-h-Vergleich noch nicht verfügbar");
    chart(card,x.history);
  }
  // Die gespeicherten IDs aus Administration 2.5 bleiben gültig.
@@ -658,41 +757,54 @@ function startMarkets(fs,db){
    if(stock)calculator(true);
  }
  function render(){
-   main.replaceChildren();stamp.replaceChildren();
+   main.replaceChildren();stamp.replaceChildren();redraw=()=>{};
    for(const b of tabs.children){
      b.classList.toggle("active",b.value===group);b.setAttribute("aria-pressed",String(b.value===group));
    }
-   const feeds=data?.feeds||{}, errors=data?.errors||[];
    if(group==="indices"||group==="stocks")widget();
    if(group==="fx"){
      calculator(false);
-     if(rates()){
-       const g=add(main,"div","","mkGrid");
+     const compute=redraw,g=add(main,"div","","mkGrid");
+     redraw=()=>{
+       compute();g.replaceChildren();
+       if(!rates())return;
        for(const c of cfg.codes.filter(c=>c!==currency)){
-         const card=add(g,"article","","mkCard");add(card,"small","1 "+c);add(card,"strong",currency+" "+number(convert(1,c,currency)));
+         const card=add(g,"article","","mkCard");
+         add(card,"small","1 "+c);
+         const n=convert(1,c,currency);
+         add(card,"strong",currency+" "+n.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:6}));
        }
-     }
+     };
    }
    if(group==="crypto"||group==="metals"){
      const crypto=group==="crypto";
      const names=crypto?["crypto"]:Object.keys(marketSymbols.metals).filter(s=>cfg.symbols.includes(s));
-     const visible=names.filter(k=>feeds[k]&&Date.now()-feeds[k].at<=7200000);
-     const p=add(main,"p","","muted");
-     link(p,crypto?"https://www.coinlore.com/":"https://gold-api.com/",crypto?"CoinLore":"Gold API");
-     if(visible.length)p.append(" · Abruf "+date(Math.min(...visible.map(k=>feeds[k].at)))+" · keine Echtzeitgarantie");
-     if(!data)add(main,"p","Noch keine Kursdaten verfügbar.");
-     else if(visible.length<names.length||names.some(k=>errors.includes(k)))add(main,"p","Abruf teilweise fehlgeschlagen. Letzte verfügbare Kurse, soweit vorhanden.","mkWarn");
-     if(crypto)add(main,"p","Top "+cfg.count+" nach Marktkapitalisierung · Änderungen und Verlauf in USD.","muted");
+     const info=add(main,"div");
+     let compute=()=>{};
+     if(!crypto&&names.length)compute=metalControls(names,()=>redraw());
      const grid=add(main,"div","","mkGrid");
-     for(const k of visible)for(const x of feeds[k].rows.slice(0,cfg.count))quote(grid,x);
-     add(main,"small","Verlauf in USD über bis zu 24 Stunden, sobald mehrere Messwerte vorliegen.");
+     add(main,"small","USD-Verlauf über bis zu 24 Stunden · Grün bei Anstieg, Rot bei Rückgang, Grau bei gleichem Anfangs- und Endwert. Die Linie erscheint ab zwei Messwerten.");
+     redraw=()=>{
+       const feeds=data?.feeds||{},errors=data?.errors||[];
+       const visible=names.filter(k=>fresh(feeds[k])&&feeds[k].rows.some(x=>positive(x.usd)));
+       info.replaceChildren();grid.replaceChildren();
+       const p=add(info,"p","","muted");
+       link(p,crypto?"https://www.coinlore.com/":"https://gold-api.com/",crypto?"CoinLore":"Gold API");
+       if(visible.length)p.append(" · Abruf "+date(Math.min(...visible.map(k=>feeds[k].at)))+" · keine Echtzeitgarantie");
+       if(!data)add(info,"p",loading?"Kurse werden geladen …":"Keine aktuellen Kursdaten verfügbar.");
+       else if(visible.length<names.length||names.some(k=>errors.includes(k)))add(info,"p","Daten fehlen oder stammen aus einem früheren Abruf. Bitte den Kursstand beachten.","mkWarn");
+       if(crypto)add(info,"p","Top "+cfg.count+" nach Marktkapitalisierung · Änderungen in USD.","muted");
+       for(const k of visible)for(const x of feeds[k].rows.slice(0,cfg.count))if(positive(x.usd))quote(grid,x);
+       compute();
+     };
    }
-   updateStamp();
+   redraw();updateStamp();
  }
  function updateStamp(){
    stamp.replaceChildren();
    const feeds=data?.feeds||{}, errors=data?.errors||[];
-   if(group!=="indices"){
+   if(failedFetch&&group!=="indices")add(stamp,"p",data?"Aktualisierung fehlgeschlagen. Letzter erfolgreicher Abruf wird angezeigt.":"Kursdienst momentan nicht erreichbar.","mkWarn");
+   if(group!=="indices"&&!loading){
      if(!rates())add(stamp,"p","Wechselkurse fehlen oder sind zu alt. Keine Umrechnung möglich.","mkWarn");
      else {
        const p=add(stamp,"p","Eigene Umrechnung auf Basis der ");
@@ -713,22 +825,13 @@ function startMarkets(fs,db){
      if(r.ok){const json=await r.json();if(json.version==="1.0"&&json.feeds&&Date.now()-json.checked<7200000)next=json}
    }catch{}finally{clearTimeout(timeout)}
    if(ctrl!==current)return;
-   data=next;
-   if(main.querySelector(".mkCalc")){
-     const amount=main.querySelector("input").value, pair=Array.from(main.querySelectorAll("select"),el=>el.value);
-     if(group==="stocks"){
-
-       const oldCalc=main.querySelector(".mkCalc");
-       oldCalc.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
-       updateStamp();return;
-     }
-     render();main.querySelector("input").value=amount;main.querySelectorAll("select").forEach((el,i)=>el.value=pair[i]);
-     main.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
-   }else if(group!=="indices")render();
+   loading=false;failedFetch=!next;
+   if(next||!data||Date.now()-data.checked>=7200000)data=next;
+   redraw();updateStamp();
  }
  function open(){
    stop();if(box.hidden||!cfg?.enabled){consent=false;return;}
-   render();refresh();timer=setInterval(refresh,cfg.minutes*60000);
+   loading=true;failedFetch=false;render();refresh();timer=setInterval(refresh,cfg.minutes*60000);
  }
  new MutationObserver(open).observe(box,{attributes:true,attributeFilter:["hidden"]});
  function hide(){
@@ -746,16 +849,20 @@ function startMarkets(fs,db){
    try{const saved=localStorage.getItem("jdotk.currency");if(c.choice&&c.codes.includes(saved))currency=saved}catch{}
    options(selector,currency);selector.parentNode.hidden=!c.choice;
    selector.onchange=()=>{
-     const prev=main.querySelector(".mkCalc input")?.value;
-     const from=main.querySelector("select")?.value;
      currency=selector.value;
      try{localStorage.setItem("jdotk.currency",currency)}catch{}
-     render();
-     if(prev!==undefined){
-       main.querySelector("input").value=prev;
-       if(from!==currency)main.querySelector("select").value=from;
-       main.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
+     if(savedForms.metals)savedForms.metals.code=currency;
+     for(const name of ["fx","stocks"]){
+       const state=savedForms[name];if(!state)continue;
+       if(state.from===currency)state.from=cfg.codes.find(x=>x!==currency&&x===state.to)||cfg.codes.find(x=>x!==currency)||currency;
+       state.to=currency;
      }
+     if(group==="indices")return;
+     if(group==="stocks"){
+       const pair=main.querySelectorAll(".mkCalc select");
+       if(pair.length===2){pair[0].value=savedForms.stocks.from;pair[1].value=currency;redraw();return}
+     }
+     render();
    };
    tabs.replaceChildren();
    if(!groups.includes(group))group=groups[0];
@@ -769,9 +876,7 @@ function startMarkets(fs,db){
     function startWeather(fs, db) {
       const panel = $("wxContent"), select = $("wxPlace"), out = $("wxResult");
       let timer, request, config, feed;
-      const local = new Intl.DateTimeFormat("de-CH", {
-        timeZone:"Europe/Zurich",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
-      });
+      const local = {format:swissDate};
       const dayLabel = new Intl.DateTimeFormat("de-CH", {
         timeZone:"Europe/Zurich",weekday:"short",day:"2-digit",month:"2-digit"
       });
@@ -1051,9 +1156,7 @@ function startMarkets(fs,db){
         Wetter: "Open-Meteo"
       };
       const hour = 3600000;
-      const date = t => new Date(t).toLocaleString("de-CH", {
-        timeZone: "Europe/Zurich", dateStyle: "medium", timeStyle: "short"
-      });
+      const date = swissDate;
 
       function add(parent, tag, text) {
         const el = document.createElement(tag);
@@ -1591,7 +1694,7 @@ function startMarkets(fs,db){
 
           const time = node(
             "time",
-            date.toLocaleDateString("de-CH")
+            date.toLocaleDateString("de-CH",{timeZone:"Europe/Zurich",year:"numeric",month:"2-digit",day:"2-digit"})
           );
 
           time.dateTime =
