@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.2.0">
+<html lang="de-CH" data-version="4.3.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -256,6 +256,11 @@ body.viewer-open{overflow:hidden}
 .roadFoot,.roads42 button{margin-top:15px}
 .roadFoot div{margin-top:5px;overflow-wrap:anywhere}
 .roadFoot a,.roadGrid a{color:#1855aa}
+.roadDirectory summary,.roadGrid summary{cursor:pointer;color:#174ea6;font-weight:650;margin:10px 0}
+.roadDirectory .roadLinks{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.roadDirectory p{padding:14px 16px;border-left:4px solid #2563eb;background:#f2f6fc;border-radius:8px}
+.roadDirectory p a{color:#144ea4;font-weight:700}
+.roadForm label[hidden],.roads42 [hidden]{display:none!important}
 </style>
 </head>
 
@@ -406,7 +411,7 @@ body.viewer-open{overflow:hidden}
         Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service Bund, von ASTRA, BACS, ETH Zürich oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
         <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt Wetterdaten für die Orte gemeinsam. Die Stundenprognose kommt über Cloudflare von Open-Meteo, die 9-Tage-Prognose von MeteoSchweiz und die Warnungen von MeteoAlarm. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
-        deinen Standort nicht ab. Im Bereich Verkehr lädt dein Browser die Baustellen beider Regionen über Cloudflare. Die Suche und die Regionsauswahl bleiben im Browser. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
+        deinen Standort nicht ab. Im Bereich Verkehr lädt dein Browser die verfügbaren Baustellendaten aller eingebundenen Regionen über Cloudflare. Die Suche und die Regionsauswahl bleiben im Browser. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
         <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Kurslinks öffnen SIX, Investing.com oder TradingView in einem neuen Tab. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
@@ -1625,23 +1630,172 @@ function startMarkets(fs,db){
           const a=add(links,"a","");Object.assign(a,{href:url,target:"_blank",rel:"noopener noreferrer"});
           add(a,"strong",title);add(a,"span",source+" ↗");
         }
-        add(panel,"h3","Regionale Baustellen");
-        add(panel,"p","Die Zeiträume stammen aus der Bauplanung. Ob eine Strasse aktuell gesperrt ist, erfährst du bei den verlinkten Verkehrsdiensten.").className="muted";
+        add(panel,"h3","Baustellen in der Schweiz");
+        add(panel,"p","Projektdaten für Basel-Stadt, Genf, St. Gallen und Zürich. Alle 26 Kantone sind verlinkt. Die Daten zeigen ausgewählte Bau- und Bewilligungszeiträume und geben keine Auskunft über aktuelle Sperrungen.").className="muted";
         const form=add(panel,"div","");form.className="roadForm";
         function choose(label,choices){
           const field=add(add(form,"label",label),"select","");
           for(const [k,t] of choices)field.add(new Option(t,k));
           field.value=choices[0][0];return field;
         }
-        const area=choose("Region",[["all","Beide Regionen"],["zh","Stadt Zürich"],["bs","Basel-Stadt"]]);
+        const cantons={
+  "ag": [
+    "Aargau",
+    "https://www.ag.ch/de/themen/mobilitaet-verkehr/strasseninfrastruktur/strassenprojekte",
+    "Strassenprojekte"
+  ],
+  "ar": [
+    "Appenzell Ausserrhoden",
+    "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/tiefbauamt/verkehrsinfos/aktuelle-baustellen/",
+    "Aktuelle Baustellen"
+  ],
+  "ai": [
+    "Appenzell Innerrhoden",
+    "https://ai.ch/themen/planen-und-bauen/aktuelle-bauprojekte/strassenbauprojekte",
+    "Strassen- und Brückenbau"
+  ],
+  "bl": [
+    "Basel-Landschaft",
+    "https://www.baselland.ch/politik-und-behorden/direktionen/bau-und-umweltschutzdirektion/tiefbauamt/projekte-baustellen/baustellen/",
+    "Bauarbeiten an Kantonsstrassen"
+  ],
+  "bs": [
+    "Basel-Stadt",
+    "https://data.bs.ch/explore/assets/100335/view/",
+    "Baustellenübersicht"
+  ],
+  "be": [
+    "Bern",
+    "https://www.kantonsstrassen-projekte.bvd.be.ch/de/start.html",
+    "Kantonsstrassen-Projekte"
+  ],
+  "fr": [
+    "Freiburg",
+    "https://www.fr.ch/de/raum-planung-und-bau/strassen/baustelleninfo",
+    "Baustelleninfo"
+  ],
+  "ge": [
+    "Genf",
+    "https://www.ge.ch/impactsmobilites-informations-chantiers",
+    "Verkehrseinschränkungen · FR"
+  ],
+  "gl": [
+    "Glarus",
+    "https://www.gl.ch/verwaltung/bau-und-umwelt/mobilitaet-und-tiefbau/tiefbau.html/5798",
+    "Fachstelle Tiefbau"
+  ],
+  "gr": [
+    "Graubünden",
+    "https://www.strassen.gr.ch/",
+    "Strassenzustand und Pässe"
+  ],
+  "ju": [
+    "Jura",
+    "https://www.jura.ch/fr/Autorites/Administration/DEC/SIN/Infos-routes/Infos-routes.html",
+    "Strasseninformationen · FR"
+  ],
+  "lu": [
+    "Luzern",
+    "https://vif.lu.ch/kantonsstrassen/baustellen",
+    "Aktuelle Baustellen"
+  ],
+  "ne": [
+    "Neuenburg",
+    "https://sitn.ne.ch/theme/trafic",
+    "Verkehrskarte · FR"
+  ],
+  "nw": [
+    "Nidwalden",
+    "https://www.nw.ch/verkehr/4032?_display-mode=a11y",
+    "Verkehrsbehinderungen"
+  ],
+  "ow": [
+    "Obwalden",
+    "https://www.ow.ch/bau/6346",
+    "Strassenbauprojekte"
+  ],
+  "sh": [
+    "Schaffhausen",
+    "https://sh.ch/CMS/Webseite/Kanton-Schaffhausen/Beh-rde/Verwaltung/Baudepartement/Tiefbau-Schaffhausen/Verkehr-und-Infrastrukturbau-110822-DE.html",
+    "Verkehr und Infrastrukturbau"
+  ],
+  "sz": [
+    "Schwyz",
+    "https://www.sz.ch/behoerden/verwaltung/baudepartement/tiefbauamt/baustellen.html/8756-8758-8802-9276-9290-10050",
+    "Baustellen"
+  ],
+  "so": [
+    "Solothurn",
+    "https://so.ch/verwaltung/bau-und-justizdepartement/amt-fuer-verkehr-und-tiefbau/",
+    "Amt für Verkehr und Tiefbau"
+  ],
+  "sg": [
+    "St. Gallen",
+    "https://daten.sg.ch/explore/assets/baustellenkoordination/view/",
+    "Strassenbaustellen"
+  ],
+  "tg": [
+    "Thurgau",
+    "https://tiefbauamt.tg.ch/baustellen/baustellenuebersicht.html/4342",
+    "Baustellenübersicht"
+  ],
+  "ti": [
+    "Tessin",
+    "https://www4.ti.ch/index.php?id=129716",
+    "Strassenbaustellen · IT"
+  ],
+  "ur": [
+    "Uri",
+    "https://www.ur.ch/strasseninfos",
+    "Strasseninformationen"
+  ],
+  "vd": [
+    "Waadt",
+    "https://www.vd.ch/mobilite/loffre-de-mobilite-a-votre-disposition/transports-individuels-motorises-tim/restrictions-de-circulation-et-travaux",
+    "Bauarbeiten und Sperrungen · FR"
+  ],
+  "vs": [
+    "Wallis",
+    "https://geo.vs.ch/de/web/sajmte/projets-routiers",
+    "Strassenbauprojekte"
+  ],
+  "zg": [
+    "Zug",
+    "https://zg.ch/de/planen-bauen/tiefbau/strassenprojekte",
+    "Projekte im Bau"
+  ],
+  "zh": [
+    "Zürich",
+    "https://www.zh.ch/de/mobilitaet/strassennetz/verkehrseinschraenkungen.html",
+    "Verkehrseinschränkungen"
+  ]
+};
+        const sources={
+          zh:["Stadt Zürich","https://data.stadt-zuerich.ch/dataset/geo_aktuelle_tiefbauprojekte_im_oeffentlichen_grund","zh","Tiefbauamt Stadt Zürich","CC0"],
+          zhk:["Zürcher Kantonsstrassen","https://geolion.zh.ch/geodatensatz/1724","zh","Tiefbauamt Kanton Zürich","OGD"],
+          bs:["Basel-Stadt",cantons.bs[1],"bs","Tiefbauamt Basel-Stadt","CC BY 4.0"],
+          sg:["Kanton St. Gallen ohne Stadt",cantons.sg[1],"sg","Kanton St. Gallen · AREG","CC BY 4.0"],
+          sgs:["Stadt St. Gallen","https://www.daten.stadt.sg.ch/explore/assets/aktuelle-baustellen/","sg","Stadt St. Gallen · RIZ","CC BY 4.0"],
+          ge:["Genf","https://sitg.ge.ch/donnee-rgeo/ge-1163","ge","Données SITG","SITG"]
+        };
+        const dataCantons=new Set(Object.values(sources).map(v=>v[2]));
+        const area=choose("Kanton",[["all","Alle verfügbaren Projektdaten"],...Object.entries(cantons).map(([k,v])=>[k,v[0]+" ("+k.toUpperCase()+")"+(dataCantons.has(k)?" · Projekte":" · Link")])]);
         const period=choose("Zeitraum",[["today","Heute im Bauzeitraum"],["soon","Beginn in den nächsten 30 Tagen"]]);
-        const search=add(add(form,"label","Strasse oder Projekt"),"input","");
-        search.type="search";search.placeholder="z. B. Bahnhof";search.maxLength=100;
+        const search=add(add(form,"label","Ort, Strasse oder Projekt"),"input","");
+        search.type="search";search.placeholder="z. B. Regensdorf";search.maxLength=100;
+        const directory=add(panel,"div","");directory.className="roadDirectory";
+        const catalog=add(directory,"details","");
+        add(catalog,"summary","Alle 26 kantonalen Anlaufstellen");
+        const tiles=add(catalog,"div","");tiles.className="roadLinks";
+        for(const [name,url,description] of Object.values(cantons)){
+          const a=add(tiles,"a","");Object.assign(a,{href:url,target:"_blank",rel:"noopener noreferrer"});
+          add(a,"strong",name+" ↗");add(a,"span",description);
+        }
+        const target=add(directory,"p","");
         const status=add(panel,"p","");status.role="status";
         const grid=add(panel,"div","");grid.className="roadGrid";
         const more=add(panel,"button","Weitere Baustellen anzeigen");more.type="button";more.hidden=true;
         const foot=add(panel,"div","");foot.className="roadFoot";
-        const sources={zh:["Stadt Zürich","https://data.stadt-zuerich.ch/dataset/geo_aktuelle_tiefbauprojekte_im_oeffentlichen_grund"],bs:["Basel-Stadt","https://data.bs.ch/explore/assets/100335/view/"]};
         const fmt=s=>s.split("-").reverse().join(".");
         const day=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(Date.now());
         const data={},loading=new Set();
@@ -1649,18 +1803,27 @@ function startMarkets(fs,db){
         function draw(){
           const today=day(),until=new Date(Date.parse(today+"T00:00:00Z")+30*86400000).toISOString().slice(0,10);
           const rows=[],issues=[],query=words(search.value||"");
-          foot.replaceChildren();
-          for(const [region,[name,url]] of Object.entries(sources)){
-            if(area.value!=="all"&&area.value!==region)continue;
+          foot.replaceChildren();target.replaceChildren();
+          const selected=cantons[area.value],external=selected&&!dataCantons.has(area.value);
+          period.parentElement.hidden=search.parentElement.hidden=!!external;
+          target.hidden=!selected;catalog.hidden=!!selected;
+          if(selected){
+            if(external)add(target,"span","Für diesen Kanton findest du die Informationen direkt bei der zuständigen Stelle. ");
+            link(target,selected[1],selected[0]+" · "+selected[2]);
+          }
+          if(external){grid.replaceChildren();more.hidden=true;status.textContent="";return}
+          for(const [region,[name,url,canton,credit,license]] of Object.entries(sources)){
+            if(area.value!=="all"&&area.value!==canton)continue;
             const d=data[region],line=add(foot,"div","");
-            link(line,url,name+" · Tiefbauamt");
-            if(region==="bs"){add(line,"span"," · Auswahl und Datumsformat angepasst · ");link(line,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}
-            else add(line,"span"," · CC0");
+            link(line,url,credit);
+            if(license==="CC BY 4.0"){add(line,"span"," · Auswahl und Datumsformat angepasst · ");link(line,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}
+            else if(license==="SITG")link(line,"https://sitg.ge.ch/ressources/conditions-utilisation-donnees"," · Bedingungen · Auswahl, Kürzung und Datumsformat angepasst");
+            else add(line,"span"," · "+license);
             if(!d||Date.now()-d.checked>3600000){issues.push(name+(loading.has(region)?" wird geladen …":" momentan nicht verfügbar."));continue}
             add(line,"span"," · Abruf "+date(d.checked)+" (Schweizer Zeit)");
             for(const x of d.items){
               if(period.value==="today"?x.start>today||x.end<today:x.start<=today||x.start>until)continue;
-              if(query&&!words(x.title+" "+x.detail).includes(query))continue;
+              if(query&&!words(name+" "+x.title+" "+x.detail).includes(query))continue;
               rows.push({...x,region,name});
             }
           }
@@ -1670,8 +1833,12 @@ function startMarkets(fs,db){
           for(const x of rows.slice(0,limit)){
             const card=add(grid,"article","");
             add(card,"small",x.name);
-            add(card,"h4",x.title);
-            if(x.detail&&x.detail!==x.title)add(card,"p",x.detail);
+            add(card,"h4",x.title).lang=x.region==="ge"?"fr":"de";
+            if(x.detail&&x.detail!==x.title){
+              const body=x.detail.length>120?add(card,"details",""):card;
+              if(body!==card)add(body,"summary",x.region==="ge"?"Verkehrshinweis (FR)":"Weitere Angaben");
+              add(body,"p",x.detail).lang=x.region==="ge"?"fr":"de";
+            }
             add(card,"div",fmt(x.start)+(x.end.startsWith("2099")?" · Ende offen":" – "+fmt(x.end))).className="roadDate";
             if(x.region==="zh"&&/^https:\/\/www\.stadt-zuerich\.ch\/de\/planen-und-bauen\/projekte-und-ausschreibungen\/strassen-freiraum\/baustellen\/baustellen-info\.html\?id=\d+$/.test(x.url))link(card,x.url,"Zum Bauprojekt");
           }
