@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.3.0">
+<html lang="de-CH" data-version="4.4.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meine Webseite</title>
+  <title>jdotk.ch</title>
   <style>
 :root{--navy:#142d48;--blue:#2563eb;--ink:#263c54;--muted:#64788d;--border:#dce6f0;--bg:#f0f5fa}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -261,6 +261,49 @@ body.viewer-open{overflow:hidden}
 .roadDirectory p{padding:14px 16px;border-left:4px solid #2563eb;background:#f2f6fc;border-radius:8px}
 .roadDirectory p a{color:#144ea4;font-weight:700}
 .roadForm label[hidden],.roads42 [hidden]{display:none!important}
+
+/* jdotk – Zürich am Wasser */
+:root{--blue:#12605f;--bg:#f6f6ef;--navy:#102f46;--muted:#50677a}
+header{background:#102f46;box-shadow:none}
+#siteName{display:inline-flex;gap:11px;align-items:center;letter-spacing:-.045em}
+#siteName:before{content:"";width:27px;height:27px;flex:none;background:linear-gradient(white,white) center/58% 18% no-repeat,linear-gradient(white,white) center/18% 58% no-repeat,#dc402f;border-radius:6px}
+nav .login{background:transparent;border:1px solid #a7c1cd;box-shadow:none}
+nav .login:hover{background:#26556e}
+.hero{position:relative;isolation:isolate;overflow:hidden;text-align:left;color:var(--navy);background:#fff8e8;padding:0}
+.stadt{position:absolute;right:0;bottom:0;height:100%;width:auto;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 20%);background:linear-gradient(170deg,#aad8df,#fff1cf 57%)}
+.hero .wrap{min-height:clamp(405px,35vw,510px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-block:45px}
+.hero .wrap:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff8e8 0%,#fff8e8 35%,transparent 55%);pointer-events:none}
+.hero h1{font:700 clamp(72px,7.8vw,116px)/1 Georgia,serif;letter-spacing:-.032em;margin:10px 0 19px}
+.hero h1 span,.tagline{color:#bc3626}
+.tagline{font-weight:800;letter-spacing:.13em;font-size:12px;text-transform:uppercase}
+.hero #welcome{margin:0;max-width:min(420px,39vw);font-size:clamp(17px,1.5vw,20px);color:#27465a;line-height:1.52}
+.einstieg{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:27px}
+.einstieg a{color:#124f55;font-weight:700;text-underline-offset:5px}
+.einstieg a:first-child{background:#105855;color:white;border-radius:10px;padding:12px 21px;text-decoration:none}
+.einstieg a:hover{opacity:.82}
+#ueber{background:transparent;box-shadow:none;border:0;padding:5px 0 10px;display:grid;grid-template-columns:1fr 3fr;gap:25px;align-items:start}
+#ueber h2{margin:0;font-family:Georgia,serif}
+#ueber h2:after{background:#d34432}
+#intro{margin:0;font-size:17px;max-width:68ch}
+@media(min-width:1500px){.stadt{right:calc(50% - 750px)}.hero{background:linear-gradient(90deg,#fff8e8 50%,#aad8df)}.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent calc(50% + 615px),#aad8df calc(50% + 750px))}}
+@media(max-width:1090px){.stadt{right:-26px}.hero .wrap:before{background:linear-gradient(90deg,#fff8e8 38%,transparent 58%)}}
+@media(max-width:920px){
+.hero .wrap{min-height:0;padding-top:30px;padding-bottom:0}
+.hero .wrap:before{display:none}
+.hero #welcome{max-width:560px}.hero h1{font-size:clamp(57px,11vw,77px);margin:7px 0 12px}
+.stadt{mask-image:none;display:block;position:relative;width:111%;margin-left:-11%;height:auto;right:auto;background:linear-gradient(#fff8e8,#ffe7bc)}
+.stadt path[fill="url(#licht)"]{display:none}
+.einstieg{gap:16px;margin-top:19px;font-size:15px}
+#ueber{display:block}#ueber h2{margin-bottom:14px}
+}
+@media(max-width:720px){
+.top{position:relative;justify-content:flex-start;padding-block:14px;gap:8px}
+.top nav{width:100%;justify-content:space-between}
+.top nav .login{position:absolute;top:12px;right:18px;padding:6px 12px}
+.top #updates div{left:50%;transform:translateX(-50%);right:auto}
+}
+@media(max-width:540px){nav{gap:0}nav a,#updates summary{padding:8px 6px}nav .login{margin-left:0}#updates summary{font-size:13px}.top{padding-block:11px}.hero .wrap{padding-top:24px}}
+@media(max-width:359px){.top nav a,.top #updates summary{padding-inline:2px;font-size:12px}.tagline{font-size:10px}.einstieg{font-size:14px;gap:10px}.einstieg a:first-child{padding-inline:14px}}
 </style>
 </head>
 
@@ -269,7 +312,7 @@ body.viewer-open{overflow:hidden}
   <header>
     <div class="wrap top">
       <a id="siteName" href="#start">
-        Meine Webseite
+        jdotk.ch
       </a>
 
       <nav aria-label="Hauptnavigation">
@@ -295,23 +338,47 @@ body.viewer-open{overflow:hidden}
 
   <section class="hero" id="start">
     <div class="wrap">
-      <h1>Herzlich willkommen</h1>
-
-      <p class="preline" id="welcome">
-        Willkommen auf meiner Webseite!
-      </p>
+      <div class="tagline">jdotk.ch · Mein Blick auf die Schweiz</div>
+      <h1>Grüezi<span>.</span></h1>
+      <p class="preline" id="welcome">Hier teile ich meine Bilder und verfolge, was sich in der Schweiz und darüber hinaus bewegt.</p>
+      <div class="einstieg"><a href="#bilder">Meine Bilder ↓</a><a href="#meldungen">Zu den Meldungen</a></div>
     </div>
+    <svg class="stadt" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="see" x2="0" y2="1"><stop stop-color="#87c8cc"/><stop offset="1" stop-color="#287d92"/></linearGradient>
+<linearGradient id="licht"><stop stop-color="#fff8e8"/><stop offset="1" stop-color="#fff8e8" stop-opacity="0"/></linearGradient>
+<g id="turm">
+<path fill="#fbe5bd" d="M0 0h39v-120H0z"/><path fill="#a26b56" d="M27 0h12v-120H27z"/>
+<path d="M-3-118h45v5H-3zM-2-84h43v4H-2zM-2-60h43v3H-2z" fill="#764f44"/>
+<path d="M0-118v-12q0-14 19-24 20 10 20 24v12" fill="#25465b"/><path d="M4-118v-12q0-12 15-24l-4 36" fill="#578385"/>
+<path stroke="#15344a" stroke-width="2" d="M19-152v-16m-5 6h10"/>
+<path fill="#213950" d="M4-89v-17q4-8 8 0v17zm11 0v-17q4-8 8 0v17zm15 0v-17q3-8 6 0v17zM10-65v-9q4-8 8 0v9zM11-19v-27q3-7 6 0v27z"/>
+</g></defs>
+<circle cx="494" cy="146" r="95" fill="#ffae67"/>
+<path fill="none" stroke="#324d61" stroke-linecap="round" stroke-width="2.5" d="M258 111q11-2 17 6 6-11 18-12m8-18q8 0 12 5 4-8 13-8m-2 44q8 0 13 6 4-8 12-9"/>
+<path fill="#9ebec6" d="M0 323L106 269 148 277 284 177 315 205 344 193 375 222 454 160 490 194 514 181 555 205 631 133 718 202 791 152 800 163V360H0Z"/>
+<path fill="#fffae9" d="M211 231L284 177 315 205 344 193 375 222 345 210 323 224 282 194 265 219 258 209ZM395 207L454 160 490 194 514 181 555 205 516 194 486 207 457 179 446 201 438 190ZM555 205L631 133 718 202 654 170 637 174 626 150 603 190 600 175Z"/>
+<path fill="#588ba1" d="M0 330L204 286 333 235 397 256 526 210 580 239 735 178 800 190V360H0Z"/>
+<path fill="#31637a" d="M0 348L236 301 397 272 507 292 752 217 800 212V360H0Z"/>
+<path fill="url(#see)" d="M0 332H800V480H0Z"/>
+<g transform="translate(185 311)"><path fill="#f4c19e" d="M0 0h32v22H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(215 301)"><path fill="#f3d5a9" d="M0 0h32v32H0z"/><path fill="#293d4f" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(245 313)"><path fill="#e99a72" d="M0 0h32v20H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(275 288)"><path fill="#e99a72" d="M0 0h32v45H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4z"/></g><g transform="translate(305 310)"><path fill="#f3d5a9" d="M0 0h32v23H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(335 297)"><path fill="#f3d5a9" d="M0 0h32v36H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(365 294)"><path fill="#f4c19e" d="M0 0h32v39H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(395 300)"><path fill="#f4c19e" d="M0 0h32v33H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(425 313)"><path fill="#fff0cf" d="M0 0h32v20H0z"/><path fill="#293d4f" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(455 296)"><path fill="#fff0cf" d="M0 0h32v37H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(485 300)"><path fill="#f4c19e" d="M0 0h32v33H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(515 292)"><path fill="#e99a72" d="M0 0h32v41H0z"/><path fill="#293d4f" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(545 311)"><path fill="#fff0cf" d="M0 0h32v22H0z"/><path fill="#293d4f" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(575 294)"><path fill="#f4c19e" d="M0 0h32v39H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(605 286)"><path fill="#f4c19e" d="M0 0h32v47H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4z"/></g><g transform="translate(635 289)"><path fill="#f4c19e" d="M0 0h32v44H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4z"/></g><g transform="translate(665 299)"><path fill="#f3d5a9" d="M0 0h32v34H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(695 310)"><path fill="#fff0cf" d="M0 0h32v23H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(725 300)"><path fill="#fff0cf" d="M0 0h32v33H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4z"/></g><g transform="translate(755 307)"><path fill="#e99a72" d="M0 0h32v26H0z"/><path fill="#b54d39" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><g transform="translate(785 312)"><path fill="#e99a72" d="M0 0h32v21H0z"/><path fill="#883e36" d="M-2 0l9-13h20l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM15 6h4v8h-4zM25 6h4v8h-4z"/></g><path fill="#f5ce9f" d="M319 317v-70h39v70"/><path fill="#107573" d="M314 249l23-166 25 166Z"/><path fill="#21435a" d="M337 83l25 166h-16Z"/><circle cx="338" cy="265" r="12" fill="#24435a" stroke="#ffd88f" stroke-width="3"/><path stroke="white" stroke-width="2" d="M338 255v10l7 4"/>
+<path fill="#e6b281" d="M494 333v-62H661v62"/><path fill="#8b4337" d="M486 271l41-51h99l42 51Z"/>
+<use href="#turm" x="578" y="286"/><use href="#turm" x="627" y="286"/>
+<path fill="#fff0cd" d="M579 261l43-41 43 41v63h-86Z"/><circle cx="622" cy="260" r="10" fill="#273d51" stroke="#d19b6c" stroke-width="4"/><g transform="translate(255 291)"><path fill="#f4c19e" d="M0 0h44v53H0z"/><path fill="#293d4f" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(295 300)"><path fill="#e99a72" d="M0 0h44v44H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(335 297)"><path fill="#e99a72" d="M0 0h44v47H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(375 299)"><path fill="#fff0cf" d="M0 0h44v45H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(454 297)"><path fill="#e99a72" d="M0 0h44v47H0z"/><path fill="#b54d39" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(497 298)"><path fill="#e99a72" d="M0 0h44v46H0z"/><path fill="#b54d39" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(540 294)"><path fill="#f4c19e" d="M0 0h44v50H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(583 290)"><path fill="#f3d5a9" d="M0 0h44v54H0z"/><path fill="#293d4f" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(626 298)"><path fill="#fff0cf" d="M0 0h44v46H0z"/><path fill="#293d4f" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(669 300)"><path fill="#e99a72" d="M0 0h44v44H0z"/><path fill="#b54d39" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(712 301)"><path fill="#f3d5a9" d="M0 0h44v43H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><g transform="translate(755 304)"><path fill="#f3d5a9" d="M0 0h44v40H0z"/><path fill="#883e36" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4z"/></g><g transform="translate(798 296)"><path fill="#f4c19e" d="M0 0h44v48H0z"/><path fill="#b54d39" d="M-2 0l9-13h32l5 13Z"/><path fill="#142e47" d="M5 6h4v8h-4zM5 21h4v8h-4zM5 36h4v8h-4zM15 6h4v8h-4zM15 21h4v8h-4zM15 36h4v8h-4zM25 6h4v8h-4zM25 21h4v8h-4zM25 36h4v8h-4zM35 6h4v8h-4zM35 21h4v8h-4zM35 36h4v8h-4z"/></g><path d="M235 356H800v31H235Z" fill="#275469" opacity=".35"/>
+<path fill="#203e51" d="M225 339H800v32H691c-8-29-85-29-93 0h-28c-8-29-85-29-93 0h-28c-8-29-85-29-93 0h-25c-8-26-72-26-80 0h-26Z"/>
+<path fill="#fcce96" d="M221 338h579v5H221z"/>
+<path fill="#fff5db" d="M359 335v-18h83l7 18z"/><path fill="#156399" d="M359 335v-7h88l2 7Z"/><path stroke="#233d52" stroke-width="7" stroke-dasharray="8 3" d="M362 322h82"/>
+<path fill="none" stroke="#203e51" d="M395 317l10-8-9-7-10 7zM229 302h380"/>
+<path stroke="#243c50" stroke-width="3" d="M714 284v-89"/><path fill="#da392f" d="M715 196h37v35h-37Z"/><path stroke="white" stroke-width="6" d="M733 203v21m-10-11h21"/>
+<path stroke="#15566a" opacity=".6" stroke-width="2" d="M663 444h58"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M282 385h13"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M55 397h8"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M20 448h25"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M554 475h23"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M136 377h56"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M223 373h23"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M532 406h22"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M232 450h28"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M318 465h9"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M594 449h57"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M182 438h19"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M395 435h22"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M417 442h56"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M341 435h9"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M273 455h37"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M367 384h58"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M125 389h10"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M728 391h23"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M518 430h41"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M409 379h23"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M740 420h34"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M448 389h21"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M112 391h18"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M170 375h21"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M682 457h45"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M692 478h52"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M67 446h36"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M292 433h11"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M394 380h48"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M683 442h11"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M456 387h48"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M194 381h57"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M712 412h15"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M408 448h7"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M480 432h52"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M560 375h12"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M297 404h50"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M627 455h7"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M581 474h53"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M27 418h14"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M427 421h25"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M374 465h8"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M278 390h43"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M742 412h40"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M618 479h8"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M681 381h28"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M610 422h34"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M276 460h19"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M51 421h37"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M270 422h14"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M247 478h19"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M281 382h57"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M112 431h42"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M71 376h50"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M722 450h25"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M454 431h54"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M89 453h52"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M755 396h30"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M491 461h31"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M129 450h37"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M243 469h29"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M361 436h26"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M71 395h47"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M491 390h37"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M332 441h16"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M76 439h50"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M334 435h47"/><path stroke="#d2f3ef" opacity=".6" stroke-width="2" d="M322 420h54"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M198 389h20"/><path stroke="#e7f4e5" opacity=".6" stroke-width="2" d="M539 471h15"/><path stroke="#15566a" opacity=".6" stroke-width="2" d="M622 402h32"/><path fill="#fdf6de" d="M542 397l-34 39h34Zm4-12v51h16Z"/><path fill="#16334c" d="M500 439h70l-10 7h-50Z"/>
+<path fill="url(#licht)" d="M0 0h235v480H0z"/></svg>
   </section>
 
   <main class="wrap">
 
     <section class="panel" id="ueber">
-      <h2>Über diese Webseite</h2>
-
-      <p class="preline" id="intro">
-        Hier findest du Neuigkeiten,
-        Informationen und Fotos.
-      </p>
+      <h2>Über mich</h2>
+      <p class="preline" id="intro">Schön, dass du vorbeischaust! In der Galerie zeige ich dir meine Bilder. Unter «Aktuelles» findest du eigene Beiträge, Wetterprognosen und Baustellen auf deiner Strecke.</p>
     </section>
 
     <section class="panel" id="currentArea" aria-labelledby="currentTitle">
@@ -433,7 +500,7 @@ body.viewer-open{overflow:hidden}
 
   <footer>
     <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen, Wetter und Börse</a></p>
-    <p id="footerName">Meine Webseite</p>
+    <p id="footerName">jdotk.ch</p>
 
     <p>
       © <span id="year"></span>
@@ -2399,17 +2466,9 @@ function startMarkets(fs,db){
           const data =
             snapshot.data() || {};
 
-          $("welcome").textContent =
-            text(
-              data.begrussung,
-              "Willkommen auf meiner Webseite!"
-            );
-
-          $("intro").textContent =
-            text(
-              data.einleitung,
-              "Hier findest du Neuigkeiten, Informationen und Fotos."
-            );
+          $("welcome").textContent = text(data.begrussung).trim() || "Hier teile ich meine Bilder und verfolge, was sich in der Schweiz und darüber hinaus bewegt.";
+          const introText = text(data.einleitung).trim();
+          $("intro").textContent = introText && introText !== "Diese Page ist noch im Aufbau." ? introText : "Schön, dass du vorbeischaust! In der Galerie zeige ich dir meine Bilder. Unter «Aktuelles» findest du eigene Beiträge, Wetterprognosen und Baustellen auf deiner Strecke.";
         },
 
         error =>
@@ -2431,7 +2490,7 @@ function startMarkets(fs,db){
 
           const title =
             text(data.titel).trim() ||
-            "Meine Webseite";
+            "jdotk.ch";
 
           $("siteName").textContent = title;
           $("footerName").textContent = title;
