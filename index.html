@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.0">
+<html lang="de-CH" data-version="4.8.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -295,7 +295,9 @@ nav .login:hover{background:#26556e}
 .top{position:relative;justify-content:flex-start;padding-block:14px;gap:8px}
 .top nav{width:100%;justify-content:space-between}
 .top nav .login{position:absolute;top:12px;right:18px;padding:6px 12px}
-.top #updates div{left:50%;transform:translateX(-50%);right:auto}
+.top #updates{position:static}
+.top #updates>div{top:calc(100% + 3px);left:0;right:0;margin-inline:auto;width:min(340px,calc(100% - 28px));box-sizing:border-box;max-height:60vh;max-height:60dvh;overflow-y:auto}
+.top #updates>div>a{font-size:15px;line-height:1.4;min-height:44px;padding:12px 14px;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:540px){nav{gap:0}nav a,#updates summary{padding:8px 6px}nav .login{margin-left:0}#updates summary{font-size:13px}.top{padding-block:11px}.hero .wrap{padding-top:24px}}
 @media(max-width:359px){.top nav a,.top #updates summary{padding-inline:2px;font-size:12px}.tagline{font-size:10px}}
@@ -893,7 +895,8 @@ nav .login:hover{background:#26556e}
     window.addEventListener("hashchange", followHash);
     followHash();
     function position() {
-      if (!menu.open) return;
+      list.style.removeProperty("left");
+      if (!menu.open || window.matchMedia("(max-width:720px)").matches) return;
       const left = menu.getBoundingClientRect().left;
       list.style.left = Math.max(10-left,Math.min(0,document.documentElement.clientWidth-10-left-list.offsetWidth))+"px";
     }
