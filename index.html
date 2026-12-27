@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.0.0">
+<html lang="de-CH" data-version="4.1.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -169,6 +169,8 @@ body.viewer-open{overflow:hidden}
 #boerse input:focus-visible,#boerse select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 @media(max-width:880px){.metalInputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.metalInputs{grid-template-columns:minmax(0,1fr)}.metalBar label{max-width:none}.metalBar small{padding:0}.mkCalc,.mkCard{padding:14px}.metalValue{padding:11px}}
+#newsResults article{overflow-wrap:anywhere}
+#newsResults article p.muted{font-size:14px;margin:0 0 8px}
 #newsResults details summary{cursor:pointer;color:#174ea6;font-weight:700}
 #newsResults details div{padding-top:.55rem}
 #newsResults details a{overflow-wrap:anywhere}
@@ -383,8 +385,7 @@ body.viewer-open{overflow:hidden}
         diese Anbieter technische Verbindungsdaten wie deine IP-Adresse.</p>
         <p>Ein Cloudflare Worker ruft die ausgewählten Quellen nach einem
         festen Zeitplan ab und speichert die Ergebnisse vorübergehend.
-        Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service
-        Bund oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
+        Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service Bund, von ASTRA, BACS, ETH Zürich oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
         <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt Wetterdaten für die Orte gemeinsam. Die Stundenprognose kommt über Cloudflare von Open-Meteo, die 9-Tage-Prognose von MeteoSchweiz und die Warnungen von MeteoAlarm. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
@@ -1439,7 +1440,7 @@ function startMarkets(fs,db){
       const warnBox=document.getElementById("chWarnNews");
       const root = document.getElementById("externalNews");
       const labels = {
-        Bund: "News Service Bund", ASTRA:"ASTRA · Unterwegs", BACS:"BACS · Im Fokus",
+        ETH:"ETH Zürich", Bund: "News Service Bund", ASTRA:"ASTRA · Unterwegs", BACS:"BACS · Im Fokus",
         USGS: "USGS",
         Wetter: "Open-Meteo"
       };
@@ -1498,7 +1499,7 @@ function startMarkets(fs,db){
         return parts[0] + " · " + names.join(", ");
       }
 
-      function selectItems(items, pinned, limit) {
+      function selectItems(items, pinned, limit, overview=true) {
         const seen=new Set(), groups=new Map(), cards=[];
         const ordered=items.slice().sort((a,b)=>
           Number(pinned.has(b.url))-Number(pinned.has(a.url)) || b.time-a.time);
@@ -1507,7 +1508,7 @@ function startMarkets(fs,db){
           url.hash="";
           if(seen.has(url.href)) continue;
           seen.add(url.href);
-          const key=JSON.stringify([x.source,x.category,x.title.trim().toLowerCase()]);
+          const key=JSON.stringify([x.source,x.category,x.title.trim().toLowerCase().replace(/\s+/g," "),x.publisher||""]);
           if(["Bund","BACS","ASTRA"].includes(x.source) && groups.has(key)){
             groups.get(key).related.push(x);
             continue;
@@ -1516,17 +1517,17 @@ function startMarkets(fs,db){
           if(["Bund","BACS","ASTRA"].includes(x.source)) groups.set(key,card);
           cards.push(card);
         }
-        const mixed=cards.some(x=>x.source!=="USGS");
-        const first=[],rest=[],topics=new Set();
+        const mixed=overview&&cards.some(x=>x.source!=="USGS");
+        const first=[],rest=[],extraQuakes=[],topics=new Set();
         let quakes=0;
         for(const x of cards){
           const fixed=pinned.has(x.url);
-          if(mixed && x.source==="USGS" && ++quakes>2 && !fixed) continue;
+          if(mixed && x.source==="USGS" && !fixed && ++quakes>1){if(quakes===2)extraQuakes.push(x);continue;}
           const category=x.category==="Zürich"?"Schweiz":x.category;
-          (fixed || !topics.has(category) ? first : rest).push(x);
+          (!overview || fixed || !topics.has(category) ? first : rest).push(x);
           topics.add(category);
         }
-        return first.concat(rest).slice(0,limit);
+        return first.concat(rest,extraQuakes).slice(0,limit);
       }
 
       function published(x){
@@ -1544,17 +1545,18 @@ function startMarkets(fs,db){
 
       function allowed(item, data, config, hidden) {
         if (!item || !Object.hasOwn(labels, item.source) ||
-            config[["ASTRA","BACS"].includes(item.source)?"Bund":item.source] !== true || hidden.has(item.url) ||
+            config[["ASTRA","BACS","ETH"].includes(item.source)?"Bund":item.source] !== true || hidden.has(item.url) ||
             !config.categories.includes(item.category) ||
             typeof item.title !== "string" || !Number.isFinite(item.time)) return false;
         const last = data.status?.[item.source];
         const now = Date.now();
-        const hours = item===selectedWeather ? 3 : item.source === "Wetter" ? 2 : item.source === "USGS" ? 24 : 168;
+        const hours = item.source==="ETH" ? 336 : item===selectedWeather ? 3 : item.source === "Wetter" ? 2 : item.source === "USGS" ? 24 : 168;
         if (!Number.isFinite(last) || now - last >= 6 * hour ||
             now - item.time >= hours * hour || item.time > now + 900000) return false;
         try {
           const u = new URL(item.url);
           return u.protocol === "https:" && !u.username && !u.password && !u.port && (
+            (item.source==="ETH" && ["ethz.ch","www.ethz.ch"].includes(u.hostname) && ["Wissenschaft","Technologie"].includes(item.category)) ||
             (item.source==="ASTRA" && u.hostname==="blog.astra.admin.ch" && item.category==="Verkehr") ||
             (item.source==="BACS" && u.hostname==="www.bacs.admin.ch" && item.category==="Cybersicherheit") ||
             (item.source === "Bund" && u.hostname.endsWith(".admin.ch")) ||
@@ -1676,7 +1678,7 @@ function startMarkets(fs,db){
           link(local,official,publicLabels[id] || "Offizielle Meldungen · "+name);
           link(local,search,"Google News · "+name);
         }
-        const note=add(root,"p","Die Themen der Bundesmeldungen werden automatisch zugeordnet.");note.className="muted";
+        const note=add(root,"p","Themen und Kurzangaben werden automatisch zugeordnet. Die vollständigen Meldungen findest du bei den Quellen.");note.className="muted";
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
         info.className = "muted";
@@ -1716,7 +1718,7 @@ function startMarkets(fs,db){
             if(topic!=="Schweiz") return x.category===topic;
             return place.value ? ids.includes(place.value) : x.category==="Schweiz" || ids.length>0;
           });
-          const shown=selectItems(matches,pinned,c.limit);
+          const shown=selectItems(matches,pinned,c.limit,!topic);
             const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
             info.textContent = shown.length
               ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
@@ -1725,6 +1727,9 @@ function startMarkets(fs,db){
                 : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
             info.hidden=Boolean(hasLocal&&!weatherWrap.hidden&&!shown.length);
             const official=new Map([
+              ["Wirtschaft",["https://www.snb.ch/de/news-publications/media-releases","SNB · Medienmitteilungen"]],
+              ["Wissenschaft",["https://www.ethz.ch/news","ETH Zürich · Forschung"]],
+              ["Technologie",["https://www.ethz.ch/news","ETH Zürich · ETH-News"]],
               ["Verkehr",["https://blog.astra.admin.ch/","ASTRA · Beiträge zum Strassenverkehr"]],
               ["Cybersicherheit",["https://www.bacs.admin.ch/de/im-fokus","BACS · Im Fokus"]],
 
@@ -1740,10 +1745,12 @@ function startMarkets(fs,db){
               const card = add(grid, "article", "");
               add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + (x.category==="Zürich"?"Schweiz":x.category)).className = badges[x.category] || "";
               add(card, "h4", displayTitle(x));
+              if(typeof x.publisher==="string"&&x.publisher&&["Bund","ETH"].includes(x.source))add(card,"p",x.publisher.slice(0,125)).className="muted";
               if (x.source === "Wetter") link(card, "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0 · Modellwerte, Wind gerundet");
               add(card, "time", published(x)).dateTime = new Date(x.time).toISOString();
               const links = add(card, "div", "");
               links.className = "sources";
+              if(x.source==="ETH")link(links,"https://www.ethz.ch/news","ETH-News Übersicht");
               if(!x.related.length) link(links,x.url,labels[x.source]);
               else {
                 const group=[x,...x.related];
