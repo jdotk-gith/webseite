@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.4">
+<html lang="de-CH" data-version="3.9.5">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -182,6 +182,23 @@ body.viewer-open{overflow:hidden}
 .chWarn summary{cursor:pointer;font-weight:700}
 .chWarn details{margin:10px 0}
 .chWarn .warnEntry{border-top:1px solid #e2d3b4;padding:12px 0;margin-top:8px}
+@media(min-width:801px){.wx-days.nine{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wx-days.nine li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;text-align:left;padding:13px 16px}
+.wx-days.nine .wx-icon{grid-area:1/1/3/2}.wx-days.nine b{grid-area:1/2}
+.wx-days.nine span:not(.wx-icon){grid-area:2/2;overflow-wrap:anywhere}
+.wx-days.nine strong{grid-area:1/3;margin:0}.wx-days.nine small{grid-area:2/3;text-align:right}}
+@media(min-width:801px) and (max-width:1010px){.wx-days.nine li{grid-template-columns:1fr auto}.wx-days.nine .wx-icon{grid-area:1/2}.wx-days.nine b{grid-area:1/1}.wx-days.nine span:not(.wx-icon){grid-area:2/1/3/3}.wx-days.nine strong{grid-area:3/1}.wx-days.nine small{grid-area:3/2}}
+.chWarn:not(.hasWarnings){padding:10px 15px;margin:12px 0}
+.chWarn:not(.hasWarnings) p{margin:4px 0;font-size:.94rem}
+.chWarn small{font-size:.83rem}.chWarn .warnEntry{border-left:5px solid #64748b;padding-left:14px;margin:12px 0;background:#fff}
+.chWarn .warnEntry[data-level="Minor"]{border-left-color:#ddb300}
+.chWarn .warnEntry[data-level="Moderate"]{border-left-color:#dd7600}
+.chWarn .warnEntry[data-level="Severe"]{border-left-color:#c62828}
+.chWarn .warnEntry[data-level="Extreme"]{border-left-color:#782593}
+#newsWx label{display:grid;gap:5px;font-weight:700;max-width:370px}
+#newsWx select{width:100%;min-height:46px;padding:9px 12px;font:inherit;color:var(--navy);border:1px solid #afbfce;border-radius:10px;background:#fff}
+#newsWx{margin:14px 0}#newsWx .wx-now{margin:12px 0;padding:16px 20px}
+#newsWx .wx-now strong{font-size:26px}#newsWx .wx-foot{margin-top:6px}
 </style>
 </head>
 
@@ -274,7 +291,7 @@ body.viewer-open{overflow:hidden}
         </label>
       </div>
       <div id="wxResult" aria-live="polite" aria-atomic="true"></div>
-      <p class="wx-foot">Wetterdaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      <p class="wx-foot">Aktuelles Wetter und Ersatzprognose von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
       </div>
@@ -888,9 +905,43 @@ function startMarkets(fs,db){
  },hide);
 }
 
+    let syncWeather=()=>{};
+    const swissSymbols=["","☀️ Sonnig","🌤️ Meist sonnig","⛅ Teils sonnig","🌥️ Wechselnd bewölkt","☁️ Bedeckt","🌦️ Einzelne Schauer","🌦️ Regen oder Schnee","🌨️ Schneeschauer","🌦️ Regenschauer","🌨️ Regen oder Schnee","🌨️ Schneeschauer","⛈️ Gewitter möglich","⛈️ Gewittrig","🌧️ Leichter Regen","🌨️ Leichter Schneeregen","🌨️ Leichter Schnee","🌧️ Zeitweise Regen","🌨️ Schnee oder Regen","🌨️ Zeitweise Schnee","🌧️ Dauerregen","🌨️ Regen oder Schnee","❄️ Anhaltender Schnee","⛈️ Gewitter möglich","⛈️ Gewittrig","⛈️ Stark gewittrig","🌥️ Hohe Wolken","🌫️ Hochnebel","🌫️ Nebel","🌦️ Einzelne Schauer","🌨️ Leichter Schnee","🌨️ Schnee oder Regen","🌦️ Regenschauer","🌧️ Häufige Schauer","🌨️ Häufige Schneeschauer","☁️ Bedeckt, trocken","⛈️ Gewittrig","⛈️ Gewitter und Schnee","⛈️ Gewitter und Regen","⛈️ Gewitter und Schnee","⛈️ Gewitter möglich","⛈️ Gewitter möglich","⛈️ Gewitter und Schnee"];
     function startWeather(fs, db) {
       const panel = $("wxContent"), select = $("wxPlace"), out = $("wxResult");
-      let timer, request, config, feed;
+      let timer, request, config, feed, forecast, fcRequest;
+      const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(Date.now());
+      async function extend(){
+        if(fcRequest||panel.hidden)return;
+        const active=fcRequest=new AbortController();
+        const timeout=setTimeout(()=>active.abort(),32000);
+        try{
+          const params=["tre200pn","tre200px","rka150p0","jp2000d0"];
+          const parts=await Promise.all(params.map(async param=>{
+            const res=await fetch("/api/warnungen?prognose=9&param="+param,{credentials:"omit",redirect:"error",cache:"no-store",signal:active.signal});
+            if(!res.ok)throw Error();
+            const x=await res.json();
+            if(x.source!=="MeteoSchweiz"||!Number.isFinite(x.run)||!x.places)throw Error();
+            return x;
+          }));
+          const run=Math.min(...parts.map(x=>x.run)),endRun=Math.max(...parts.map(x=>x.run));
+          if(endRun-run>3600000||endRun>Date.now()+60000)throw Error();
+          const places={};
+          for(const id of Object.keys(weatherCities)){
+            const city=parts.map(x=>x.places[id]);
+            if(!city.every(c=>c&&Array.isArray(c.days)&&c.postalCode===city[0].postalCode))continue;
+            const days=city[0].days.filter(d=>d.date>=today()).slice(0,9).map(d=>{
+              const v=city.map(c=>c.days.find(x=>x.date===d.date));
+              return {date:d.date,min:v[0]?.min,max:v[1]?.max,rain:v[2]?.rain,code:v[3]?.code};
+            });
+            places[id]={postalCode:city[0].postalCode,days};
+          }
+          if(fcRequest===active)forecast={run,endRun,places};
+        }catch{}finally{
+          clearTimeout(timeout);
+          if(fcRequest===active){fcRequest=null;paint()}
+        }
+      }
       const local = {format:swissDate};
       const dayLabel = new Intl.DateTimeFormat("de-CH", {
         timeZone:"Europe/Zurich",weekday:"short",day:"2-digit",month:"2-digit"
@@ -921,11 +972,15 @@ function startMarkets(fs,db){
         out.replaceChildren();
         const id=select.value;
         const w=feed?.places?.[id];
-        if(!w || !Number.isFinite(w.updated) || Date.now()-w.updated>=10800000 ||
-           !Array.isArray(w.days) || w.days.length!==5) {
-          el(out,"p","Für diesen Ort sind zurzeit keine aktuellen Wetterdaten verfügbar.");
-          return;
-        }
+        const extended=forecast?.places?.[id];
+        const nine=extended?.days;
+        const validNine=Array.isArray(nine)&&nine.length===9&&forecast.run<=Date.now()+60000&&Date.now()-forecast.run<10800000&&
+          nine.every((d,i)=>d&&d.date===new Date(Date.parse(today()+"T00:00:00Z")+i*86400000).toISOString().slice(0,10)&&
+          [d.min,d.max,d.rain].every(Number.isFinite)&&d.min>=-90&&d.max<=65&&d.min<=d.max&&d.rain>=0&&d.rain<2000&&Number.isInteger(d.code)&&swissSymbols[d.code]);
+        const current=w&&Number.isFinite(w.updated)&&Date.now()-w.updated<10800000&&
+          [w.temp,w.wind,w.humidity,w.rain].every(Number.isFinite);
+        const days=validNine?nine:current&&Array.isArray(w.days)?w.days.filter(d=>d.date>=today()).slice(0,5):[];
+        function nowBlock(out){
         const [icon,desc]=condition(w.code,w.day);
         const banner=el(out,"div","","wx-now");
         const place=el(banner,"div");
@@ -942,10 +997,30 @@ function startMarkets(fs,db){
           el(group,"dd",value);
         }
         el(out,"p",(w.updated<feed.checked?"Gespeicherte Daten vom ":"Aktualisiert am ")+local.format(w.updated)+" · Schweizer Zeit","wx-foot");
-        el(out,"h3","5-Tage-Prognose");
+        }
+        if(current)nowBlock(out);
+        else el(out,"p","Aktuelle Wetterwerte sind momentan nicht verfügbar.");
+        const short=document.getElementById("newsWxResult");
+        if(short){
+          short.replaceChildren();
+          if(current)nowBlock(short);
+          else el(short,"p","Aktuelle Wetterwerte sind momentan nicht verfügbar.");
+          const source=el(short,"p","","wx-foot");
+          Object.assign(el(source,"a","Open-Meteo ↗"),{href:"https://open-meteo.com/",target:"_blank",rel:"noopener noreferrer"});
+          el(source,"span"," · Modellwerte gerundet · ");
+          Object.assign(el(source,"a","CC BY 4.0 ↗"),{href:"https://creativecommons.org/licenses/by/4.0/",target:"_blank",rel:"noopener noreferrer"});
+        }
+        if(!days.length){el(out,"p",fcRequest?"Prognose wird geladen …":"Prognose momentan nicht verfügbar.");return}
+        el(out,"h3",days.length+"-Tage-Prognose");
+        const credit=el(out,"p","","wx-foot");
+        if(validNine){
+          Object.assign(el(credit,"a","Quelle: MeteoSchweiz ↗"),{href:"https://opendatadocs.meteoswiss.ch/de/e-forecast-data/e4-local-forecast-data",target:"_blank",rel:"noopener noreferrer"});
+          el(credit,"span"," · PLZ "+extended.postalCode+" · Prognose "+local.format(forecast.run)+(forecast.endRun===forecast.run?"":" bis "+local.format(forecast.endRun))+" · Schweizer Zeit · Werte gerundet, eigene Symbole");
+        }else credit.textContent=fcRequest?"Open-Meteo · 9-Tage-Prognose wird geladen …":"Open-Meteo · 9-Tage-Prognose derzeit nicht verfügbar.";
         const list=el(out,"ol","","wx-days");
-        for(const d of w.days) {
-          const li=el(list,"li"), [symbol,text]=condition(d.code);
+        if(validNine)list.className+=" nine";
+        for(const d of days) {
+          const li=el(list,"li"), [symbol,text]=validNine?swissSymbols[d.code].split(/ (.*)/):condition(d.code);
           el(li,"b",dayLabel.format(new Date(d.date+"T12:00:00Z")));
           el(li,"span",symbol,"wx-icon").setAttribute("aria-hidden","true");
           el(li,"span",text);
@@ -954,10 +1029,22 @@ function startMarkets(fs,db){
         }
         el(out,"p","Höchst- und Tiefstwerte in °C · Niederschlag pro Tag","wx-foot");
       }
-      select.addEventListener("change",paint);
+      syncWeather=()=>{
+        const box=document.getElementById("newsWx"), dest=document.getElementById("newsWxSelect");
+        if(!box||!dest)return;
+        box.hidden=panel.hidden;
+        box.onweatherready?.();
+        if(panel.hidden)return;
+        dest.replaceChildren(...Array.from(select.options,o=>new Option(o.text,o.value)));
+        dest.value=select.value;
+        dest.onchange=()=>{select.value=dest.value;paint()};
+        if(feed||forecast)paint();
+      };
+      select.addEventListener("change",()=>{const dest=document.getElementById("newsWxSelect");if(dest)dest.value=select.value;paint()});
       async function refresh() {
         request?.abort();
         const active=request=new AbortController();
+        extend();
         const timeout=setTimeout(()=>active.abort(),10000);
         try {
           const r=await fetch("/api/wetter",{credentials:"omit",cache:"no-store",redirect:"error",signal:active.signal});
@@ -969,7 +1056,7 @@ function startMarkets(fs,db){
         } catch {
           if(request!==active || panel.hidden) return;
           feed=null;
-          out.textContent="Die Wetterdaten sind momentan nicht verfügbar.";
+          paint();
         } finally {clearTimeout(timeout);}
       }
       function stop() {
@@ -978,6 +1065,7 @@ function startMarkets(fs,db){
         request=null;
         feed=null;
         panel.hidden=true;
+        fcRequest?.abort();fcRequest=null;forecast=null;syncWeather();
         out.replaceChildren();
       }
       fs.onSnapshot(fs.doc(db,"weatherConfig","public"),snapshot=>{
@@ -991,6 +1079,7 @@ function startMarkets(fs,db){
         for(const id of ids) select.add(new Option(weatherCities[id],id));
         select.value=ids.includes(before)?before:config.home;
         panel.hidden=false;
+        syncWeather();
         out.textContent="Wetterdaten werden geladen …";
         refresh();
         timer=setInterval(refresh,config.minutes*60000);
@@ -1358,6 +1447,18 @@ function startMarkets(fs,db){
           btn.addEventListener("click",()=>{topic=value; render();});
           return [value,btn];
         });
+        if(warnBox)root.append(warnBox);
+        const weatherWrap=add(root,"div","");
+        weatherWrap.hidden=true;
+        if(c.Wetter&&enabled.includes("Wetter")){
+          const localWx=add(weatherWrap,"div","");localWx.id="newsWx";localWx.hidden=true;
+          const picker=add(add(localWx,"label","Ort auswählen"),"select","");
+          picker.id="newsWxSelect";
+          const result=add(localWx,"div","Wetterdaten werden geladen …");result.id="newsWxResult";
+          result.setAttribute("aria-live","polite");
+          localWx.onweatherready=()=>{if(!root.hidden&&typeof localWx.redraw==="function")localWx.redraw()};
+          syncWeather();
+        }
         const locationBox=add(root,"div","");
         locationBox.id="newsLocation";
         const label=add(locationBox,"label","Ort auswählen");
@@ -1392,7 +1493,7 @@ function startMarkets(fs,db){
           link(local,official,publicLabels[id] || "Offizielle Meldungen · "+name);
           link(local,search,"Google News · "+name);
         }
-        if (c.Bund) add(root, "p", "Die Themen der Bundesmeldungen werden automatisch zugeordnet.").className = "muted";
+        const note=add(root,"p","Die Themen der Bundesmeldungen werden automatisch zugeordnet.");note.className="muted";
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
         info.className = "muted";
@@ -1403,6 +1504,12 @@ function startMarkets(fs,db){
         let feedData=null;
         function render() {
           if(warnBox) warnBox.hidden=topic!=="Wetter";
+          weatherWrap.hidden=topic!=="Wetter";
+          note.hidden=!c.Bund||topic==="Wetter";
+          const localPanel=document.getElementById("newsWx");
+          if(localPanel)localPanel.redraw=render;
+          const hasLocal=topic==="Wetter"&&localPanel&&!localPanel.hidden;
+          if(hasLocal&&hidden.has("https://open-meteo.com/"))weatherWrap.hidden=true;
           for(const [value,btn] of buttons){
             btn.classList.toggle("active",topic===value);
             btn.setAttribute("aria-pressed",String(topic===value));
@@ -1412,6 +1519,7 @@ function startMarkets(fs,db){
           if(!feedData) return;
           const data=feedData;
           const matches=data.items.filter(x=>{
+            if(hasLocal&&x.source==="Wetter")return false;
             if(!allowed(x,data,c,hidden)) return false;
             const ids=localIds(x);
             if(ids.length && !ids.some(id=>activeCities.has(id))) return false;
@@ -1426,13 +1534,14 @@ function startMarkets(fs,db){
               : (topic === "Schweiz" && place.value
                 ? "Für " + weatherCities[place.value] + " liegen derzeit keine passenden Meldungen vor."
                 : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
+            info.hidden=Boolean(hasLocal&&!weatherWrap.hidden&&!shown.length);
             const official=new Map([
               ["Verkehr",["https://blog.astra.admin.ch/","ASTRA · Beiträge zum Strassenverkehr"]],
               ["Cybersicherheit",["https://www.bacs.admin.ch/de/im-fokus","BACS · Im Fokus"]],
-              ["Wetter",["https://www.meteoschweiz.admin.ch/","MeteoSchweiz · Wetter und Warnungen"]]
+
             ]).get(topic);
             if(official)link(add(info,"span"," · "),official[0],official[1]);
-            if(!shown.length && topic && topic!=="Schweiz" && !official){
+            if(!shown.length && topic && topic!=="Schweiz" && topic!=="Wetter" && !official){
               const query=encodeURIComponent(topic+" Schweiz when:7d");
               link(add(info,"span"," "),"https://news.google.com/search?q="+query+"&hl=de&gl=CH&ceid=CH:de",
                 "Extern bei Google News nach "+topic+" suchen");
@@ -1478,6 +1587,7 @@ function startMarkets(fs,db){
             if (current === controller && !root.hidden) {
               feedData = null;
               grid.replaceChildren();
+              info.hidden=false;
               info.textContent = "Externe Meldungen sind momentan nicht verfügbar.";
             }
           } finally { clearTimeout(timeout); }
@@ -2016,19 +2126,20 @@ function startMarkets(fs,db){
       link(top,map,"Warnkarte von MeteoSchweiz");
       add(b,"p",!fresh?(busy&&!failed?"Warnungen werden abgerufen …":"Warnlage derzeit nicht abrufbar. Bitte die offizielle Warnkarte prüfen."):
         rows.length?"Schweizweite Übersicht für alle Orte. Massgebend ist die offizielle Warnkarte.":
-        "Im Schweizer MeteoAlarm-Feed sind keine gültigen Einträge vorhanden. Das ist keine Entwarnung.").role="status";
+        "Keine Einträge im Schweizer Feed. Das ist keine Entwarnung.").role="status";
       if(rows.length){
         const list=add(b,"details","");list.open=expanded??true;
         add(list,"summary",rows.length===1?"1 Eintrag":rows.length+" Einträge");
         for(const row of rows){
           const entry=add(list,"div","");entry.className="warnEntry";
+          if(["Minor","Moderate","Severe","Extreme"].includes(row.severity))entry.setAttribute("data-level",row.severity);
           add(entry,"strong",row.area);
           add(entry,"div",row.title);
           add(entry,"div","MeteoAlarm · "+row.event+" · "+row.severity);
           add(entry,"small","Von "+date(row.onset)+" bis "+date(row.expires)+" · Schweizer Zeit");
         }
       }
-      const foot=add(b,"small",fresh?"Stand des Feeds "+date(data.updated)+" · Schweizer Zeit · ":"");
+      const foot=add(b,"small",fresh?"Abruf "+date(data.checked)+" · Feedstand "+date(data.updated)+" · Schweizer Zeit · ":"");
       foot.append("Quelle: MeteoSchweiz via ");
       link(foot,"https://www.meteoalarm.org/en/live/region/CH/","MeteoAlarm");
       foot.append(" · ");link(foot,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0");
@@ -2042,7 +2153,7 @@ function startMarkets(fs,db){
       const r=await fetch("/api/warnungen",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
       if(!r.ok)throw Error();
       const d=await r.json();
-      if(!d.ok||d.region!=="CH"||!Number.isFinite(d.updated)||!Number.isFinite(d.validUntil)||
+      if(!d.ok||d.region!=="CH"||!Number.isFinite(d.checked)||!Number.isFinite(d.updated)||!Number.isFinite(d.validUntil)||
          d.validUntil>Date.now()+420000||d.validUntil<=Date.now()||!Array.isArray(d.items)||
          !d.items.every(x=>x&&Number.isFinite(x.onset)&&Number.isFinite(x.expires)&&x.area&&x.title&&x.severity&&x.event))throw Error();
       data=d;failed=false;
