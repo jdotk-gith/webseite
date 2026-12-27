@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.1">
+<html lang="de-CH" data-version="4.8.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -401,14 +401,20 @@ nav .login:hover{background:#26556e}
 #start[data-wetter="fair"] .flor{opacity:.6}
 #start[data-wetter="fair"] .breit{display:none}
 #start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"]) .decken{display:block}
-#start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"],[data-wetter="fog"]) :is(.sonne,.stars,.mond,.spiegel,.voegel){display:none}
+#start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"],[data-wetter="fog"]) :is(.sonne,.stars,.spiegel,.voegel){display:none}
 #start:is([data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"]) .regenzug{display:block;opacity:var(--regenmenge)}
 #start[data-wetter="drizzle"] .regenzug{opacity:.38}
 #start[data-wetter="drizzle"] .stark{display:none}
 #start[data-wetter="storm"] .decken{filter:brightness(.66)}
 #start[data-wetter="fog"] .hauch{display:block}
 #start[data-wetter="fog"] .berge{opacity:.38}
-#start[data-wetter="partial"] .mond{filter:opacity(.84)}
+/* Die bewegten Wolken liegen im SVG vor dem Mond. */
+#start[data-phase="nacht"] .decken{opacity:.38}
+#start[data-phase="nacht"] .flor{transform:translateY(13px)}
+#start[data-phase="nacht"] .flor .wolkenfahrt{fill:url(#nachtwolke482);opacity:.76;animation-delay:calc(var(--zugzeit) * -.38)}
+#start[data-phase="nacht"][data-wetter="fair"] .flor{transform:translateY(30px)}
+#start[data-phase="nacht"][data-wetter="fog"] .flor{display:block;opacity:.5}
+#start[data-phase="nacht"][data-wetter="storm"] .decken{opacity:.48}
 #start .wolkenfahrt{animation:seezug var(--zugzeit) linear infinite}
 #start .regenfilm{animation:regenfall 1.25s linear infinite}
 #start .regenfilm.stark{animation-duration:.87s}
@@ -497,6 +503,7 @@ nav .login:hover{background:#26556e}
 <path class="mondlicht" fill="url(#mondgold)"/>
 </g>
 <defs>
+<linearGradient id="nachtwolke482" x2="0" y2="1"><stop stop-color="#92abc6" stop-opacity=".88"/><stop offset=".22" stop-color="#65809f"/><stop offset=".87" stop-color="#314e6c"/><stop offset="1" stop-color="#314e6c" stop-opacity=".72"/></linearGradient>
 <linearGradient id="wolkenboden" x2="0" y2="1"><stop stop-color="var(--dunkel)"/><stop offset="1" stop-color="var(--dunst)"/></linearGradient>
 <linearGradient id="dunst48" x2="0" y2="1"><stop stop-color="var(--dunst)" stop-opacity="0"/><stop offset=".45" stop-color="var(--dunst)" stop-opacity=".86"/><stop offset="1" stop-color="var(--dunst)" stop-opacity="0"/></linearGradient>
 <path id="cumulus48" d="M0 45 Q4 23 28 26 C30 3 61 -9 79 12 Q100 3 116 26 Q139 23 149 45Z"/>
