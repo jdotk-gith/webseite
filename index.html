@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.6">
+<html lang="de-CH" data-version="4.0.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -219,6 +219,23 @@ body.viewer-open{overflow:hidden}
 .wx-labels time{flex:1;min-width:0}.wx-labels time span{display:block;font-weight:400;color:#50657a}
 @media(max-width:600px){.wx-trend{padding:12px 5px}.wx-trend figcaption{padding:0 7px}.wx-key{font-size:12px;gap:12px}}
 @container(max-width:490px){.wx-labels time span{display:none}.wx-labels,.wx-plot{font-size:clamp(10px,3.6cqw,13px)}.wx-dot span{padding:0}.wx-plot{height:164px}}
+.wx-hourbox{margin:20px 0 30px;min-width:0}
+.wx-hourbox h3{margin:0}
+.wx-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:8px;margin:12px 0 22px}
+.wx-metrics div{background:#f2f6fc;padding:12px;border-radius:12px}
+.wx-metrics dt{font-size:14px;color:#425b75}.wx-metrics dd{margin:0;font-size:18px;font-weight:700}
+.wx-hhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wx-hhead button{min-width:44px;min-height:44px;margin-left:6px;padding:6px 12px;font-size:20px}
+.wx-scroll{overflow-x:auto;border:1px solid #dce5ef;border-radius:14px;scrollbar-color:#89a7ce #eff5ff}
+.wx-scroll:focus-visible{outline:3px solid #2563eb}
+.wx-strip{position:relative;display:grid;grid-template-columns:repeat(24,1fr);min-width:1824px;background:linear-gradient(white,#f6faff)}
+.wx-hour{text-align:center;padding:12px 0;color:#18324d;border-right:1px solid #e4ecf6;font-size:14px;line-height:1.5}
+.wx-hour.dark{background:#193d720c}
+.wx-hour>*{display:block}.wx-hour small{font-size:13px;color:#425b75}
+.wx-hour strong{font-size:17px;margin:4px 0 94px}.wx-hour em{font-style:normal;font-weight:700;color:#075ca2}
+.wx-strip svg{position:absolute;bottom:49px;left:0;width:100%;height:78px;pointer-events:none}
+.wx-hourbox .wx-foot{margin:8px 0 12px}
+@media(max-width:510px){.wx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wx-metrics div{padding:8px}.wx-metrics dt{font-size:13px}}
 </style>
 </head>
 
@@ -311,7 +328,7 @@ body.viewer-open{overflow:hidden}
         </label>
       </div>
       <div id="wxResult" aria-live="polite" aria-atomic="true"></div>
-      <p class="wx-foot">Aktuelles Wetter und Ersatzprognose von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      <p class="wx-foot">Aktuelles Wetter, Stundenwerte und Ersatzprognose von <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         · Modellwerte gerundet, Wettercodes als Symbole und deutscher Text dargestellt.</p>
       </div>
@@ -369,7 +386,7 @@ body.viewer-open{overflow:hidden}
         Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service
         Bund oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
-        <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt die Daten für alle freigegebenen Orte zusammen. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
+        <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt Wetterdaten für die Orte gemeinsam. Die Stundenprognose kommt über Cloudflare von Open-Meteo, die 9-Tage-Prognose von MeteoSchweiz und die Warnungen von MeteoAlarm. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
@@ -991,6 +1008,81 @@ function startMarkets(fs,db){
         parent.append(elem);
         return elem;
       }
+      let hoursData,hourRequest;
+      const swissClock=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+      const dateCH=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"});
+      async function loadHours(){
+        if(hourRequest||panel.hidden)return;
+        const active=hourRequest=new AbortController();
+        const timeout=setTimeout(()=>active.abort(),15500);
+        try{
+          const resp=await fetch("/api/warnungen?prognose=24",{credentials:"omit",redirect:"error",cache:"no-store",signal:active.signal});
+          if(!resp.ok)throw Error();
+          const data=await resp.json();
+          if(hourRequest===active&&data.source==="Open-Meteo"&&data.places)hoursData=data;
+        }catch{}finally{
+          clearTimeout(timeout);
+          if(hourRequest===active){hourRequest=null;paint()}
+        }
+      }
+      function hourly(id){
+        const data=hoursData?.places?.[id],now=Date.now(),base=Math.floor(now/3600000)*3600000;
+        const rows=Array.isArray(data?.hours)?data.hours.filter(a=>Array.isArray(a)&&a[0]>=base).slice(0,25):[];
+        const section=el(out,"section","","wx-hourbox");
+        if(rows.length!==25||!Number.isFinite(hoursData.checked)||now-hoursData.checked>7200000||hoursData.checked>now+60000||
+           !rows.every(([t,v],i)=>t===base+i*3600000&&Number.isFinite(v)&&v>=-90&&v<=65)){
+          el(section,"p",hourRequest?"Stundenprognose wird geladen …":"Stundenprognose momentan nicht verfügbar.","wx-foot");return;
+        }
+        const [[time,,,,,feel,dir,gust,uv],...next]=rows;
+        const [rise,set]=(data.sun||[]).find(([t])=>dateCH.format(t)===today())||[];
+        const range=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+        const compass="N NNO NO ONO O OSO SO SSO S SSW SW WSW W WNW NW NNW".split(" ");
+        el(section,"h3","Wetter um "+swissClock.format(time)+" Uhr");
+        const stats=el(section,"dl","","wx-metrics");
+        for(const [label,val] of [
+          ["Gefühlt",range(feel,-120,95)?one(feel)+" °C":"–"],
+          ["Wind aus",range(dir,0,360)?compass[Math.round(dir/22.5)%16]+" · "+Math.round(dir)+"°":"–"],
+          ["Böenspitze",range(gust,0,500)?Math.round(gust)+" km/h":"–"],
+          ["UV-Index",range(uv,0,40)?one(uv):"–"],
+          ["Sonnenaufgang",rise?swissClock.format(rise)+" Uhr":"–"],
+          ["Sonnenuntergang",set?swissClock.format(set)+" Uhr":"–"]]){
+          const cell=el(stats,"div");el(cell,"dt",label);el(cell,"dd",val);
+        }
+        const head=el(section,"div","","wx-hhead");
+        el(head,"h3","Nächste 24 Stunden");
+        const buttons=el(head,"div");
+        el(section,"p","Temperatur in °C · Niederschlagswahrscheinlichkeit in % für die Stunde bis zur angegebenen Zeit. Dunkle Spalten zeigen die Nacht.","wx-foot");
+        const scroll=el(section,"div","","wx-scroll");
+        scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Stundenprognose, horizontal scrollbar");
+        for(const n of [-1,1]){
+          const b=el(buttons,"button",n<0?"←":"→");b.type="button";
+          b.setAttribute("aria-label",n<0?"Frühere Stunden":"Spätere Stunden");
+          b.addEventListener("click",()=>scroll.scrollBy({left:n*Math.max(76,scroll.clientWidth-76)}));
+        }
+        const strip=el(scroll,"div","","wx-strip");
+        const temps=next.map(a=>a[1]),lo=Math.min(...temps),hi=Math.max(...temps);
+        const points=[];
+        next.forEach(([t,temp,p,code,day],i)=>{
+          const cell=el(strip,"div","","wx-hour"+(day===0?" dark":""));
+          const [icon,desc]=condition(code,day);
+          el(cell,"small",dayLabel.format(t).split(",")[0]);
+          el(cell,"b",swissClock.format(t));
+          const symbol=el(cell,"span",day===0&&icon==="🌦️"?"🌧️":icon,"wx-icon");
+          symbol.title=desc;symbol.setAttribute("role","img");symbol.setAttribute("aria-label",desc);
+          el(cell,"strong",one(temp)+"°");
+          el(cell,"em",range(p,0,100)?Math.round(p)+" %":"–");
+          points.push([38+76*i,39-62*(temp-(lo+hi)/2)/Math.max(hi-lo,3)]);
+        });
+        function shape(parent,name,attrs){
+          const e=document.createElementNS("http://www.w3.org/2000/svg",name);
+          for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+          parent.append(e);return e;
+        }
+        const svg=shape(strip,"svg",{viewBox:"0 0 1824 78",preserveAspectRatio:"none","aria-hidden":"true"});
+        shape(svg,"polyline",{points:points.join(" "),fill:"none",stroke:"#2563eb","stroke-width":3});
+        for(const [cx,cy] of points)shape(svg,"circle",{cx,cy,r:4,fill:"white",stroke:"#2563eb","stroke-width":2});
+        el(section,"p","Open-Meteo · Abruf "+local.format(hoursData.checked)+" · Schweizer Zeit · Modellwerte gerundet","wx-foot");
+      }
       function trend(days){
         if(days.length<2||!days.every(d=>Number.isFinite(d.min)&&Number.isFinite(d.max)&&d.min<=d.max))return;
         const fig=el(out,"figure","","wx-trend");
@@ -1086,6 +1178,7 @@ function startMarkets(fs,db){
           el(source,"span"," · Modellwerte gerundet · ");
           Object.assign(el(source,"a","CC BY 4.0 ↗"),{href:"https://creativecommons.org/licenses/by/4.0/",target:"_blank",rel:"noopener noreferrer"});
         }
+        hourly(id);
         if(!days.length){el(out,"p",fcRequest?"Prognose wird geladen …":"Prognose momentan nicht verfügbar.");return}
         el(out,"h3",days.length+"-Tage-Prognose");
         const credit=el(out,"p","","wx-foot");
@@ -1130,7 +1223,7 @@ function startMarkets(fs,db){
       async function refresh() {
         request?.abort();
         const active=request=new AbortController();
-        extend();
+        extend();loadHours();
         const timeout=setTimeout(()=>active.abort(),10000);
         try {
           const r=await fetch("/api/wetter",{credentials:"omit",cache:"no-store",redirect:"error",signal:active.signal});
@@ -1151,6 +1244,7 @@ function startMarkets(fs,db){
         request=null;
         feed=null;
         panel.hidden=true;
+        hourRequest?.abort();hourRequest=null;hoursData=null;
         fcRequest?.abort();fcRequest=null;forecast=null;selectedWeather=null;syncWeather();
         out.replaceChildren();
       }
