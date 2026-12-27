@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.5">
+<html lang="de-CH" data-version="3.9.6">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -199,6 +199,26 @@ body.viewer-open{overflow:hidden}
 #newsWx select{width:100%;min-height:46px;padding:9px 12px;font:inherit;color:var(--navy);border:1px solid #afbfce;border-radius:10px;background:#fff}
 #newsWx{margin:14px 0}#newsWx .wx-now{margin:12px 0;padding:16px 20px}
 #newsWx .wx-now strong{font-size:26px}#newsWx .wx-foot{margin-top:6px}
+.wx-trend{margin:15px 0 18px;border-radius:16px;border:1px solid #dce6f0;padding:16px;background:linear-gradient(180deg,#fff,#f6faff);color:#193653;container-type:inline-size}
+.wx-trend figcaption,.wx-key{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.wx-trend figcaption{justify-content:space-between;margin-bottom:8px}
+.wx-key{font-weight:650;font-size:14px}
+.wx-key span{display:inline-flex;align-items:center;gap:6px}
+.wx-key span:before{content:"";background:currentColor;width:9px;height:9px;border-radius:50%}
+.wx-key .wx-lo:before,.wx-plot .wx-lo.wx-dot{border-radius:2px}
+.wx-hi{color:#b64610}.wx-lo{color:#1559bd}
+.wx-plot{position:relative;height:184px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.wx-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wx-plot polyline{stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;fill:none}
+.wx-guide{position:absolute;top:6%;bottom:0;border-left:1px solid #dce6f0}
+.wx-zero{position:absolute;width:100%;border-top:1px dashed #70859a}
+.wx-dot{position:absolute;width:9px;height:9px;background:currentColor;box-shadow:0 0 0 2px white;border-radius:50%;transform:translate(-50%,-50%)}
+.wx-dot span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.4;background:#ffffffed;border-radius:4px;padding:0 2px}
+.wx-dot.wx-hi span{bottom:13px}.wx-dot.wx-lo span{top:13px}
+.wx-labels{display:flex;text-align:center;font-size:13px;font-weight:700;padding-top:6px}
+.wx-labels time{flex:1;min-width:0}.wx-labels time span{display:block;font-weight:400;color:#50657a}
+@media(max-width:600px){.wx-trend{padding:12px 5px}.wx-trend figcaption{padding:0 7px}.wx-key{font-size:12px;gap:12px}}
+@container(max-width:490px){.wx-labels time span{display:none}.wx-labels,.wx-plot{font-size:clamp(10px,3.6cqw,13px)}.wx-dot span{padding:0}.wx-plot{height:164px}}
 </style>
 </head>
 
@@ -349,7 +369,7 @@ body.viewer-open{overflow:hidden}
         Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service
         Bund oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
-        <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt die Daten für alle freigegebenen Orte zusammen. Die Wahl wird beim Neuladen zurückgesetzt. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
+        <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt die Daten für alle freigegebenen Orte zusammen. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
         deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
@@ -905,7 +925,10 @@ function startMarkets(fs,db){
  },hide);
 }
 
-    let syncWeather=()=>{};
+    let syncWeather=()=>{}, selectedWeather=null;
+    const placeKey="jdotk.weather.place";
+    let preferredPlace="";
+    try{preferredPlace=localStorage.getItem(placeKey)||""}catch{}
     const swissSymbols=["","☀️ Sonnig","🌤️ Meist sonnig","⛅ Teils sonnig","🌥️ Wechselnd bewölkt","☁️ Bedeckt","🌦️ Einzelne Schauer","🌦️ Regen oder Schnee","🌨️ Schneeschauer","🌦️ Regenschauer","🌨️ Regen oder Schnee","🌨️ Schneeschauer","⛈️ Gewitter möglich","⛈️ Gewittrig","🌧️ Leichter Regen","🌨️ Leichter Schneeregen","🌨️ Leichter Schnee","🌧️ Zeitweise Regen","🌨️ Schnee oder Regen","🌨️ Zeitweise Schnee","🌧️ Dauerregen","🌨️ Regen oder Schnee","❄️ Anhaltender Schnee","⛈️ Gewitter möglich","⛈️ Gewittrig","⛈️ Stark gewittrig","🌥️ Hohe Wolken","🌫️ Hochnebel","🌫️ Nebel","🌦️ Einzelne Schauer","🌨️ Leichter Schnee","🌨️ Schnee oder Regen","🌦️ Regenschauer","🌧️ Häufige Schauer","🌨️ Häufige Schneeschauer","☁️ Bedeckt, trocken","⛈️ Gewittrig","⛈️ Gewitter und Schnee","⛈️ Gewitter und Regen","⛈️ Gewitter und Schnee","⛈️ Gewitter möglich","⛈️ Gewitter möglich","⛈️ Gewitter und Schnee"];
     function startWeather(fs, db) {
       const panel = $("wxContent"), select = $("wxPlace"), out = $("wxResult");
@@ -968,6 +991,55 @@ function startMarkets(fs,db){
         parent.append(elem);
         return elem;
       }
+      function trend(days){
+        if(days.length<2||!days.every(d=>Number.isFinite(d.min)&&Number.isFinite(d.max)&&d.min<=d.max))return;
+        const fig=el(out,"figure","","wx-trend");
+        const cap=el(fig,"figcaption");
+        el(cap,"b","Temperaturverlauf · °C");
+        const legend=el(cap,"span","","wx-key");
+        el(legend,"span","Höchstwert","wx-hi");
+        el(legend,"span","Tiefstwert","wx-lo");
+        const plot=el(fig,"div","","wx-plot");
+        plot.setAttribute("role","img");
+        plot.setAttribute("aria-label","Temperaturverlauf in Grad Celsius. "+days.map(d=>dayLabel.format(new Date(d.date+"T12:00Z"))+" Maximum "+one(d.max)+", Minimum "+one(d.min)).join(". "));
+        const high=Math.max(...days.map(d=>d.max)),low=Math.min(...days.map(d=>d.min));
+        const range=Math.max(4,high-low),center=(low+high)/2;
+        const y=v=>50-60*(v-center)/range;
+        const x=i=>100*(i+.5)/days.length;
+        for(let i=0;i<days.length;i++){
+          const guide=el(plot,"div","","wx-guide");
+          guide.style.left=x(i)+"%";
+        }
+        if(high>=0&&low<=0){
+          const zero=el(plot,"div","","wx-zero");
+          zero.style.top=y(0)+"%";
+        }
+        const ns="http://www.w3.org/2000/svg";
+        const svg=document.createElementNS(ns,"svg");
+        svg.setAttribute("viewBox","0 0 100 100");
+        svg.setAttribute("preserveAspectRatio","none");
+        svg.setAttribute("aria-hidden","true");
+        plot.append(svg);
+        for(const [field,cls] of [["max","wx-hi"],["min","wx-lo"]]){
+          const line=document.createElementNS(ns,"polyline");
+          line.setAttribute("points",days.map((d,i)=>x(i)+","+y(d[field])).join(" "));
+          line.setAttribute("class",cls);
+          line.setAttribute("vector-effect","non-scaling-stroke");
+          svg.append(line);
+          days.forEach((d,i)=>{
+            const dot=el(plot,"div","","wx-dot "+cls);
+            dot.style.left=x(i)+"%";dot.style.top=y(d[field])+"%";
+            el(dot,"span",String(Math.round(d[field]))+"°");
+          });
+        }
+        const labels=el(fig,"div","","wx-labels");
+        for(const day of days){
+          const stamp=new Date(day.date+"T12:00Z");
+          const label=el(labels,"time",new Intl.DateTimeFormat("de-CH",{weekday:"short",timeZone:"Europe/Zurich"}).format(stamp).replace(".",""));
+          label.dateTime=day.date;
+          el(label,"span",day.date.slice(8)+"."+day.date.slice(5,7)+".");
+        }
+      }
       function paint() {
         out.replaceChildren();
         const id=select.value;
@@ -980,6 +1052,10 @@ function startMarkets(fs,db){
         const current=w&&Number.isFinite(w.updated)&&Date.now()-w.updated<10800000&&
           [w.temp,w.wind,w.humidity,w.rain].every(Number.isFinite);
         const days=validNine?nine:current&&Array.isArray(w.days)?w.days.filter(d=>d.date>=today()).slice(0,5):[];
+        selectedWeather=current?{source:"Wetter",category:"Wetter",time:w.updated,
+          title:weatherCities[id]+" · "+one(w.temp)+" °C · Wind "+Math.round(w.wind)+" km/h",
+          url:"https://open-meteo.com/"}:null;
+        document.getElementById("newsWx")?.onweatherready?.();
         function nowBlock(out){
         const [icon,desc]=condition(w.code,w.day);
         const banner=el(out,"div","","wx-now");
@@ -1017,6 +1093,7 @@ function startMarkets(fs,db){
           Object.assign(el(credit,"a","Quelle: MeteoSchweiz ↗"),{href:"https://opendatadocs.meteoswiss.ch/de/e-forecast-data/e4-local-forecast-data",target:"_blank",rel:"noopener noreferrer"});
           el(credit,"span"," · PLZ "+extended.postalCode+" · Prognose "+local.format(forecast.run)+(forecast.endRun===forecast.run?"":" bis "+local.format(forecast.endRun))+" · Schweizer Zeit · Werte gerundet, eigene Symbole");
         }else credit.textContent=fcRequest?"Open-Meteo · 9-Tage-Prognose wird geladen …":"Open-Meteo · 9-Tage-Prognose derzeit nicht verfügbar.";
+        trend(days);
         const list=el(out,"ol","","wx-days");
         if(validNine)list.className+=" nine";
         for(const d of days) {
@@ -1029,6 +1106,15 @@ function startMarkets(fs,db){
         }
         el(out,"p","Höchst- und Tiefstwerte in °C · Niederschlag pro Tag","wx-foot");
       }
+      function changePlace(id){
+        if(!config?.cities?.includes(id)||!Object.hasOwn(weatherCities,id))return;
+        preferredPlace=id;
+        try{localStorage.setItem(placeKey,id)}catch{}
+        select.value=id;
+        const dest=document.getElementById("newsWxSelect");
+        if(dest)dest.value=id;
+        paint();
+      }
       syncWeather=()=>{
         const box=document.getElementById("newsWx"), dest=document.getElementById("newsWxSelect");
         if(!box||!dest)return;
@@ -1037,10 +1123,10 @@ function startMarkets(fs,db){
         if(panel.hidden)return;
         dest.replaceChildren(...Array.from(select.options,o=>new Option(o.text,o.value)));
         dest.value=select.value;
-        dest.onchange=()=>{select.value=dest.value;paint()};
+        dest.onchange=()=>changePlace(dest.value);
         if(feed||forecast)paint();
       };
-      select.addEventListener("change",()=>{const dest=document.getElementById("newsWxSelect");if(dest)dest.value=select.value;paint()});
+      select.addEventListener("change",()=>changePlace(select.value));
       async function refresh() {
         request?.abort();
         const active=request=new AbortController();
@@ -1065,7 +1151,7 @@ function startMarkets(fs,db){
         request=null;
         feed=null;
         panel.hidden=true;
-        fcRequest?.abort();fcRequest=null;forecast=null;syncWeather();
+        fcRequest?.abort();fcRequest=null;forecast=null;selectedWeather=null;syncWeather();
         out.replaceChildren();
       }
       fs.onSnapshot(fs.doc(db,"weatherConfig","public"),snapshot=>{
@@ -1074,10 +1160,13 @@ function startMarkets(fs,db){
         if(!config?.enabled || !Array.isArray(config.cities) || ![15,30,60].includes(config.minutes)) return;
         const ids=Object.keys(weatherCities).filter(id=>config.cities.includes(id));
         if(!ids.includes(config.home)) return;
-        const before=select.value;
+        if(preferredPlace&&!ids.includes(preferredPlace)){
+          preferredPlace="";
+          try{localStorage.removeItem(placeKey)}catch{}
+        }
         select.replaceChildren();
         for(const id of ids) select.add(new Option(weatherCities[id],id));
-        select.value=ids.includes(before)?before:config.home;
+        select.value=preferredPlace||config.home;
         panel.hidden=false;
         syncWeather();
         out.textContent="Wetterdaten werden geladen …";
@@ -1366,7 +1455,7 @@ function startMarkets(fs,db){
             typeof item.title !== "string" || !Number.isFinite(item.time)) return false;
         const last = data.status?.[item.source];
         const now = Date.now();
-        const hours = item.source === "Wetter" ? 2 : item.source === "USGS" ? 24 : 168;
+        const hours = item===selectedWeather ? 3 : item.source === "Wetter" ? 2 : item.source === "USGS" ? 24 : 168;
         if (!Number.isFinite(last) || now - last >= 6 * hour ||
             now - item.time >= hours * hour || item.time > now + 900000) return false;
         try {
@@ -1517,10 +1606,16 @@ function startMarkets(fs,db){
           locationBox.hidden=topic!=="Schweiz" || !activeCities.size;
           updateLinks();
           if(!feedData) return;
-          const data=feedData;
+          // Der News-Feed enthält nur Zürich. Für «Alle» gilt die aktuelle Ortswahl.
+          const useSelected=!topic&&localPanel&&!localPanel.hidden;
+          const data=useSelected?{...feedData,
+            status:{...feedData.status,Wetter:selectedWeather?.time},
+            items:feedData.items.filter(x=>x?.source!=="Wetter").concat(selectedWeather?[selectedWeather]:[])
+          }:feedData;
           const matches=data.items.filter(x=>{
             if(hasLocal&&x.source==="Wetter")return false;
             if(!allowed(x,data,c,hidden)) return false;
+            if(useSelected&&x===selectedWeather)return true;
             const ids=localIds(x);
             if(ids.length && !ids.some(id=>activeCities.has(id))) return false;
             if(!topic) return true;
