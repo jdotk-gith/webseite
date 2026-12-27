@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.9.3">
+<html lang="de-CH" data-version="3.9.4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -172,6 +172,16 @@ body.viewer-open{overflow:hidden}
 #newsResults details summary{cursor:pointer;color:#174ea6;font-weight:700}
 #newsResults details div{padding-top:.55rem}
 #newsResults details a{overflow-wrap:anywhere}
+.chWarn{border:1px solid #cbdced;border-left:4px solid #2563eb;border-radius:14px;background:#f4f8fe;padding:16px 20px;margin:16px 0;overflow-wrap:anywhere;color:#173047}
+.chWarn[hidden]{display:none}
+.chWarn.hasWarnings{border-color:#d28a15;background:#fff8e8}
+.chWarn .warnHead{display:flex;gap:8px 18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.chWarn p{margin:10px 0;font-size:1rem}
+.chWarn small{display:block;color:#46596a;font-size:.9rem}
+.chWarn a{color:#134eaa;font-weight:650;text-decoration:underline}
+.chWarn summary{cursor:pointer;font-weight:700}
+.chWarn details{margin:10px 0}
+.chWarn .warnEntry{border-top:1px solid #e2d3b4;padding:12px 0;margin-top:8px}
 </style>
 </head>
 
@@ -244,6 +254,7 @@ body.viewer-open{overflow:hidden}
       <p class="muted" id="newsEmpty">Zurzeit liegen keine Meldungen vor.</p>
     </section>
     <section id="meldungen" aria-labelledby="chooseFeed" hidden>
+      <aside id="chWarnNews" class="chWarn" aria-label="Schweizweite Wetterwarnungen" hidden></aside>
       <div id="externalNews" hidden></div>
       <p class="muted" id="feedUnavailable">Externe Meldungen sind derzeit nicht aktiviert oder nicht verfügbar.</p>
     </section>
@@ -256,6 +267,7 @@ body.viewer-open{overflow:hidden}
     </section>
     <section id="wetter" aria-labelledby="chooseWeather" hidden>
       <div id="wxContent" hidden>
+      <aside class="chWarn" aria-label="Schweizweite Wetterwarnungen"></aside>
       <div class="wx-head">
         <label>Ort auswählen
           <select id="wxPlace" aria-controls="wxResult"></select>
@@ -1152,6 +1164,7 @@ function startMarkets(fs,db){
   ]
 };
     function externalNews(fs, db) {
+      const warnBox=document.getElementById("chWarnNews");
       const root = document.getElementById("externalNews");
       const labels = {
         Bund: "News Service Bund", ASTRA:"ASTRA · Unterwegs", BACS:"BACS · Im Fokus",
@@ -1313,6 +1326,7 @@ function startMarkets(fs,db){
         clearInterval(timer);
         controller?.abort();
         root.replaceChildren();
+        if(warnBox) warnBox.hidden=true;
         root.hidden = true;
       }
 
@@ -1388,6 +1402,7 @@ function startMarkets(fs,db){
         grid.id="newsResults";
         let feedData=null;
         function render() {
+          if(warnBox) warnBox.hidden=topic!=="Wetter";
           for(const [value,btn] of buttons){
             btn.classList.toggle("active",topic===value);
             btn.setAttribute("aria-pressed",String(topic===value));
@@ -1971,5 +1986,76 @@ function startMarkets(fs,db){
     data-cf-beacon='{"token":"6ffbaee0d3904a9d8b04ed22a7322ef1"}'>
   </script>
 
+<script>
+(()=>{
+  const boxes=[...document.querySelectorAll(".chWarn")];
+  const map="https://www.meteoschweiz.admin.ch/wetter/gefahren/warnkarte.html";
+  const fmt=new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const date=t=>fmt.format(t)+" Uhr";
+  const add=(p,tag,text)=>{
+    const el=document.createElement(tag);el.textContent=text;p.append(el);return el;
+  };
+  function link(p,url,label){
+    const el=add(p,"a",label+" ↗");el.href=url;el.target="_blank";el.rel="noopener noreferrer";
+  }
+  let busy=false, data=null, last=0, failed=false, wake;
+  const active=()=>!document.hidden&&boxes.some(b=>!b.closest("[hidden]"));
+  function draw(){
+    const now=Date.now(), fresh=data&&data.validUntil>now;
+    const rows=fresh?data.items.filter(r=>r.expires>now):[];
+    clearTimeout(wake);
+    const next=fresh?Math.min(data.validUntil,...rows.flatMap(r=>[r.onset,r.expires]).filter(t=>t>now)):0;
+    if(next)wake=setTimeout(draw,Math.max(100,next-now+100));
+    for(const b of boxes){
+      if(b.closest("[hidden]"))continue;
+      const expanded=b.querySelector("details")?.open;
+      b.replaceChildren();
+      b.classList.toggle("hasWarnings",rows.length>0);
+      const top=add(b,"div","");top.className="warnHead";
+      add(top,"strong","Wetterwarnungen · Schweiz");
+      link(top,map,"Warnkarte von MeteoSchweiz");
+      add(b,"p",!fresh?(busy&&!failed?"Warnungen werden abgerufen …":"Warnlage derzeit nicht abrufbar. Bitte die offizielle Warnkarte prüfen."):
+        rows.length?"Schweizweite Übersicht für alle Orte. Massgebend ist die offizielle Warnkarte.":
+        "Im Schweizer MeteoAlarm-Feed sind keine gültigen Einträge vorhanden. Das ist keine Entwarnung.").role="status";
+      if(rows.length){
+        const list=add(b,"details","");list.open=expanded??true;
+        add(list,"summary",rows.length===1?"1 Eintrag":rows.length+" Einträge");
+        for(const row of rows){
+          const entry=add(list,"div","");entry.className="warnEntry";
+          add(entry,"strong",row.area);
+          add(entry,"div",row.title);
+          add(entry,"div","MeteoAlarm · "+row.event+" · "+row.severity);
+          add(entry,"small","Von "+date(row.onset)+" bis "+date(row.expires)+" · Schweizer Zeit");
+        }
+      }
+      const foot=add(b,"small",fresh?"Stand des Feeds "+date(data.updated)+" · Schweizer Zeit · ":"");
+      foot.append("Quelle: MeteoSchweiz via ");
+      link(foot,"https://www.meteoalarm.org/en/live/region/CH/","MeteoAlarm");
+      foot.append(" · ");link(foot,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0");
+    }
+  }
+  async function refresh(){
+    if(!active())return;
+    if(busy||Date.now()-last<120000){draw();return}
+    last=Date.now();busy=true;draw();
+    try{
+      const r=await fetch("/api/warnungen",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
+      if(!r.ok)throw Error();
+      const d=await r.json();
+      if(!d.ok||d.region!=="CH"||!Number.isFinite(d.updated)||!Number.isFinite(d.validUntil)||
+         d.validUntil>Date.now()+420000||d.validUntil<=Date.now()||!Array.isArray(d.items)||
+         !d.items.every(x=>x&&Number.isFinite(x.onset)&&Number.isFinite(x.expires)&&x.area&&x.title&&x.severity&&x.event))throw Error();
+      data=d;failed=false;
+    }catch{data=null;failed=true}
+    finally{busy=false;draw()}
+  }
+  const observer=new MutationObserver(refresh);
+  for(const b of boxes)for(let p=b;p;p=p.parentElement)observer.observe(p,{attributes:true,attributeFilter:["hidden"]});
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("pageshow",refresh);
+  setInterval(()=>{if(active()&&Date.now()-last>=120000)refresh()},15000);
+  refresh();
+})();
+</script>
 </body>
 </html>
