@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.1.0">
+<html lang="de-CH" data-version="4.2.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -238,6 +238,24 @@ body.viewer-open{overflow:hidden}
 .wx-strip svg{position:absolute;bottom:49px;left:0;width:100%;height:78px;pointer-events:none}
 .wx-hourbox .wx-foot{margin:8px 0 12px}
 @media(max-width:510px){.wx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wx-metrics div{padding:8px}.wx-metrics dt{font-size:13px}}
+.roads42{margin:20px 0 28px;min-width:0}
+.roads42 h3{margin:22px 0 10px;color:var(--navy);font-size:21px}
+.roads42 p{margin:6px 0 14px;font-size:15px}
+.roadLinks,.roadGrid,.roadForm{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.roadLinks{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
+.roadLinks a{display:grid;align-content:space-between;background:#edf4ff;color:#163a72;padding:15px 17px;border-radius:12px;text-decoration:none;border:1px solid #d1e1fc}
+.roadLinks a:hover,.roadLinks a:focus-visible{background:#dfebff;border-color:#2563eb}
+.roadLinks span,.roadDate,.roadFoot{font-size:14px;color:#405c78}
+.roadLinks span{color:#1956af;margin-top:5px}
+.roadForm{padding:16px;background:#f5f8fc;border-radius:14px;margin:16px 0}
+.roadForm label{font-size:14px;font-weight:700;min-width:0}
+.roadForm input,.roadForm select{display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;font-weight:400;border:1px solid #adbed3;color:#162e49;background:white;border-radius:9px;height:48px;padding:8px;margin-top:6px}
+.roadGrid article{padding:18px;border-radius:13px;border:1px solid #dbe4ee;background:#fafcff}
+.roadDate{margin-top:auto;padding-top:12px;border-top:1px solid #dae4f1;font-weight:650}
+.roadGrid a{font-size:14px;margin-top:6px}
+.roadFoot,.roads42 button{margin-top:15px}
+.roadFoot div{margin-top:5px;overflow-wrap:anywhere}
+.roadFoot a,.roadGrid a{color:#1855aa}
 </style>
 </head>
 
@@ -388,7 +406,7 @@ body.viewer-open{overflow:hidden}
         Je nach Auswahl stammen sie vom USGS (Erdbeben), vom News Service Bund, von ASTRA, BACS, ETH Zürich oder von Open-Meteo (Wetter für Schweizer Orte). Der Worker leitet
         deine IP-Adresse nicht an diese Quellen weiter.</p>
         <p>Die Wetterauswahl erfolgt lokal im Browser. Dieser lädt Wetterdaten für die Orte gemeinsam. Die Stundenprognose kommt über Cloudflare von Open-Meteo, die 9-Tage-Prognose von MeteoSchweiz und die Warnungen von MeteoAlarm. Deine letzte Ortswahl wird, wenn möglich, in diesem Browser gespeichert. Beide Wettermenüs und die Übersicht «Alle» verwenden denselben Ort. Wenn du die Websitedaten löschst, gilt wieder der voreingestellte Ort. Nachrichten und Wetter setzen keine eigenen Cookies und fragen
-        deinen Standort nicht ab. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
+        deinen Standort nicht ab. Im Bereich Verkehr lädt dein Browser die Baustellen beider Regionen über Cloudflare. Die Suche und die Regionsauswahl bleiben im Browser. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
         <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Kurslinks öffnen SIX, Investing.com oder TradingView in einem neuen Tab. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
@@ -1594,6 +1612,90 @@ function startMarkets(fs,db){
           names.some(name=>fields.length ? fields.includes(name) : title.includes(" "+name+" "))
         ).map(([id])=>id);
       }
+      function trafficPanel(root){
+        const panel=add(root,"section","");panel.className="roads42";panel.hidden=true;
+        add(panel,"h3","Verkehrslage Schweiz");
+        const links=add(panel,"div","");links.className="roadLinks";
+        for(const [title,source,url] of [
+          ["Stau und Unfälle","TCS","https://www.tcs.ch/de/tools/verkehrsinfo-verkehrslage/aktuelle-lage.php"],
+          ["Alpenpässe","Alpen-Pässe","https://www.alpen-paesse.ch/"],
+          ["Bahn und Störungen","SBB","https://www.sbb.ch/de/reiseinformationen/bahnverkehrsinfo/betriebslage-stoerungen.html"],
+          ["Sperrungen in Zürich","Kanton Zürich","https://www.zh.ch/de/mobilitaet/strassennetz/verkehrseinschraenkungen.html"]
+        ]){
+          const a=add(links,"a","");Object.assign(a,{href:url,target:"_blank",rel:"noopener noreferrer"});
+          add(a,"strong",title);add(a,"span",source+" ↗");
+        }
+        add(panel,"h3","Regionale Baustellen");
+        add(panel,"p","Die Zeiträume stammen aus der Bauplanung. Ob eine Strasse aktuell gesperrt ist, erfährst du bei den verlinkten Verkehrsdiensten.").className="muted";
+        const form=add(panel,"div","");form.className="roadForm";
+        function choose(label,choices){
+          const field=add(add(form,"label",label),"select","");
+          for(const [k,t] of choices)field.add(new Option(t,k));
+          field.value=choices[0][0];return field;
+        }
+        const area=choose("Region",[["all","Beide Regionen"],["zh","Stadt Zürich"],["bs","Basel-Stadt"]]);
+        const period=choose("Zeitraum",[["today","Heute im Bauzeitraum"],["soon","Beginn in den nächsten 30 Tagen"]]);
+        const search=add(add(form,"label","Strasse oder Projekt"),"input","");
+        search.type="search";search.placeholder="z. B. Bahnhof";search.maxLength=100;
+        const status=add(panel,"p","");status.role="status";
+        const grid=add(panel,"div","");grid.className="roadGrid";
+        const more=add(panel,"button","Weitere Baustellen anzeigen");more.type="button";more.hidden=true;
+        const foot=add(panel,"div","");foot.className="roadFoot";
+        const sources={zh:["Stadt Zürich","https://data.stadt-zuerich.ch/dataset/geo_aktuelle_tiefbauprojekte_im_oeffentlichen_grund"],bs:["Basel-Stadt","https://data.bs.ch/explore/assets/100335/view/"]};
+        const fmt=s=>s.split("-").reverse().join(".");
+        const day=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(Date.now());
+        const data={},loading=new Set();
+        let limit=6;
+        function draw(){
+          const today=day(),until=new Date(Date.parse(today+"T00:00:00Z")+30*86400000).toISOString().slice(0,10);
+          const rows=[],issues=[],query=words(search.value||"");
+          foot.replaceChildren();
+          for(const [region,[name,url]] of Object.entries(sources)){
+            if(area.value!=="all"&&area.value!==region)continue;
+            const d=data[region],line=add(foot,"div","");
+            link(line,url,name+" · Tiefbauamt");
+            if(region==="bs"){add(line,"span"," · Auswahl und Datumsformat angepasst · ");link(line,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}
+            else add(line,"span"," · CC0");
+            if(!d||Date.now()-d.checked>3600000){issues.push(name+(loading.has(region)?" wird geladen …":" momentan nicht verfügbar."));continue}
+            add(line,"span"," · Abruf "+date(d.checked)+" (Schweizer Zeit)");
+            for(const x of d.items){
+              if(period.value==="today"?x.start>today||x.end<today:x.start<=today||x.start>until)continue;
+              if(query&&!words(x.title+" "+x.detail).includes(query))continue;
+              rows.push({...x,region,name});
+            }
+          }
+          rows.sort((a,b)=>(period.value==="today"?b.start.localeCompare(a.start):a.start.localeCompare(b.start))||a.title.localeCompare(b.title,"de-CH"));
+          status.textContent=[rows.length?Math.min(limit,rows.length)+" von "+rows.length+" Projekten":issues.length?"":"Keine passenden Projekte für diese Auswahl.",...issues].filter(Boolean).join(" · ");
+          grid.replaceChildren();more.hidden=limit>=rows.length;
+          for(const x of rows.slice(0,limit)){
+            const card=add(grid,"article","");
+            add(card,"small",x.name);
+            add(card,"h4",x.title);
+            if(x.detail&&x.detail!==x.title)add(card,"p",x.detail);
+            add(card,"div",fmt(x.start)+(x.end.startsWith("2099")?" · Ende offen":" – "+fmt(x.end))).className="roadDate";
+            if(x.region==="zh"&&/^https:\/\/www\.stadt-zuerich\.ch\/de\/planen-und-bauen\/projekte-und-ausschreibungen\/strassen-freiraum\/baustellen\/baustellen-info\.html\?id=\d+$/.test(x.url))link(card,x.url,"Zum Bauprojekt");
+          }
+        }
+        async function load(region){
+          loading.add(region);
+          try{
+            const r=await fetch("/api/news?verkehr="+region,{credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(17000)});
+            if(!r.ok)throw Error();
+            const d=await r.json();
+            if(d.region!==region||!Number.isFinite(d.checked)||d.checked>Date.now()+60000||Date.now()-d.checked>3600000||!Array.isArray(d.items)||
+             !d.items.every(x=>x&&typeof x.title==="string"&&typeof x.detail==="string"&&[x.start,x.end].every(s=>/^20\d\d-\d\d-\d\d$/.test(s))))throw Error();
+            data[region]=d;
+          }catch{delete data[region]}finally{loading.delete(region);if(!panel.hidden)draw()}
+        }
+        function reset(){limit=6;draw()}
+        area.addEventListener("change",reset);period.addEventListener("change",reset);search.addEventListener("input",reset);
+        more.addEventListener("click",()=>{limit+=6;draw()});
+        return visible=>{
+          panel.hidden=!visible;if(!visible)return;
+          for(const region of Object.keys(sources))if(!loading.has(region)&&(!data[region]||Date.now()-data[region].checked>=1800000))load(region);
+          draw();
+        };
+      }
       let topic = "", city = "";
       let timer, controller;
       function clear() {
@@ -1632,6 +1734,7 @@ function startMarkets(fs,db){
           btn.addEventListener("click",()=>{topic=value; render();});
           return [value,btn];
         });
+        const traffic=enabled.includes("Verkehr")?trafficPanel(root):null;
         if(warnBox)root.append(warnBox);
         const weatherWrap=add(root,"div","");
         weatherWrap.hidden=true;
@@ -1688,8 +1791,10 @@ function startMarkets(fs,db){
         grid.id="newsResults";
         let feedData=null;
         function render() {
+          if(traffic)traffic(topic==="Verkehr");
           if(warnBox) warnBox.hidden=topic!=="Wetter";
           weatherWrap.hidden=topic!=="Wetter";
+          note.textContent=topic==="Verkehr"?"Weitere Verkehrsmeldungen und Hintergrundberichte":"Themen und Kurzangaben werden automatisch zugeordnet. Die vollständigen Meldungen findest du bei den Quellen.";
           note.hidden=!c.Bund||topic==="Wetter";
           const localPanel=document.getElementById("newsWx");
           if(localPanel)localPanel.redraw=render;
