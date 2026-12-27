@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.7.1">
+<html lang="de-CH" data-version="4.7.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -277,10 +277,6 @@ nav .login:hover{background:#26556e}
 .hero h1 span,.tagline{color:#bc3626}
 .tagline{font-weight:800;letter-spacing:.13em;font-size:12px;text-transform:uppercase}
 .hero #welcome{margin:0;max-width:min(420px,39vw);font-size:clamp(17px,1.5vw,20px);color:#27465a;line-height:1.52}
-.einstieg{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:27px}
-.einstieg a{color:#124f55;font-weight:700;text-underline-offset:5px}
-.einstieg a:first-child{background:#105855;color:white;border-radius:10px;padding:12px 21px;text-decoration:none}
-.einstieg a:hover{opacity:.82}
 #ueber{background:transparent;box-shadow:none;border:0;padding:5px 0 10px;display:grid;grid-template-columns:1fr 3fr;gap:25px;align-items:start}
 #ueber h2{margin:0;font-family:Georgia,serif}
 #ueber h2:after{background:#d34432}
@@ -293,7 +289,6 @@ nav .login:hover{background:#26556e}
 .hero #welcome{max-width:560px}.hero h1{font-size:clamp(57px,11vw,77px);margin:7px 0 12px}
 .stadt{mask-image:none;display:block;position:relative;width:111%;margin-left:-11%;height:auto;right:auto;background:linear-gradient(#fff8e8,#ffe7bc)}
 .stadt path[fill="url(#licht)"]{display:none}
-.einstieg{gap:16px;margin-top:19px;font-size:15px}
 #ueber{display:block}#ueber h2{margin-bottom:14px}
 }
 @media(max-width:720px){
@@ -303,7 +298,7 @@ nav .login:hover{background:#26556e}
 .top #updates div{left:50%;transform:translateX(-50%);right:auto}
 }
 @media(max-width:540px){nav{gap:0}nav a,#updates summary{padding:8px 6px}nav .login{margin-left:0}#updates summary{font-size:13px}.top{padding-block:11px}.hero .wrap{padding-top:24px}}
-@media(max-width:359px){.top nav a,.top #updates summary{padding-inline:2px;font-size:12px}.tagline{font-size:10px}.einstieg{font-size:14px;gap:10px}.einstieg a:first-child{padding-inline:14px}}
+@media(max-width:359px){.top nav a,.top #updates summary{padding-inline:2px;font-size:12px}.tagline{font-size:10px}}
 /* Zürcher Tageslicht */
 #start{--paper:#fff8e8;--sky:#aad8df;--horizon:#fff1cf;--lake:#87c8cc;--deep:#287d92;--sun:#ffae67;--lit:#142e47;--air:#324d61;--light:0;--season:#9ebec6;--snow:#fffae9;--edge:#aad8df;background:var(--paper)}
 #start[data-season="winter"]{--season:#91b5cc;--snow:#fff}
@@ -316,8 +311,6 @@ nav .login:hover{background:#26556e}
 #start .wrap:before{background:linear-gradient(90deg,var(--paper) 35%,transparent 55%)}
 #start[data-phase="nacht"] :is(#welcome,.ztime){color:#d4e6f3}
 #start[data-phase="nacht"] :is(.tagline,h1 span){color:#ffac81}
-#start[data-phase="nacht"] .einstieg a{color:#ffedc6}
-#start[data-phase="nacht"] .einstieg a:first-child{color:#10334b;background:#9fe3d4}
 #start .ztime{display:flex;align-items:center;gap:12px;margin-top:17px;font-size:13px;font-weight:600;color:#304f61;font-variant-numeric:tabular-nums}
 #start .ztime[hidden]{display:none}
 #start .ztime button{color:inherit;background:none;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;cursor:pointer}
@@ -421,7 +414,6 @@ nav .login:hover{background:#26556e}
       <div class="tagline">jdotk.ch · Mein Blick auf die Schweiz</div>
       <h1>Grüezi<span>.</span></h1>
       <p class="preline" id="welcome">Hier teile ich meine Bilder und verfolge, was sich in der Schweiz und darüber hinaus bewegt.</p>
-      <div class="einstieg"><a href="#bilder">Meine Bilder ↓</a><a href="#meldungen">Zu den Meldungen</a></div>
       <div class="ztime" hidden><button type="button" aria-label="Animation pausieren"><svg aria-hidden="true" viewBox="0 0 16 16"><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="weiter" d="M3 1l11 7L3 15z"/></svg></button><span>Zürich · <time></time><span class="jahresname"></span><span class="mondtext"></span></span></div>
     </div>
     <svg class="stadt" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
