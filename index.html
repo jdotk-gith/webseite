@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.9.1">
+<html lang="de-CH" data-version="4.9.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -367,7 +367,7 @@ nav .login:hover{background:#26556e}
 #start .stars,#start .mond,#start .schnee{display:none}
 #start[data-season="winter"] .schnee{display:block}
 #start[data-phase="nacht"] :is(.stars,.mond){display:block}
-#start[data-phase="nacht"] :is(.sonne,.voegel){display:none}
+#start[data-phase="nacht"] .sonne{display:none}
 
 /* Üetliberg und Albisgrat */
 #start{--grat:#337867;--lichtung:#78a779;--forst:#206d68;--tann:#084b4c;--stahl:#204655;--mast:#a13a36;--haus:#ffdfaa}
@@ -392,14 +392,17 @@ nav .login:hover{background:#26556e}
 @media(max-width:720px){#start .fahnenfeld{transform:scale(.80)}}
 /* Flug in die Tiefe über den Turmspitzen */
 #start .voegel{transform-box:view-box;transform-origin:304px 110px;animation:flug 31s linear infinite alternate}
+#start .voegel path{stroke:#15384b;stroke-width:3.2;stroke-linejoin:round}
+#start[data-phase="nacht"] .voegel path{stroke:#d3e7f5}
+@media(max-width:540px){#start .voegel path{stroke-width:4.2}}
 @keyframes flug{
-  0%{transform:translate(-76px,12px) scale(1.16);animation-timing-function:ease-in}
-  12%{transform:translate(-68px,-1px) scale(1.12)}
+  0%{transform:translate(-58px,12px) scale(1.16);animation-timing-function:ease-in}
+  12%{transform:translate(-55px,-1px) scale(1.12)}
   30%{transform:translate(-42px,-42px) scale(.99)}
   42%{transform:translate(-17px,-59px) scale(.90)}
-  58%{transform:translate(30px,-65px) scale(.78)}
-  80%{transform:translate(100px,-68px) scale(.62);animation-timing-function:ease-out}
-  100%{transform:translate(140px,-66px) scale(.54)}
+  58%{transform:translate(24px,-65px) scale(.83)}
+  80%{transform:translate(56px,-62px) scale(.76);animation-timing-function:ease-out}
+  100%{transform:translate(77px,-57px) scale(.70)}
 }
 #start .wellen{animation:wellenzug 7s ease-in-out infinite alternate}
 @keyframes wellenzug{to{transform:translateX(-12px);opacity:.68}}
@@ -463,7 +466,7 @@ nav .login:hover{background:#26556e}
 #start[data-wetter="fair"] .flor{opacity:.6}
 #start[data-wetter="fair"] .breit{display:none}
 #start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"]) .decken{display:block}
-#start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"],[data-wetter="fog"]) :is(.sonne,.stars,.spiegel,.voegel){display:none}
+#start:is([data-wetter="covered"],[data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"],[data-wetter="snow"],[data-wetter="fog"]) :is(.sonne,.stars,.spiegel){display:none}
 #start:is([data-wetter="rain"],[data-wetter="drizzle"],[data-wetter="storm"]) .regenzug{display:block;opacity:var(--regenmenge)}
 #start[data-wetter="drizzle"] .regenzug{opacity:.38}
 #start[data-wetter="drizzle"] .stark{display:none}
