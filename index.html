@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.10">
+<html lang="de-CH" data-version="4.8.11">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -413,6 +413,9 @@ nav .login:hover{background:#26556e}
 #start[data-phase="nacht"][data-wetter="fair"] .flor{transform:translateY(30px)}
 #start[data-phase="nacht"][data-wetter="fog"] .flor{display:block;opacity:.5}
 #start[data-phase="nacht"][data-wetter="storm"] .decken{opacity:.48}
+#start .decken .wolkenfahrt{animation-duration:calc(var(--zugzeit) * 1.32)}
+#start .wolkenhub{animation:wolkenspiel 13s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes wolkenspiel{0%{transform:translateY(-2px) scaleY(.98)}55%{transform:translateY(2.5px) scaleY(1.035)}100%{transform:translateY(-.5px) scaleY(1)}}
 #start .wolkenfahrt{animation:seezug var(--zugzeit) linear infinite}
 #start .regenfilm{animation:regenfall 1.25s linear infinite}
 #start .regenfilm.stark{animation-duration:.87s}
@@ -505,7 +508,7 @@ nav .login:hover{background:#26556e}
 <linearGradient id="wolkenboden" x2="0" y2="1"><stop stop-color="var(--dunkel)"/><stop offset="1" stop-color="var(--dunst)"/></linearGradient>
 <linearGradient id="dunst48" x2="0" y2="1"><stop stop-color="var(--dunst)" stop-opacity="0"/><stop offset=".45" stop-color="var(--dunst)" stop-opacity=".86"/><stop offset="1" stop-color="var(--dunst)" stop-opacity="0"/></linearGradient>
 <path id="cumulus48" d="M0 45 Q4 23 28 26 C30 3 61 -9 79 12 Q100 3 116 26 Q139 23 149 45Z"/>
-<g id="wolkenteil48"><use href="#cumulus48" x="0" y="28"/><use class="breit" href="#cumulus48" transform="translate(128 91) scale(.92)"/><use class="breit" href="#cumulus48" transform="translate(237 14) scale(.46)"/></g>
+<g id="wolkenteil48"><g class="wolkenhub"><use href="#cumulus48" x="0" y="28"/></g><g class="wolkenhub" style="animation-delay:-9s;animation-duration:17s"><use class="breit" href="#cumulus48" transform="translate(128 91) scale(.92)"/></g><use class="breit" href="#cumulus48" transform="translate(237 14) scale(.46)"/></g>
 <path id="schicht48" d="M0 0H300V117Q254 149 201 127Q141 160 103 121Q45 148 0 117Z"/>
 </defs><g class="decken"><path fill="var(--dunst)" opacity=".9" d="M0 0H800V337H0Z"/><g class="wolkenfahrt" fill="url(#wolkenboden)"><use href="#schicht48" x="-300"/><use href="#schicht48" x="0"/><use href="#schicht48" x="300"/><use href="#schicht48" x="600"/><use href="#schicht48" x="900"/></g></g><g class="flor"><g class="wolkenfahrt" opacity=".85" fill="var(--dunst)"><use href="#wolkenteil48" x="-300"/><use href="#wolkenteil48" x="0"/><use href="#wolkenteil48" x="300"/><use href="#wolkenteil48" x="600"/><use href="#wolkenteil48" x="900"/></g></g><g class="voegel"><path fill="none" stroke="var(--air)" stroke-linecap="round" stroke-width="2.5" d="M258 111q11-2 17 6 6-11 18-12m8-18q8 0 12 5 4-8 13-8m-2 44q8 0 13 6 4-8 12-9"/>
 </g><g class="berge"><path fill="var(--season)" d="M0 323L106 269 148 277 284 177 315 205 344 193 375 222 454 160 490 194 514 181 555 205 631 133 718 202 791 152 800 163V360H0Z"/>
@@ -529,11 +532,12 @@ nav .login:hover{background:#26556e}
 <defs><linearGradient id="tuch487"><stop stop-color="#ecd4a3"/><stop offset=".42" stop-color="#fff9e3"/><stop offset="1" stop-color="#fffef6"/></linearGradient></defs>
 <path class="kielwasser" fill="none" stroke="#e0ffff" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
 <g class="rumpf">
+<path class="schale" fill="#142f49" stroke="#f6e9cd" stroke-width=".8" d="M-34 0H34L24 7H-27Z"/>
+<path class="deck487" fill="#f6deb0" stroke="#fff6d7" stroke-width=".8"/>
 <path stroke="#f8e9c5" stroke-width="1.6" d="M0 0V-56"/>
 <path class="grosssegel" fill="url(#tuch487)" d="M0 -55Q-20 -37 -30 -4H0Z"/>
 <path class="fock" fill="#fff9e8" d="M0 -45Q18 -30 24 -5H0Z"/>
 <path class="naht" fill="none" stroke="#c09d6a" opacity=".5" stroke-width=".8"/>
-<path class="schale" fill="#142f49" stroke="#f6e9cd" stroke-width=".8" d="M-34 0H34L24 7H-27Z"/>
 </g></g><g class="botanik">
 <path fill="var(--holz)" d="M810 6Q761 32 718 37L665 28 703 42Q680 55 635 63Q687 60 729 44L773 37Q756 65 707 86Q754 72 777 47Q776 78 751 108Q780 90 787 43L810 33Z"/>
 <path fill="none" stroke="var(--holz)" stroke-width="3" stroke-linecap="round" d="M738 39L728 12M692 48l-21 5-18-7M752 65l-29 0M772 81l-8 34M793 31L779 6M737 76L712 105"/>
@@ -627,6 +631,7 @@ nav .login:hover{background:#26556e}
 
  let weather=null;
  const boot=scene.querySelector('.boot');
+ const deckFlaeche=boot.querySelector('.deck487');
  const [rumpf,gross,fock,naht,schale,spur]=['rumpf','grosssegel','fock','naht','schale','kielwasser'].map(n=>boot.querySelector('.'+n));
  let zielWind=.35, luft=.35, kurs=-.18, seeZeit=0;
  function segeln(dt){
@@ -634,33 +639,48 @@ nav .login:hover{background:#26556e}
    seeZeit+=dt;
    kurs=(kurs+dt*(.46+1.1*Math.sqrt(luft))*Math.PI/43)%(2*Math.PI);
    const s=Math.sin(kurs),c=Math.cos(kurs), t=seeZeit;
-   // Geschlossener Bogen. Die Tangente bestimmt die sichtbare Seite des Boots.
-   const x=510+195*Math.asin(.96*s)/Math.asin(.96);
-   // Auf der Fahnenseite von hinten nach vorne wenden. Linke Hälfte unverändert.
-   const rechts=Math.max(0,s);
-   const y=432+17*c+5*Math.sin(2*kurs)-54*rechts*rechts*c;
-   const dx=195*.96*c/(Math.asin(.96)*Math.sqrt(1-.96*.96*s*s));
-   const dy=-17*s+10*Math.cos(2*kurs)-54*rechts*(2*c*c-s*s);
-   // Rechts dreht der Bug nach unten und dann nach links. Das Kielwasser folgt dem Heck.
-   const norm=Math.hypot(dx,dy*4), h=dx/norm, fern=-4*dy/norm, tiefe=(y-432)/22;
+   // Ellipse gegen den Uhrzeigersinn. Die positive SVG-y-Achse zeigt nach unten.
+   const x=510+195*s, y=431+19*c;
+   const norm=Math.hypot(195*c,76*s), h=195*c/norm, fern=76*s/norm, tiefe=c;
    const rund=n=>+n.toFixed(2);
    const boe=(.23+.77*luft)*(1+.14*Math.sin(t*1.8)+.06*Math.sin(t*3.1));
    const rolle=1.45*Math.sin(1.45*t)+3.5*boe*h;
    boot.setAttribute('transform','translate('+rund(x)+' '+rund(y+1.1*h*h*Math.sin(t*1.85))+') scale('+rund(.93+.09*tiefe)+')');
    rumpf.setAttribute('transform','rotate('+rund(rolle)+')');
    // Bei der Wende schwingt der Baum nach. Der Mast bleibt durchgehend sichtbar.
-   const seite=s-2*rechts*rechts;
+   const seite=fern;
    const b=rund(-30*h+10*seite*(.6+.4*boe)), v=rund(24*h-4*seite);
    const w=rund((3+11*boe)*h+4*seite);
    gross.setAttribute('d','M0 -55Q'+rund(b*.55-w)+' -34 '+b+' -4Q'+rund(b*.5)+' '+rund(-3+boe)+' 0 -4Z');
    fock.setAttribute('d','M0 -46Q'+rund(v*.6+w*.74)+' -30 '+v+' '+rund(-5-4*fern)+'L'+rund(3*h)+' -6Z');
    naht.setAttribute('d','M0 -55Q'+rund(b*.29-w*.4)+' -32 '+rund(b*.58)+' -4');
-   const r=rund(Math.hypot(34*h,8));
-   schale.setAttribute('d','M'+(-r)+' 0H'+r+'L'+rund(.74*r-2*h)+' 7H'+rund(-.74*r-2*h)+'Z');
-   const a=rund(-28*h), e=-h*(44+20*boe), heck=5+5*fern;
-   const ende=8+12*fern, spreizung=7*fern;
-   spur.setAttribute('d','M'+a+' '+rund(heck)+'L'+rund(e-spreizung)+' '+rund(ende)+
-     'M'+rund(.72*a)+' '+rund(heck+3*h*h)+'L'+rund(.8*e+spreizung)+' '+rund(ende+2*h*h));
+   const punkt=(l,q,z=0)=>rund(l*h+q*fern)+' '+rund((q*h-l*fern)*.25+z);
+   // Bugspitze und breites Heck bleiben auch bei der Ansicht von hinten erkennbar.
+   const deck='M'+punkt(37,0)+'Q'+punkt(14,-12)+' '+punkt(-28,-8)+'L'+punkt(-28,8)+'Q'+punkt(14,12)+' '+punkt(37,0)+'Z';
+   deckFlaeche.setAttribute('d',deck);
+   // Umriss aus Deck und schmalerer Wasserlinie, ohne Seitenwechsel beim Drehen.
+   const punkte=[];
+   for(const [l,q] of [[37,0],[16,6],[-8,9],[-28,8],[-28,-8],[-8,-9],[16,-6]]){
+     const a=l*h+q*fern, b=(q*h-l*fern)*.25;
+     punkte.push([a,b],[a*.82,b*.82+7]);
+   }
+   punkte.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   function rand(liste){
+     const r=[];
+     for(const p of liste){
+       while(r.length>1){
+         const a=r[r.length-2], b=r[r.length-1];
+         if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;
+         r.pop();
+       }
+       r.push(p);
+     }
+     return r.slice(0,-1);
+   }
+   const umriss=rand(punkte).concat(rand(punkte.reverse()));
+   schale.setAttribute('d','M'+umriss.map(([a,b])=>rund(a)+' '+rund(b)).join('L')+'Z');
+   const wake=q=>'M'+punkt(-25,q*5,7)+'Q'+punkt(-42,q*7,7)+' '+punkt(-49-13*boe,q*12,7);
+   spur.setAttribute('d',wake(-1)+wake(1));
  }
  function condition48(code){
    if([0,1,2,3].includes(code))return [['clear','Klar'],['fair','Meist klar'],['partial','Teilweise bewölkt'],['covered','Bedeckt']][code];
