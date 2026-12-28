@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.9">
+<html lang="de-CH" data-version="4.8.10">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -636,10 +636,12 @@ nav .login:hover{background:#26556e}
    const s=Math.sin(kurs),c=Math.cos(kurs), t=seeZeit;
    // Geschlossener Bogen. Die Tangente bestimmt die sichtbare Seite des Boots.
    const x=510+195*Math.asin(.96*s)/Math.asin(.96);
-   const y=432+17*c+5*Math.sin(2*kurs);
+   // Auf der Fahnenseite von hinten nach vorne wenden. Linke Hälfte unverändert.
+   const rechts=Math.max(0,s);
+   const y=432+17*c+5*Math.sin(2*kurs)-54*rechts*rechts*c;
    const dx=195*.96*c/(Math.asin(.96)*Math.sqrt(1-.96*.96*s*s));
-   const dy=-17*s+10*Math.cos(2*kurs);
-   // Rechts dreht der Bug nach oben und dann nach links. Das Kielwasser folgt dem Heck.
+   const dy=-17*s+10*Math.cos(2*kurs)-54*rechts*(2*c*c-s*s);
+   // Rechts dreht der Bug nach unten und dann nach links. Das Kielwasser folgt dem Heck.
    const norm=Math.hypot(dx,dy*4), h=dx/norm, fern=-4*dy/norm, tiefe=(y-432)/22;
    const rund=n=>+n.toFixed(2);
    const boe=(.23+.77*luft)*(1+.14*Math.sin(t*1.8)+.06*Math.sin(t*3.1));
@@ -647,8 +649,9 @@ nav .login:hover{background:#26556e}
    boot.setAttribute('transform','translate('+rund(x)+' '+rund(y+1.1*h*h*Math.sin(t*1.85))+') scale('+rund(.93+.09*tiefe)+')');
    rumpf.setAttribute('transform','rotate('+rund(rolle)+')');
    // Bei der Wende schwingt der Baum nach. Der Mast bleibt durchgehend sichtbar.
-   const b=rund(-30*h+10*s*(.6+.4*boe)), v=rund(24*h-4*s);
-   const w=rund((3+11*boe)*h+4*s);
+   const seite=s-2*rechts*rechts;
+   const b=rund(-30*h+10*seite*(.6+.4*boe)), v=rund(24*h-4*seite);
+   const w=rund((3+11*boe)*h+4*seite);
    gross.setAttribute('d','M0 -55Q'+rund(b*.55-w)+' -34 '+b+' -4Q'+rund(b*.5)+' '+rund(-3+boe)+' 0 -4Z');
    fock.setAttribute('d','M0 -46Q'+rund(v*.6+w*.74)+' -30 '+v+' '+rund(-5-4*fern)+'L'+rund(3*h)+' -6Z');
    naht.setAttribute('d','M0 -55Q'+rund(b*.29-w*.4)+' -32 '+rund(b*.58)+' -4');
@@ -699,7 +702,7 @@ nav .login:hover{background:#26556e}
  const mobileFahne=matchMedia('(max-width:720px)');
  let bild=0,zuletzt=null,zeit=0;
  function zeichnen(t){
-   const faktor=mobileFahne.matches ? 0.45 : 0.30;
+   const faktor=mobileFahne.matches ? 0.45 : 0.28;
    const staerke=(mobileFahne.matches ? 0.68 : 1.16)*faktor;
    const ausschlag=4.7+.65*Math.sin(t*1.27);
    const punkt=(x,y)=>{
