@@ -1,9 +1,53 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.11">
+<html lang="de-CH" data-version="4.8.13">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>jdotk.ch</title>
+  <script>
+  (() => {
+    const mobile = matchMedia("(max-width:720px)");
+    const type = performance.getEntriesByType?.("navigation")[0]?.type;
+    let interacted = false;
+    const touched = () => { interacted = true; };
+    for (const event of ["pointerdown","touchstart","wheel","keydown"]) {
+      window.addEventListener(event,touched,{passive:true,capture:true});
+    }
+    function prepare(clearHash) {
+      if (!mobile.matches) return false;
+      // Neue Direktlinks respektieren. Beim Neuladen und bei «Start» alte Abschnittsmarken entfernen.
+      if (location.hash && location.hash !== "#start" && !clearHash) return false;
+      if (location.hash) {
+        try { history.replaceState(history.state,"",location.href.split("#")[0]); }
+        catch { /* Lokale Kopien können URL-Änderungen sperren. */ }
+      }
+      return true;
+    }
+    function topNow() {
+      if (!interacted && mobile.matches && (!location.hash || location.hash === "#start")) {
+        window.scrollTo({top:0,left:0,behavior:"instant"});
+      }
+    }
+    // Bei Zurück/Vorwärts übernimmt der Browser die gespeicherte Leseposition.
+    const reset = type !== "back_forward" && prepare(type === "reload");
+    window.addEventListener("pagehide",touched);
+    if (reset) document.addEventListener("DOMContentLoaded",topNow,{once:true});
+    window.addEventListener("pageshow",event => {
+      if (event.persisted || !reset) return;
+      topNow();
+      requestAnimationFrame(topNow);
+    });
+    document.addEventListener("click",event => {
+      if (!mobile.matches || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          !event.target.closest?.('a[href="#start"]')) return;
+      event.preventDefault();
+      prepare(true);
+      document.getElementById("updates").open = false;
+      window.scrollTo({top:0,left:0,behavior:"instant"});
+    });
+  })();
+  </script>
   <style>
 :root{--navy:#142d48;--blue:#2563eb;--ink:#263c54;--muted:#64788d;--border:#dce6f0;--bg:#f0f5fa}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -936,10 +980,12 @@ nav .login:hover{background:#26556e}
         else link.removeAttribute("aria-current");
       }
     }
-    function followHash() {
+    function followHash(event) {
       const id = location.hash.slice(1);
       if (categories.includes(id) || id === "currentArea") {
         choose(id);
+        if (!event && matchMedia("(max-width:720px)").matches &&
+            performance.getEntriesByType?.("navigation")[0]?.type === "back_forward") return;
         area.scrollIntoView({block:"start"});
       } else if (!id) choose("");
     }
