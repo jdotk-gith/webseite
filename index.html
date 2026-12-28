@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.8">
+<html lang="de-CH" data-version="4.8.9">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -450,7 +450,7 @@ nav .login:hover{background:#26556e}
             <a href="#boerse" id="mkNav" hidden>Börse &amp; Krypto</a>
           </div>
         </details>
-        <a href="#bilder">Bilder</a>
+        <a href="#bilder">Galerie</a>
         <a href="#kontakt">Kontakt</a>
         <a class="login" href="/login.html">
           Anmelden
@@ -639,22 +639,25 @@ nav .login:hover{background:#26556e}
    const y=432+17*c+5*Math.sin(2*kurs);
    const dx=195*.96*c/(Math.asin(.96)*Math.sqrt(1-.96*.96*s*s));
    const dy=-17*s+10*Math.cos(2*kurs);
-   const h=dx/Math.hypot(dx,dy*3), tiefe=(y-432)/22;
+   // Rechts dreht der Bug nach oben und dann nach links. Das Kielwasser folgt dem Heck.
+   const norm=Math.hypot(dx,dy*4), h=dx/norm, fern=-4*dy/norm, tiefe=(y-432)/22;
    const rund=n=>+n.toFixed(2);
    const boe=(.23+.77*luft)*(1+.14*Math.sin(t*1.8)+.06*Math.sin(t*3.1));
    const rolle=1.45*Math.sin(1.45*t)+3.5*boe*h;
-   boot.setAttribute('transform','translate('+rund(x)+' '+rund(y+1.1*Math.sin(t*1.85))+') scale('+rund(.93+.09*tiefe)+')');
+   boot.setAttribute('transform','translate('+rund(x)+' '+rund(y+1.1*h*h*Math.sin(t*1.85))+') scale('+rund(.93+.09*tiefe)+')');
    rumpf.setAttribute('transform','rotate('+rund(rolle)+')');
    // Bei der Wende schwingt der Baum nach. Der Mast bleibt durchgehend sichtbar.
    const b=rund(-30*h+10*s*(.6+.4*boe)), v=rund(24*h-4*s);
    const w=rund((3+11*boe)*h+4*s);
    gross.setAttribute('d','M0 -55Q'+rund(b*.55-w)+' -34 '+b+' -4Q'+rund(b*.5)+' '+rund(-3+boe)+' 0 -4Z');
-   fock.setAttribute('d','M0 -46Q'+rund(v*.6+w*.74)+' -30 '+v+' -5L'+rund(3*h)+' -6Z');
+   fock.setAttribute('d','M0 -46Q'+rund(v*.6+w*.74)+' -30 '+v+' '+rund(-5-4*fern)+'L'+rund(3*h)+' -6Z');
    naht.setAttribute('d','M0 -55Q'+rund(b*.29-w*.4)+' -32 '+rund(b*.58)+' -4');
    const r=rund(Math.hypot(34*h,8));
    schale.setAttribute('d','M'+(-r)+' 0H'+r+'L'+rund(.74*r-2*h)+' 7H'+rund(-.74*r-2*h)+'Z');
-   const a=rund(-28*h),e=rund(-h*(44+20*boe));
-   spur.setAttribute('d','M'+a+' 5L'+e+' 8M'+rund(.72*a)+' 9L'+rund(.8*e)+' 10');
+   const a=rund(-28*h), e=-h*(44+20*boe), heck=5+5*fern;
+   const ende=8+12*fern, spreizung=7*fern;
+   spur.setAttribute('d','M'+a+' '+rund(heck)+'L'+rund(e-spreizung)+' '+rund(ende)+
+     'M'+rund(.72*a)+' '+rund(heck+3*h*h)+'L'+rund(.8*e+spreizung)+' '+rund(ende+2*h*h));
  }
  function condition48(code){
    if([0,1,2,3].includes(code))return [['clear','Klar'],['fair','Meist klar'],['partial','Teilweise bewölkt'],['covered','Bedeckt']][code];
@@ -696,7 +699,7 @@ nav .login:hover{background:#26556e}
  const mobileFahne=matchMedia('(max-width:720px)');
  let bild=0,zuletzt=null,zeit=0;
  function zeichnen(t){
-   const faktor=mobileFahne.matches ? 0.45 : 0.32;
+   const faktor=mobileFahne.matches ? 0.45 : 0.30;
    const staerke=(mobileFahne.matches ? 0.68 : 1.16)*faktor;
    const ausschlag=4.7+.65*Math.sin(t*1.27);
    const punkt=(x,y)=>{
