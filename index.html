@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.8.4">
+<html lang="de-CH" data-version="4.8.5">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -666,11 +666,11 @@ nav .login:hover{background:#26556e}
  const mobileFahne=matchMedia('(max-width:720px)');
  let bild=0,zuletzt=null,zeit=0;
  function zeichnen(t){
-   const staerke=mobileFahne.matches ? 0.68 :1.16;
+   const staerke=mobileFahne.matches ? 0.24 : 0.34;
    const ausschlag=4.7+.65*Math.sin(t*1.27);
    const punkt=(x,y)=>{
      const u=x/30, w=staerke*u*(ausschlag*Math.sin(7*u-t*3.2)+.78*Math.sin(11*u-t*4.8));
-     return (x-.6*u*(1+Math.cos(7*u-t*3.2))).toFixed(2)+' '+(y+w).toFixed(2);
+     return (x-.2*u*(1+Math.cos(7*u-t*3.2))).toFixed(2)+' '+(y+w).toFixed(2);
    };
    function kante(a,b,y){
      let d='';
@@ -683,7 +683,7 @@ nav .login:hover{background:#26556e}
  function wehen(ms){
    if(zuletzt===null)zuletzt=ms;
    if(ms-zuletzt>=40){
-     zeit+=Math.min(ms-zuletzt,100)*(mobileFahne.matches ? 1.06 : 1.32)/1000;zuletzt=ms;zeichnen(zeit);
+     zeit+=Math.min(ms-zuletzt,100)*(mobileFahne.matches ? 0.54 : 0.60)/1000;zuletzt=ms;zeichnen(zeit);
    }
    bild=requestAnimationFrame(wehen);
  }
