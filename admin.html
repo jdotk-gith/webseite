@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.7">
+<html lang="de-CH" data-version="2.8">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -818,6 +818,17 @@ button:disabled {
 #externalNews .newsActions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 #externalNews [hidden]{display:none!important}
 #mkBox{min-width:0;border:0;padding:0;margin:0}.mkOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(202px,100%),1fr));gap:10px;margin:10px 0}.mkOptions label{display:flex;align-items:center;gap:8px;margin:0}.mkOptions input{flex:none;margin:0}#mkBox button{margin:10px 6px 0 0}
+#paBox{padding:0;border:0;min-width:0}
+.paGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0 24px}
+.paGrid label{display:flex;gap:10px;align-items:center;margin:0;padding:12px 14px;border-radius:10px;background:#f2f6f7;color:#15384b;flex-wrap:wrap}
+.paGrid input[type=checkbox]{margin:0;width:19px;height:19px;accent-color:#10675f}
+.paGrid output{margin-left:auto;color:#11665c;font-variant-numeric:tabular-nums}
+.paGrid input[type=range],.paGrid select{width:100%;margin:0;padding:0;accent-color:#10675f}
+.paGrid select{padding:8px}
+#paStatus{font-weight:600}
+#paActions{display:flex;flex-wrap:wrap;gap:10px}
+#paActions button{width:auto}
+#paDefault{background:#e6eff2;color:#15384b}
 </style>
 </head>
 
@@ -877,6 +888,7 @@ button:disabled {
           News
         </button>
 
+        <button type="button" data-tab="panorama">Zürich-Panorama</button>
         <button type="button" data-tab="wetter">Wetter</button>
         <button type="button" data-tab="boerse">Börse &amp; Krypto</button>
 
@@ -1183,7 +1195,52 @@ button:disabled {
 
         </section>
 
-        <section id="tab-boerse" hidden>
+        <section id="tab-panorama" hidden>
+<h2>Zürich-Panorama</h2>
+<p>Diese Einstellungen gelten für die Illustration auf der Startseite. Die Wetterdaten und die Uhrzeit bleiben aktuell, auch wenn du eine feste Jahreszeit oder ein anderes Tageslicht wählst.</p>
+<form id="paForm"><fieldset id="paBox" disabled><h3>Begrüssung</h3><div class="paGrid">
+<label>Titel<input type="text" id="paGreeting" maxlength="18" placeholder="Grüezi"></label>
+<label>Zeile über dem Titel<input type="text" id="paCaption" maxlength="55" placeholder="jdotk.ch · Mein Blick auf die Schweiz"></label></div>
+<p>Leere Felder verwenden den Standardtext. Den Einleitungstext änderst du unter «Texte».</p><h3>Stadtbild</h3><div class="paGrid"><label><input type="checkbox" id="pa_bridge" name="bridge">Bogenverzierungen und Geländer</label>
+<label><input type="checkbox" id="pa_lanterns" name="lanterns">Brückenlaternen</label>
+<label><input type="checkbox" id="pa_houses" name="houses">Giebel, Kamine und Dachfenster</label>
+<label><input type="checkbox" id="pa_church" name="church">Kirchendetails und Fensterrosette</label>
+<label><input type="checkbox" id="pa_lights" name="lights">Abend- und Nachtbeleuchtung</label>
+<label>Fassaden<select id="pa_houseStyle" name="houseStyle"><option value="warm">Warme Altstadtfarben</option><option value="sand">Sandstein</option><option value="pastel">Helle Pastelltöne</option></select></label>
+<label>Dächer<select id="pa_roof" name="roof"><option value="mix">Ziegel und Schiefer</option><option value="red">Terrakotta</option><option value="slate">Schieferblau</option></select></label>
+<label>Brückenfarbe<select id="pa_stone" name="stone"><option value="navy">Dunkelblau</option><option value="grey">Granitgrau</option><option value="brown">Sandstein</option></select></label>
+</div><h3>Landschaft und Himmel</h3><div class="paGrid"><label>Jahreszeit<select id="pa_season" name="season"><option value="auto">Automatisch nach Datum</option><option value="spring">Frühling</option><option value="summer">Sommer</option><option value="autumn">Herbst</option><option value="winter">Winter</option></select></label>
+<label>Tageslicht<select id="pa_phase" name="phase"><option value="auto">Automatisch für Zürich</option><option value="morgen">Morgen</option><option value="tag">Tag</option><option value="abend">Abend</option><option value="nacht">Nacht</option></select></label>
+<label><input type="checkbox" id="pa_trees" name="trees">Bäume und Zweige</label>
+<label><input type="checkbox" id="pa_towers" name="towers">Üetliberg-Türme und Restaurant</label>
+<label><input type="checkbox" id="pa_moon" name="moon">Mond, Mondphase und Spiegelung</label>
+<label><input type="checkbox" id="pa_sun" name="sun">Sonne</label>
+<label><input type="checkbox" id="pa_stars" name="stars">Sterne</label>
+<label><input type="checkbox" id="pa_weather" name="weather">Zürcher Wetter in der Illustration</label>
+<label><input type="checkbox" id="pa_clouds" name="clouds">Wolken</label>
+<label><input type="checkbox" id="pa_precip" name="precip">Regen und Schneefall</label>
+<label><input type="checkbox" id="pa_weatherInfo" name="weatherInfo">Wettertext unter der Uhr</label>
+<label><input type="checkbox" id="pa_clock" name="clock">Uhrzeit, Datum und Jahreszeit</label>
+</div><h3>Bewegung am See</h3><p>100 % entspricht dem Standard. Bei Schiff und Wolken bestimmt der Wind das Grundtempo. Besucher können die Animationen pausieren.</p><div class="paGrid"><label><input type="checkbox" id="pa_motion" name="motion">Animationen erlauben</label>
+<label><input type="checkbox" id="pa_birds" name="birds">Vögel</label>
+<label><input type="checkbox" id="pa_boat" name="boat">Segelschiff</label>
+<label><input type="checkbox" id="pa_tram" name="tram">Tram und Fahrleitung</label>
+<label><input type="checkbox" id="pa_waves" name="waves">Wasserbewegung</label>
+<label>Vogelgrösse<output id="val_birdSize" for="pa_birdSize"></output><input type="range" step="5" min="60" max="140" id="pa_birdSize" name="birdSize"></label>
+<label>Flugtempo<output id="val_birdSpeed" for="pa_birdSpeed"></output><input type="range" step="5" min="40" max="180" id="pa_birdSpeed" name="birdSpeed"></label>
+<label>Schiffsgrösse<output id="val_boatSize" for="pa_boatSize"></output><input type="range" step="5" min="65" max="125" id="pa_boatSize" name="boatSize"></label>
+<label>Segeltempo<output id="val_boatSpeed" for="pa_boatSpeed"></output><input type="range" step="5" min="40" max="180" id="pa_boatSpeed" name="boatSpeed"></label>
+<label>Tramtempo<output id="val_tramSpeed" for="pa_tramSpeed"></output><input type="range" step="5" min="40" max="180" id="pa_tramSpeed" name="tramSpeed"></label>
+<label>Wolkentempo<output id="val_cloudSpeed" for="pa_cloudSpeed"></output><input type="range" step="5" min="40" max="180" id="pa_cloudSpeed" name="cloudSpeed"></label>
+</div><h3>Schweizerfahne</h3><p>Die Handywerte gelten bis 720 Pixel Bildschirmbreite. Bei 0 % Ausschlag bleibt das Tuch ruhig.</p><div class="paGrid"><label><input type="checkbox" id="pa_flag" name="flag">Fahne und Mast</label>
+<label>Masthöhe<output id="val_pole" for="pa_pole"></output><input type="range" step="5" min="80" max="160" id="pa_pole" name="pole"></label>
+<label>Grösse am Desktop<output id="val_flagSize" for="pa_flagSize"></output><input type="range" step="5" min="60" max="125" id="pa_flagSize" name="flagSize"></label>
+<label>Grösse auf dem Handy<output id="val_mobileSize" for="pa_mobileSize"></output><input type="range" step="5" min="60" max="125" id="pa_mobileSize" name="mobileSize"></label>
+<label>Ausschlag am Desktop<output id="val_flagWave" for="pa_flagWave"></output><input type="range" step="5" min="0" max="180" id="pa_flagWave" name="flagWave"></label>
+<label>Ausschlag auf dem Handy<output id="val_mobileWave" for="pa_mobileWave"></output><input type="range" step="5" min="0" max="180" id="pa_mobileWave" name="mobileWave"></label>
+</div><div id="paActions"><button type="submit">Panorama speichern</button><button type="button" id="paDefault">Standardwerte einsetzen</button></div></fieldset></form>
+<p role="status" id="paStatus"></p></section>
+<section id="tab-boerse" hidden>
           <h2>Börse &amp; Krypto</h2>
           <p>Die Einstellungen sind öffentlich. TradingView wird erst auf Wunsch des Besuchers geladen. Das Intervall gilt für den Worker, die EZB veröffentlicht Tageskurse.</p>
           <form id="mkForm"><fieldset id="mkBox" disabled>
@@ -2998,6 +3055,66 @@ const marketDefaults={enabled:false,indices:true,stocks:true,crypto:true,metals:
 const currencyName=new Intl.DisplayNames(["de-CH"],{type:"currency"});
 const currencyText=c=>c+" · "+currencyName.of(c);
 
+const panoramaRules={"bridge": ["Bogenverzierungen und Geländer", true, ".brueckeExtra"], "lanterns": ["Brückenlaternen", true, ".laternen"], "houses": ["Giebel, Kamine und Dachfenster", true, ".hausExtra"], "church": ["Kirchendetails und Fensterrosette", true, ".kircheExtra"], "lights": ["Abend- und Nachtbeleuchtung", true, ".lampen,.mastlicht"], "houseStyle": ["Fassaden", "warm", {"warm": "Warme Altstadtfarben", "sand": "Sandstein", "pastel": "Helle Pastelltöne"}], "roof": ["Dächer", "mix", {"mix": "Ziegel und Schiefer", "red": "Terrakotta", "slate": "Schieferblau"}], "stone": ["Brückenfarbe", "navy", {"navy": "Dunkelblau", "grey": "Granitgrau", "brown": "Sandstein"}], "season": ["Jahreszeit", "auto", {"auto": "Automatisch nach Datum", "spring": "Frühling", "summer": "Sommer", "autumn": "Herbst", "winter": "Winter"}], "phase": ["Tageslicht", "auto", {"auto": "Automatisch für Zürich", "morgen": "Morgen", "tag": "Tag", "abend": "Abend", "nacht": "Nacht"}], "trees": ["Bäume und Zweige", true, ".botanik,.laubwurf"], "towers": ["Üetliberg-Türme und Restaurant", true, ".gipfel"], "moon": ["Mond, Mondphase und Spiegelung", true, ".mond,.mondtext,.spiegel"], "sun": ["Sonne", true, ".sonne"], "stars": ["Sterne", true, ".stars"], "weather": ["Zürcher Wetter in der Illustration", true], "clouds": ["Wolken", true, ".flor,.decken"], "precip": ["Regen und Schneefall", true, ".regenzug,.flocken"], "weatherInfo": ["Wettertext unter der Uhr", true, ".seeWetter"], "clock": ["Uhrzeit, Datum und Jahreszeit", true, ".ztime>span"], "motion": ["Animationen erlauben", true], "birds": ["Vögel", true, ".voegel"], "boat": ["Segelschiff", true, ".boot"], "tram": ["Tram und Fahrleitung", true, ".tram,.fahrdraht"], "waves": ["Wasserbewegung", true], "birdSize": ["Vogelgrösse", 100, 60, 140], "birdSpeed": ["Flugtempo", 100, 40, 180], "boatSize": ["Schiffsgrösse", 100, 65, 125], "boatSpeed": ["Segeltempo", 100, 40, 180], "tramSpeed": ["Tramtempo", 100, 40, 180], "cloudSpeed": ["Wolkentempo", 100, 40, 180], "flag": ["Fahne und Mast", true, ".flagge"], "pole": ["Masthöhe", 100, 80, 160], "flagSize": ["Grösse am Desktop", 100, 60, 125], "mobileSize": ["Grösse auf dem Handy", 100, 60, 125], "flagWave": ["Ausschlag am Desktop", 100, 0, 180], "mobileWave": ["Ausschlag auf dem Handy", 100, 0, 180]};
+function readPanorama(data){
+ const out={};
+ for(const [key,[label,base,options,max]] of Object.entries(panoramaRules)){
+   const v=data?.[key];
+   out[key]=(typeof base==='boolean'?typeof v==='boolean':typeof base==='string'?typeof v==='string'&&Object.hasOwn(options,v):Number.isInteger(v)&&v>=options&&v<=max)?v:base;
+ }
+ if(out.pole<Math.max(out.flagSize*.62,out.mobileSize*.76))out.pole=100;
+ return out;
+}
+
+let clearPanorama;
+function panoramaAdmin(fs,db){
+ const form=$("paForm"), box=$("paBox"), msg=$("paStatus"), reset=$("paDefault");
+ const ref=fs.doc(db,"content","homepage");
+ let live=true;
+ const keys=Object.keys(panoramaRules);
+ function display(){
+   for(const k of keys)if(typeof panoramaRules[k][1]==="number")$("val_"+k).textContent=$("pa_"+k).value+" %";
+ }
+ function fill(data){
+   const c=readPanorama(data);
+   $("paGreeting").value=typeof data?.greeting==="string"?data.greeting.slice(0,18):"";
+   $("paCaption").value=typeof data?.caption==="string"?data.caption.slice(0,55):"";
+   for(const k of keys){
+     const el=$("pa_"+k);
+     if(el.type==="checkbox")el.checked=c[k];else el.value=c[k];
+   }
+   display();
+ }
+ box.disabled=true;msg.textContent="Panorama wird geladen …";
+ fs.getDoc(ref).then(snapshot=>{
+   if(!live||!isAdmin)return;
+   fill(snapshot.data()?.panorama);box.disabled=false;msg.textContent="";
+ }).catch(()=>{if(live)msg.textContent="Das Panorama konnte nicht geladen werden. Bitte die Seite neu laden."});
+ form.oninput=()=>{display();msg.textContent="Änderungen noch nicht gespeichert."};
+ reset.onclick=()=>{fill();msg.textContent="Standardwerte eingesetzt. Zum Übernehmen bitte speichern."};
+ form.onsubmit=async event=>{
+   event.preventDefault();
+   if(!live||!isAdmin||box.disabled)return;
+   const values={};
+   for(const k of keys){
+     const el=$("pa_"+k);
+     values[k]=el.type==="checkbox"?el.checked:el.type==="range"?Number(el.value):el.value;
+   }
+   const panorama=readPanorama(values);
+   panorama.greeting=$("paGreeting").value.trim();
+   panorama.caption=$("paCaption").value.trim();
+   if(panorama.pole!==values.pole){msg.textContent="Für diese Fahnengrösse bitte den Mast verlängern oder die Fahne verkleinern.";return}
+   box.disabled=true;msg.textContent="Wird gespeichert …";
+   try{
+     await fs.setDoc(ref,{panorama},{merge:true});
+     if(live)msg.textContent="Panorama gespeichert.";
+   }catch(e){
+     if(live)msg.textContent=e.code==="permission-denied"?"Keine Schreibberechtigung für das Panorama. Bitte die Firestore-Regeln für content/homepage prüfen.":"Speichern fehlgeschlagen. Bitte erneut versuchen.";
+   }finally{if(live)box.disabled=false}
+ };
+ return ()=>{live=false;box.disabled=true;form.onsubmit=null;form.oninput=null;reset.onclick=null;msg.textContent=""};
+}
+
 let clearMarkets;
 function marketsAdmin(fs,db){
  const form=$("mkForm"),msg=$("mkStatus"),wrap=$("mkFields"),ref=fs.doc(db,"content","boerse");
@@ -4121,7 +4238,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();clearMarkets?.();
+      clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
 
@@ -4180,6 +4297,7 @@ try {
         clearExternal = externalNews(fs,db,true);
         clearWeather = weatherAdmin(fs,db);
         clearMarkets = marketsAdmin(fs,db);
+        clearPanorama = panoramaAdmin(fs,db);
 
         $("userName").textContent =
 
@@ -4235,7 +4353,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();clearMarkets?.();
+      clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
 
@@ -4261,7 +4379,7 @@ try {
 
       isAdmin = false;
       clearExternal?.();
-      clearWeather?.();clearMarkets?.();
+      clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
 
