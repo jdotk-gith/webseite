@@ -1,50 +1,70 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.11.0">
+<html lang="de-CH" data-version="4.11.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>jdotk.ch</title>
   <script>
   (() => {
-    const mobile = matchMedia("(max-width:720px)");
-    const type = performance.getEntriesByType?.("navigation")[0]?.type;
-    let interacted = false;
-    const touched = () => { interacted = true; };
-    for (const event of ["pointerdown","touchstart","wheel","keydown"]) {
-      window.addEventListener(event,touched,{passive:true,capture:true});
-    }
-    function prepare(clearHash) {
-      if (!mobile.matches) return false;
-      // Neue Direktlinks respektieren. Beim Neuladen und bei «Start» alte Abschnittsmarken entfernen.
-      if (location.hash && location.hash !== "#start" && !clearHash) return false;
-      if (location.hash) {
-        try { history.replaceState(history.state,"",location.href.split("#")[0]); }
-        catch { /* Lokale Kopien können URL-Änderungen sperren. */ }
-      }
-      return true;
-    }
-    function topNow() {
-      if (!interacted && mobile.matches && (!location.hash || location.hash === "#start")) {
-        window.scrollTo({top:0,left:0,behavior:"instant"});
+    const mobile = matchMedia("(max-width:720px), (max-width:1024px) and (pointer:coarse) and (hover:none)");
+    const perf = window.performance;
+    const nav = perf?.getEntriesByType?.("navigation")?.[0]?.type;
+    const returning = nav === "back_forward" || (!nav && perf?.navigation?.type === 2);
+    const sections = /^#(?:start|news|meldungen|currentArea|boerse|wetter|bilder|kontakt|ueber)$/;
+    let pending = mobile.matches && !returning && (!location.hash || sections.test(location.hash));
+    let previous;
+    function cleanAddress(){
+      if(location.hash) {
+        try {history.replaceState(history.state,"",location.href.split("#")[0])} catch {}
       }
     }
-    // Bei Zurück/Vorwärts übernimmt der Browser die gespeicherte Leseposition.
-    const reset = type !== "back_forward" && prepare(type === "reload");
-    window.addEventListener("pagehide",touched);
-    if (reset) document.addEventListener("DOMContentLoaded",topNow,{once:true});
-    window.addEventListener("pageshow",event => {
-      if (event.persisted || !reset) return;
-      topNow();
-      requestAnimationFrame(topNow);
-    });
-    document.addEventListener("click",event => {
-      if (!mobile.matches || event.defaultPrevented || event.button !== 0 ||
-          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-          !event.target.closest?.('a[href="#start"]')) return;
+    function firstPixel(){
+      const el=document.documentElement, old=el.style.scrollBehavior;
+      el.style.scrollBehavior="auto";
+      try {window.scrollTo(0,0)} finally {el.style.scrollBehavior=old}
+    }
+    function finish(){
+      pending=false;
+      if(previous!==undefined){
+        try{history.scrollRestoration=previous}catch{}
+        previous=undefined;
+      }
+    }
+    function align(){
+      if(!pending)return;
+      if(!mobile.matches||location.hash){finish();return}
+      firstPixel();
+    }
+    if(pending){
+      cleanAddress();
+      try{
+        if("scrollRestoration" in history){
+          previous=history.scrollRestoration;
+          history.scrollRestoration="manual";
+        }
+      }catch{}
+      for(const event of ["pointerdown","touchstart","wheel","keydown","click","hashchange","popstate","pagehide"]){
+        window.addEventListener(event,finish,{passive:true,capture:true,once:true});
+      }
+      document.addEventListener("DOMContentLoaded",align,{once:true});
+      window.addEventListener("pageshow",event=>{
+        if(event.persisted||!pending){finish();return}
+        align();
+        requestAnimationFrame(()=>{align();requestAnimationFrame(align)});
+        setTimeout(align,160);
+        setTimeout(()=>{align();finish()},650);
+      },{once:true});
+      window.addEventListener("load",()=>{align();setTimeout(finish,1800)},{once:true});
+    }
+    document.addEventListener("click",event=>{
+      if(!mobile.matches||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||
+        event.shiftKey||event.altKey||!event.target.closest?.('a[href="#start"]'))return;
       event.preventDefault();
-      prepare(true);
-      document.getElementById("updates").open = false;
-      window.scrollTo({top:0,left:0,behavior:"instant"});
+      finish();
+      cleanAddress();
+      const menu=document.getElementById("updates");
+      if(menu)menu.open=false;
+      firstPixel();
     });
   })();
   </script>
@@ -1152,8 +1172,10 @@ function readPanorama(data){
       const id = location.hash.slice(1);
       if (categories.includes(id) || id === "currentArea") {
         choose(id);
-        if (!event && matchMedia("(max-width:720px)").matches &&
-            performance.getEntriesByType?.("navigation")[0]?.type === "back_forward") return;
+        if (!event && matchMedia("(max-width:720px), (max-width:1024px) and (pointer:coarse) and (hover:none)").matches) {
+          const nav=window.performance?.getEntriesByType?.("navigation")?.[0]?.type;
+          if(nav==="back_forward"||(!nav&&window.performance?.navigation?.type===2))return;
+        }
         area.scrollIntoView({block:"start"});
       } else if (!id) choose("");
     }
