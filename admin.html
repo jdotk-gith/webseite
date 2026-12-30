@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.8">
+<html lang="de-CH" data-version="2.9">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1191,7 +1191,7 @@ button:disabled {
           <h3>Gespeicherte News</h3>
 
           <div id="newsItems"></div>
-          <div id="externalNews"></div>
+          <div id="externalNews"></div><div id="mobilityAdmin411"></div>
 
         </section>
 
@@ -3170,7 +3170,54 @@ function marketsAdmin(fs,db){
 }
 
 let clearWeather;
-let clearExternal;
+function mobilityAdmin411(fs,db){
+  const panel=$("mobilityAdmin411"),ref=fs.doc(db,"content","mobility");
+  let active=true;panel.replaceChildren();
+  const el=(p,t,s="")=>{const x=document.createElement(t);x.textContent=s;p.append(x);return x};
+  el(panel,"h3","Verkehr und Mobilität");
+  el(panel,"p","Bei aktiver Rubrik Verkehr. Änderungen gelten nach dem nächsten zeitgesteuerten Abruf. Schlüssel bleiben in Cloudflare.");
+  const form=el(panel,"form"),fields=el(form,"fieldset");fields.disabled=true;
+  const controls={},grid=el(fields,"div");grid.className="paGrid";
+  const names={astra:"ASTRA · Strassenverkehr",works:"Baustellen und Kantonslinks",unplanned:"ÖV-Störungen",planned:"Geplante Unterbrüche",gtfs:"GTFS-RT · Kennzahl unter ÖV-Störungen",ojp:"OJP · Abfahrten und Verbindungen"};
+  for(const [key,label] of Object.entries(names)){
+    const l=el(grid,"label"),box=el(l,"input");controls[key]=box;box.type="checkbox";l.append(" "+label);
+  }
+  const input=el(el(grid,"label","Standardregion · leer für die ganze Schweiz"),"input");
+  input.type="text";input.maxLength=40;input.placeholder="z. B. Zürich";
+  const select=(label,choices)=>{const field=el(el(grid,"label",label),"select");for(const x of choices)field.add(new Option(String(x),String(x)));return field};
+  const interval=select("Mindestabstand der Abrufe in Minuten",[10,15,30]),size=select("Meldungen pro Abschnitt",[4,6,10,20]);
+  el(fields,"p","Der Cloudflare-Zeitplan bestimmt den tatsächlichen Abruf. Den vollständigen ÖV-Datensatz laden wir höchstens alle sechs Stunden. Der Fahrplan wird auf Anfrage abgerufen.");
+  el(fields,"button","Mobilität speichern").type="submit";
+  const status=el(panel,"p");status.role="status";
+  const diag=el(panel,"details");el(diag,"summary","Letzte Abrufe prüfen");const result=el(diag,"p");
+  diag.ontoggle=async()=>{if(!diag.open)return;result.textContent="Prüfe …";
+    try{const r=await fetch("/api/news?verkehr=mobil",{cache:"no-store"});const d=await r.json();
+      if(!r.ok||!d.info)throw Error();
+      result.textContent=Object.entries(d.info).map(([k,v])=>names[k]+" · "+(v?.checked?new Date(v.checked).toLocaleString("de-CH",{timeZone:"Europe/Zurich"}):"ausstehend")+(v?.error?" · "+v.error:"")).join(" | ")||"Keine Datenquellen aktiviert.";
+    }catch{result.textContent="Noch kein Status verfügbar. Worker und Zeitplan prüfen."}
+  };
+  fs.getDoc(ref).then(s=>{
+    if(!active)return;const data=s.data()||{};
+    for(const k in controls)controls[k].checked=data[k]!==false;
+    interval.value=String([10,15,30].includes(data.interval)?data.interval:15);
+    size.value=String([4,6,10,20].includes(data.size)?data.size:6);
+    input.value=String(data.region||"").slice(0,40);fields.disabled=false;
+  }).catch(()=>{status.textContent="Laden fehlgeschlagen. Bitte Zugriff auf content/mobility prüfen."});
+  form.onsubmit=async e=>{
+    e.preventDefault();if(!active||!isAdmin||fields.disabled)return;
+    const d={interval:+interval.value,size:+size.value,region:input.value.trim()};
+    for(const k in controls)d[k]=controls[k].checked;
+    if(!d.unplanned)d.gtfs=false;
+    controls.gtfs.checked=d.gtfs;
+    fields.disabled=true;
+    try{await fs.setDoc(ref,d,{merge:true});status.textContent="Mobilität gespeichert. Übernahme beim nächsten Zeitlauf."}
+    catch{status.textContent="Speichern fehlgeschlagen. Bitte Berechtigung prüfen."}
+    finally{if(active)fields.disabled=false}
+  };
+  return ()=>{active=false;panel.replaceChildren()};
+}
+
+let clearExternal,clearMobility;
 
 let photos = [];
 
@@ -4237,7 +4284,7 @@ try {
     async user => {
 
       isAdmin = false;
-      clearExternal?.();
+      clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
@@ -4295,6 +4342,7 @@ try {
 
         isAdmin = true;
         clearExternal = externalNews(fs,db,true);
+        clearMobility=mobilityAdmin411(fs,db);
         clearWeather = weatherAdmin(fs,db);
         clearMarkets = marketsAdmin(fs,db);
         clearPanorama = panoramaAdmin(fs,db);
@@ -4352,7 +4400,7 @@ try {
     error => {
 
       isAdmin = false;
-      clearExternal?.();
+      clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
@@ -4378,7 +4426,7 @@ try {
     async () => {
 
       isAdmin = false;
-      clearExternal?.();
+      clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
