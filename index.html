@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.10.0">
+<html lang="de-CH" data-version="4.11.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -305,6 +305,29 @@ body.viewer-open{overflow:hidden}
 .roadDirectory p{padding:14px 16px;border-left:4px solid #2563eb;background:#f2f6fc;border-radius:8px}
 .roadDirectory p a{color:#144ea4;font-weight:700}
 .roadForm label[hidden],.roads42 [hidden]{display:none!important}
+
+.mob411 .mHead{background:linear-gradient(115deg,#102e44,#145c60);color:#fffaeb;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:clamp(17px,3vw,30px);border-radius:18px 18px 0 0}
+.mob411 .mHead h3{color:inherit;font:700 clamp(24px,3vw,34px)/1.16 Georgia,serif;margin:7px 0 0}
+.mob411 .mHead small{font-size:11px;letter-spacing:.13em;font-weight:750;color:#abebd9}
+.mob411 button{padding:11px 16px;min-height:44px;background:#105d56;color:white;border:1px solid transparent;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
+.mob411 .mHead button{margin:0;background:transparent;border-color:#acd3cc;color:white}
+.mob411 button:focus-visible{outline:3px solid #de7143;outline-offset:2px}
+.mob411 .mNav{display:flex;gap:5px;background:#e8efe9;padding:7px;flex-wrap:wrap;border-radius:0 0 16px 16px;margin-bottom:16px}
+.mob411 .mNav button{flex:1 1 135px;background:none;color:#143447;margin:0;padding:9px;font-size:15px}
+.mob411 .mNav button[aria-pressed=true]{background:#fff;color:#095a54;box-shadow:0 2px 6px #102e4420;border-bottom:3px solid #be472f}
+.mob411 .roadForm{background:#f3f4ef;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
+.mob411 .roadForm button{margin:0;min-height:48px;font-size:15px}
+.mob411 .roadForm button:first-of-type{background:#fff;border-color:#65928c;color:#115a54}
+.mob411 button:disabled{opacity:.6;cursor:wait}
+.mob411 .mList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.mob411 .mList article{overflow-wrap:anywhere;border-radius:13px;background:#fff;border:1px solid #d8e3df;padding:19px;box-shadow:0 3px 10px #102e4406}
+.mob411 .mList article small{font-size:14px;color:#145e58;font-weight:700}
+.mob411 .mList h4{color:#102e44;font-size:18px;line-height:1.38;margin:6px 0}
+.mob411 .mList article p{margin-bottom:0}
+.mob411 .mAlert{display:block;color:#ad381e}
+.mob411 .mHint{border-left:4px solid #156861;background:#ecf6f2;padding:13px}
+.mob411 .roadFoot{line-height:1.7;margin:18px 0}
+@media(max-width:540px){.mob411 .mNav button{flex-basis:43%;font-size:14px}.mob411 .roadForm{grid-template-columns:1fr}.mob411 .roadForm>*{min-width:0}.mob411 .mList article{padding:14px}}
 
 /* jdotk – Zürich am Wasser */
 :root{--blue:#12605f;--bg:#f6f6ef;--navy:#102f46;--muted:#50677a}
@@ -2281,6 +2304,167 @@ function startMarkets(fs,db){
         ).map(([id])=>id);
       }
       function trafficPanel(root){
+        const box=add(root,"section","");box.className="roads42 mob411";box.hidden=true;
+        const head=add(box,"div","");head.className="mHead";
+        const ht=add(head,"div","");add(ht,"small","UNTERWEGS IN DER SCHWEIZ");add(ht,"h3","Verkehr und Mobilität");
+        const reload=add(head,"button","Aktualisieren");reload.type="button";
+        const nav=add(box,"div","");nav.className="mNav";nav.setAttribute("role","group");nav.setAttribute("aria-label","Verkehrsangebot");
+        const bar=add(box,"div","");bar.className="roadForm";
+        const region=add(add(bar,"label","Meine Region · Textsuche"),"input","");
+        Object.assign(region,{type:"search",placeholder:"Ort, Strecke oder Linie",maxLength:40});
+        bar.hidden=true;
+        const remember=add(bar,"button","Auswahl merken");remember.type="button";
+        const reset=add(bar,"button","Ganze Schweiz");reset.type="button";
+        const info=add(box,"p","");info.role="status";
+        const gt=add(box,"p","");gt.className="mHint";gt.hidden=true;
+        const list=add(box,"div","");list.className="mList";
+        const more=add(box,"button","Mehr anzeigen");more.type="button";more.hidden=true;
+        const journey=add(box,"div","");journey.hidden=true;
+        const old=projects411(box);
+        const links=box.querySelector(".roadLinks");
+        if(links){
+          const heading=links.previousElementSibling,details=add(box,"details","");details.className="roadDirectory";
+          add(details,"summary","Weitere Auskünfte zu Strassen, Pässen und Bahn");details.append(links);heading?.remove();
+        }
+        const foot=add(box,"div","");foot.className="roadFoot";
+        add(foot,"span","Schweizer Zeit · Auswahl ohne Gewähr. Angaben vor der Fahrt prüfen. Quellen ");
+        link(foot,"https://opentransportdata.swiss/","Open Data-Plattform Mobilität Schweiz");
+        add(foot,"span"," · ");link(foot,"https://www.astra.admin.ch/","ASTRA");
+        const titles={astra:"Strassenverkehr",works:"Baustellen",unplanned:"ÖV-Störungen",planned:"Geplante Unterbrüche",ojp:"Fahrplan"};
+        let mode="",opt,limit=6,seq=0,tick,feeds=[],refreshing=false;
+        const stamp=(n,timeOnly=false)=>n?new Date(n).toLocaleString("de-CH",{timeZone:"Europe/Zurich",...(!timeOnly?{dateStyle:"short"}:{}),timeStyle:"short"}):"–";
+        const key="jdotk.region.411";
+        function saved(){try{return localStorage.getItem(key)}catch{return null}}
+        function storeRegion(v){try{localStorage.setItem(key,v);remember.textContent="Gespeichert"}catch{remember.textContent="Nur für diese Sitzung"}}
+        region.oninput=()=>{remember.textContent="Auswahl merken";limit=opt.size;draw()};
+        remember.onclick=()=>storeRegion(region.value.trim());
+        reset.onclick=()=>{region.value="";storeRegion("");limit=opt.size;draw()};
+        more.onclick=()=>{limit+=opt.size;draw()};
+        async function get(mode,a="",b=""){
+          const params=new URLSearchParams({verkehr:mode});if(a)params.set("a",a);if(b)params.set("b",b);
+          const r=await fetch("/api/news?"+params,{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(25000)});
+          const data=await r.json();if(!r.ok||!data)throw Error("Daten fehlen");return data;
+        }
+        function draw(){
+          if(!opt||!mode||mode==="ojp"||!feeds.length)return;
+          list.replaceChildren();more.hidden=true;
+          const q=words(region.value.trim()),seen=new Set(),rows=[],messages=[];
+          for(const [source,d] of feeds){
+            const label=source==="astra"?"ASTRA":"ÖV";
+            if(!d){messages.push(label+" · Abruf zurzeit nicht möglich.");continue}
+            if(mode!=="planned"||source==="planned")messages.push(label+" · Abruf "+stamp(d.checked)+(d.error?" · letzter Abruf fehlgeschlagen":""));
+            if(d.total&&!d.parsed)messages.push("Keine auswertbaren aktiven Einträge.");
+            if(d.parsed>4000)messages.push("Begrenzte Auswahl.");
+            for(const x of d.items||[]){
+              if(x.end&&x.end<=Date.now()||mode==="works"&&!x.work||mode==="astra"&&opt.works&&x.work)continue;
+              if(mode==="planned"&&source==="unplanned"){seen.add(x.id);continue}
+              if(seen.has(x.id))continue;seen.add(x.id);
+              if(q&&!words(x.title+" "+x.detail).includes(q))continue;
+              rows.push(x);
+            }
+          }
+          if(mode==="planned"||mode==="works")rows.sort((a,b)=>(Math.max(0,a.start-Date.now())-Math.max(0,b.start-Date.now()))||b.updated-a.updated);
+          info.textContent=messages.join(" · ")+(rows.length?" · "+rows.length+" Treffer":"");
+          if(!rows.length&&feeds[feeds.length-1]?.[1])add(list,"p",q?"Kein Treffer im Meldungstext. Versuche einen anderen Orts- oder Streckennamen.":"Keine passenden Einträge im verfügbaren Datenbestand.");
+          for(const x of rows.slice(0,limit)){
+            const row=add(list,"article",""),when=add(row,"small",x.start>Date.now()?"Ab "+stamp(x.start):x.start?"Seit "+stamp(x.start):titles[mode]);
+            if(x.end)when.textContent+=" · bis "+stamp(x.end);
+            add(row,"h4",x.title);if(x.detail)add(row,"p",x.detail);
+          }
+          more.hidden=rows.length<=limit;
+        }
+        const form=add(journey,"form","");form.className="roadForm";
+        const stops=[];
+        for(const label of ["Abfahrt ab","Ziel · leer für Abfahrtstafel"]){
+          const holder=add(form,"div",""),input=add(add(holder,"label",label),"input",""),select=add(holder,"select","");
+          Object.assign(input,{type:"search",maxLength:60,minLength:2,placeholder:stops.length?"z. B. Bern":"z. B. Zürich HB",required:!stops.length});
+          select.setAttribute("aria-label",label+" auswählen");select.hidden=true;
+          stops.push({input,select});
+        }
+        const swap=add(form,"button","Richtung wechseln");swap.type="button";
+        const submit=add(form,"button","Jetzt suchen");submit.type="submit";
+        const out=add(journey,"div","");out.className="mList";
+        let request=0;
+        const invalidate=()=>{request++;submit.disabled=false;out.replaceChildren();info.textContent="Haltestellen eingeben und ab jetzt suchen."};
+        for(const s of stops){s.input.oninput=()=>{s.select.replaceChildren();s.select.hidden=true;invalidate()};s.select.onchange=invalidate}
+        swap.onclick=()=>{const [a,b]=stops;const x=stops.map(s=>s.select.selectedOptions[0]?.text||s.input.value);if(!x[1])return;
+          a.input.value=x[1];b.input.value=x[0];a.input.oninput();b.input.oninput()};
+        function showTime(x){
+          const delta=x.actual&&x.plan?Math.round((x.actual-x.plan)/60000):0;
+          return stamp(x.actual||x.plan,true)+(delta?" ("+(delta>0?"+":"")+delta+" Min.)":"")+(x.quay?" · Gleis/Kante "+x.quay:"");
+        }
+        form.onsubmit=async e=>{
+          e.preventDefault();const id=++request;submit.disabled=true;out.replaceChildren();info.textContent="Haltestellen werden gesucht …";
+          try{
+            let choose=false;
+            for(const s of stops){
+              const query=s.input.value.trim();if(!query||s.select.value)continue;
+              const d=await get("stops",query);if(id!==request)return;
+              if(!d.items.length){info.textContent="Keine Haltestelle für «"+query+"» gefunden.";return}
+              s.select.replaceChildren();for(const x of d.items)s.select.add(new Option(x.name,x.id));
+              s.select.hidden=false;
+              if(d.items.length>1)choose=true;
+            }
+            if(choose){info.textContent="Bitte Haltestellen prüfen und erneut «Jetzt suchen» wählen.";return}
+            const [a,b]=stops.map(s=>s.select.value);
+            if(!a||a===b){info.textContent="Bitte unterschiedliche Haltestellen wählen.";return}
+            info.textContent="Fahrplan wird geladen …";
+            const d=await get(b?"trip":"board",a,b);if(id!==request)return;
+            info.textContent=(b?"Verbindungen":"Abfahrten")+" · OJP · "+stamp(d.checked)+" · Prognosen, soweit verfügbar";
+            if(!d.items.length)add(out,"p","Keine passenden Fahrten erhalten. Bitte prüfe den SBB-Fahrplan.");
+            for(const x of d.items){
+              const row=add(out,"article","");
+              if(x.cancelled)add(row,"strong","Ausfall oder Verbindung nicht verfügbar").className="mAlert";
+              if(b){
+                const first=x.legs[0],last=x.legs[x.legs.length-1];
+                add(row,"h4",stamp(first.from.actual||first.from.plan)+" → "+stamp(last.to.actual||last.to.plan)+" · "+(x.legs.length===1?"Direkt":(x.legs.length-1)+"× umsteigen"));
+                for(const leg of x.legs)add(row,"p",leg.line+" · "+leg.from.name+" "+showTime(leg.from)+" → "+leg.to.name+" "+showTime(leg.to));
+              }else{add(row,"small",stamp(x.actual||x.plan).split(",")[0]+" · "+showTime(x));add(row,"h4",x.line+" → "+(x.to||"Ziel nicht angegeben"))}
+            }
+          }catch{if(id===request)info.textContent="Fahrplan zurzeit nicht verfügbar. Bitte SBB verwenden."}
+          finally{if(id===request)submit.disabled=false}
+        };
+        link(journey,"https://www.sbb.ch/de","Fahrplan bei der SBB öffnen");
+        async function load(k){
+          const id=++seq;mode=k;limit=opt.size;feeds=[];list.replaceChildren();more.hidden=true;gt.hidden=true;
+          for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.key===k));
+          journey.hidden=k!=="ojp";bar.hidden=!k||k==="ojp";old(k==="works");
+          if(!k){info.textContent="Keine Angebote aktiviert.";return}
+          if(k!=="ojp"){request++;submit.disabled=false;out.replaceChildren()}
+          if(k==="ojp"){
+            if(!stops[0].input.value)stops[0].input.value=region.value||"Zürich HB";
+            info.textContent=out.children.length?"Für aktuelle Zeiten erneut suchen.":"Haltestellen eingeben und ab jetzt suchen.";return;
+          }
+          info.textContent="Meldungen werden geladen …";
+          if(opt.gtfs&&k==="unplanned")get("gtfs").then(d=>{
+            if(id===seq&&d.seen&&Date.now()-d.timestamp<1800000){gt.hidden=false;gt.textContent="Schweiz · "+stamp(d.timestamp)+" · GTFS-RT: "+d.late+" von "+d.seen+" erfassten Fahrten mit mindestens 3 Minuten Verspätung. Je Fahrt zählt die nächste gemeldete Abfahrt mit Prognose innerhalb einer Stunde."}
+          }).catch(()=>{});
+          const keys=k==="works"?(opt.astra?["astra"]:[]):k==="planned"&&opt.unplanned?["unplanned","planned"]:[k];
+          if(!keys.length){info.textContent="Kantonale Projekte siehe unten.";bar.hidden=true;return}
+          const values=await Promise.all(keys.map(async t=>[t,await get(t).catch(()=>null)]));
+          if(id!==seq)return;feeds=values;draw();
+        }
+        async function init(){
+          if(refreshing||box.hidden)return;refreshing=true;
+          try{
+            const data=await get("mobil");if(box.hidden)return;
+            if(!opt)region.value=saved()??data.opt.region??"";
+            opt=data.opt;nav.replaceChildren();
+            for(const [k,t] of Object.entries(titles))if(opt[k]){
+              const b=add(nav,"button",t);b.type="button";b.dataset.key=k;b.onclick=()=>load(k);
+            }
+            await load(opt[mode]?mode:nav.firstChild?.dataset.key||"");
+          }catch{info.textContent="Mobilitätsdienst noch nicht verfügbar. Die bisherigen Baustellen und Links bleiben erreichbar.";old(true)}
+          finally{refreshing=false}
+        }
+        reload.onclick=()=>{if(mode==="ojp")form.requestSubmit();else init()};
+        return visible=>{
+          if(!visible){clearInterval(tick);box.hidden=true;old(false);seq++;request++;submit.disabled=false;return}
+          if(!box.hidden)return;
+          box.hidden=false;init();tick=setInterval(()=>{if(!box.isConnected){clearInterval(tick);return}if(!document.hidden&&box.getClientRects().length&&mode!=="ojp")init()},300000);
+        };
+      }
+      function projects411(root){
         const panel=add(root,"section","");panel.className="roads42";panel.hidden=true;
         add(panel,"h3","Verkehrslage Schweiz");
         const links=add(panel,"div","");links.className="roadLinks";
@@ -2527,8 +2711,9 @@ function startMarkets(fs,db){
         };
       }
       let topic = "", city = "";
-      let timer, controller;
+      let timer, controller, dispose411;
       function clear() {
+        dispose411?.(false);
         clearInterval(timer);
         controller?.abort();
         root.replaceChildren();
@@ -2564,7 +2749,7 @@ function startMarkets(fs,db){
           btn.addEventListener("click",()=>{topic=value; render();});
           return [value,btn];
         });
-        const traffic=enabled.includes("Verkehr")?trafficPanel(root):null;
+        const traffic=dispose411=enabled.includes("Verkehr")?trafficPanel(root):null;
         if(warnBox)root.append(warnBox);
         const weatherWrap=add(root,"div","");
         weatherWrap.hidden=true;
