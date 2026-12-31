@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.13.0">
+<html lang="de-CH" data-version="4.13.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3590,7 +3590,10 @@ function startMarkets(fs,db){
     const rows=fresh?data.items.filter(r=>r.expires>now):[];
     clearTimeout(wake);
     const next=fresh?Math.min(data.validUntil,...rows.flatMap(r=>[r.onset,r.expires]).filter(t=>t>now)):0;
-    if(next)wake=setTimeout(draw,Math.max(100,next-now+100));
+    if(next)wake=setTimeout(()=>{
+      if(data&&data.validUntil<=Date.now()&&!busy&&Date.now()-last>=30000){last=0;refresh()}
+      else draw()
+    },Math.max(100,next-now+100));
     for(const b of boxes){
       if(b.closest("[hidden]"))continue;
       const expanded=b.querySelector("details")?.open;
@@ -3600,6 +3603,7 @@ function startMarkets(fs,db){
       add(top,"strong","Wetterwarnungen · Schweiz");
       link(top,map,"Warnkarte von MeteoSchweiz");
       add(b,"p",!fresh?(busy&&!failed?"Warnungen werden abgerufen …":"Warnlage derzeit nicht abrufbar. Bitte die offizielle Warnkarte prüfen."):
+        data.older?(rows.length?"Der Feed wurde länger nicht geändert. Die folgenden Meldungen können überholt sein. Bitte die offizielle Warnkarte prüfen.":"Der Feed wurde länger nicht geändert. Die aktuelle Warnlage ist unbestätigt. Bitte die offizielle Warnkarte prüfen."):
         rows.length?"Schweizweite Übersicht für alle Orte. Massgebend ist die offizielle Warnkarte.":
         "Keine Einträge im Schweizer Feed. Das ist keine Entwarnung.").role="status";
       if(rows.length){
@@ -3621,7 +3625,8 @@ function startMarkets(fs,db){
   }
   async function refresh(){
     if(!active())return;
-    if(busy||Date.now()-last<120000){draw();return}
+    const wait=failed?60000:data?Math.max(30000,Math.min(120000,data.validUntil-last)):120000;
+    if(busy||Date.now()-last<wait){draw();return}
     last=Date.now();busy=true;draw();
     try{
       const r=await fetch("/api/warnungen",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
@@ -3638,7 +3643,7 @@ function startMarkets(fs,db){
   for(const b of boxes)for(let p=b;p;p=p.parentElement)observer.observe(p,{attributes:true,attributeFilter:["hidden"]});
   document.addEventListener("visibilitychange",refresh);
   window.addEventListener("pageshow",refresh);
-  setInterval(()=>{if(active()&&Date.now()-last>=120000)refresh()},15000);
+  setInterval(()=>{if(active()&&Date.now()-last>=(failed?60000:data&&data.validUntil<=Date.now()?30000:120000))refresh()},15000);
   refresh();
 })();
 </script>
