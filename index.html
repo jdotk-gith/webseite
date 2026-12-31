@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.12.0">
+<html lang="de-CH" data-version="4.13.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,6 +101,8 @@ h2::after{content:"";display:block;width:100%;height:3px;background:var(--blue);
   .filters{gap:5px;margin:17px 0 15px}
   .filters button{padding:11px 1px;font-size:clamp(10px,2.8vw,12px);letter-spacing:-.015em}
 }
+@supports(content-visibility:auto){.gallery .photo{content-visibility:auto;contain-intrinsic-size:auto 295px}}
+@media(max-width:720px){#visitTotal30{display:block;padding-inline:8px;line-height:1.6}#visitTotal30[hidden]{display:none}#start .ztime button{min-width:44px;min-height:44px}}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
 .photo{margin:0;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 16px #142d480b;transition:transform .18s,box-shadow .18s}
 .photo:hover{transform:translateY(-3px);box-shadow:0 10px 25px #142d481b}
@@ -951,7 +953,7 @@ function readPanorama(data){
  }
  function wehen(ms){
    if(zuletzt===null)zuletzt=ms;
-   if(ms-zuletzt>=40){
+   if(ms-zuletzt>=(mobileFahne.matches?64:40)){
      const dt=Math.min(ms-zuletzt,100)/1000;
      segeln(dt*pano.boatSpeed/100);
      zeit+=dt*(mobileFahne.matches ? 1.06 : 1.32);zuletzt=ms;zeichnen(zeit);
@@ -973,8 +975,16 @@ function readPanorama(data){
    const label=active?'Animation pausieren':'Animation starten';
    button.setAttribute('aria-label',label);button.title=label;fahneAktualisieren();
  }
- moving(!motion.matches);button.onclick=()=>moving(scene.classList.contains('ruhe'));
- motion.addEventListener?.('change',()=>moving(!motion.matches));
+ let userPause=false;
+ try{userPause=localStorage.getItem('jdotk.panorama.pause')==='1'}catch{}
+ const applyMotion=()=>moving(!motion.matches&&!userPause);
+ applyMotion();
+ button.onclick=()=>{
+   userPause=!scene.classList.contains('ruhe');
+   try{if(userPause)localStorage.setItem('jdotk.panorama.pause','1');else localStorage.removeItem('jdotk.panorama.pause')}catch{}
+   moving(!userPause);
+ };
+ motion.addEventListener?.('change',applyMotion);
  demo?.addEventListener('change',updateClock);
  seasonDemo?.addEventListener('change',updateClock);
  document.addEventListener('jdotk-panorama',event=>{
@@ -1004,7 +1014,7 @@ function readPanorama(data){
    button.hidden=!pano.motion;
    button.classList.toggle('panoramaAus',!pano.motion);
    clock.classList.toggle('panoramaAus',!pano.motion&&!pano.clock);
-   if(allowed!==pano.motion)moving(!motion.matches);
+   if(allowed!==pano.motion)applyMotion();
    updateClock();zeichnen(zeit);segeln(0);
  });
  let timer;
@@ -3037,7 +3047,8 @@ function startMarkets(fs,db){
       box.hidden=true;box.textContent="";
       function show(n){
         if(seq!==visitorRequest30||c?.show===false||!Number.isSafeInteger(n)||n<0)return;
-        box.textContent="Besuche insgesamt · "+n.toLocaleString("de-CH");box.hidden=false;
+        const since=typeof c?.since==="string"&&/^\d{4}-\d\d-\d\d$/.test(c.since)?c.since.split("-").reverse().join("."):"";
+        box.textContent="Besuche "+(since?"seit "+since:"insgesamt")+" · "+n.toLocaleString("de-CH");box.hidden=false;
       }
       if(c?.mode==="manual")show(c.manual);
       if(c?.mode!=="auto")return;
@@ -3098,8 +3109,10 @@ function startMarkets(fs,db){
 
         const img = node("img");
 
-        img.src = "/" + image.path;
         img.loading = "lazy";
+        img.decoding = "async";
+        img.fetchPriority = "low";
+        img.src = "/" + image.path;
 
         img.alt =
           text(image.title).trim() ||
