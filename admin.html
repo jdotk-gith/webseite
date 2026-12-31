@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="2.9">
+<html lang="de-CH" data-version="3.1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 2.5 – jdotk.ch</title>
+<title>Administration 3.1 – jdotk.ch</title>
 
 <style>
 :root {
@@ -439,7 +439,7 @@ button:disabled {
 }
 
 /* =========================================
-   BESUCHERSTATISTIK VERSION 2.0
+   BESUCHERSTATISTIK VERSION 2.1
    ========================================= */
 
 .stats-controls {
@@ -829,6 +829,49 @@ button:disabled {
 #paActions{display:flex;flex-wrap:wrap;gap:10px}
 #paActions button{width:auto}
 #paDefault{background:#e6eff2;color:#15384b}
+.menu{max-height:calc(100dvh - 36px);overflow:auto}
+.menu button{padding:10px 12px}
+.menu button[data-changed]::after{content:" •";color:var(--blue)}
+.top30,.line30{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top30 small{font-weight:750;letter-spacing:.12em;color:var(--muted)}
+.top30 h2{margin:3px 0}
+.tiles30{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tiles30 button{padding:16px;text-align:left;background:var(--panel);border:1px solid var(--border);color:var(--ink);border-radius:15px;overflow-wrap:anywhere}
+.tiles30 button:hover:not(:disabled){background:var(--secondary);border-color:var(--blue)}
+.tiles30 b{display:block;font-size:clamp(22px,2.7vw,34px);font-variant-numeric:tabular-nums;line-height:1.3;margin:6px 0;color:var(--navy)}
+.tiles30 small,.line30 small{display:block;font-size:13px;font-weight:450;line-height:1.5}
+.rows30{border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.line30{padding:13px 15px;overflow-wrap:anywhere}
+.line30+.line30{border-top:1px solid var(--border)}
+.line30 div{flex:1 1 210px}
+.line30 span{font-size:13px;font-weight:700;border-radius:10px;padding:4px 10px;background:var(--panel)}
+.line30 .ok30{color:var(--green)}
+.line30 .bad30{color:var(--red)}
+#counterForm30 fieldset{border:0;padding:0;min-width:0}
+#counterForm30 input[type=checkbox]{display:inline;width:auto;vertical-align:middle;accent-color:var(--blue)}
+#counterForm30 input[type=number]{max-width:300px}
+#dirty30{padding:10px 14px;background:var(--panel);border-left:3px solid var(--blue);font-size:14px}
+#mobile30{display:none}
+@media(max-width:1000px){.tiles30{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){#dashboard .layout{display:block}#dashboard .menu{display:none}#mobile30{display:block;margin:0 0 12px}#mobile30 select{margin-top:5px;font-size:16px}.tiles30{gap:8px}.tiles30 button{padding:12px;font-size:14px}.tiles30 small{font-size:12px}}
+@media(max-width:375px){.tiles30{grid-template-columns:1fr}}
+
+.range31{padding:clamp(12px,2vw,20px);background:var(--panel);border:1px solid var(--border);border-radius:16px;margin:14px 0}
+.quick31,.options31,.fields31{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quick31 button{background:var(--surface);color:var(--navy);border:1px solid var(--border);font-size:14px;padding:10px 14px}
+.quick31 button:hover:not(:disabled),.quick31 button[aria-pressed=true]{background:#12615e;color:white}
+.fields31{align-items:end;margin-top:16px}
+.fields31 label{flex:1 1 204px;min-width:0;margin:0}
+.fields31 input{font-size:16px;margin-top:6px;min-height:48px;max-width:100%}
+.fields31 button{min-height:48px;background:#12615e}
+.options31{gap:12px 20px;border-top:1px solid var(--border);padding-top:12px}
+.options31 label{display:flex;align-items:center;gap:8px;margin:0;flex-wrap:wrap}
+.options31 input,.options31 select{width:auto;margin:0;accent-color:#12615e}
+.options31 select{padding:7px}
+.stats-summary:has(#prior31[hidden]){grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+#statsRange,#statsPrevious,#statsChartRange{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:600px){.fields31 label,.fields31 button{flex-basis:100%}.quick31 button{flex:1 1 105px}.options31{display:grid;grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 
@@ -836,7 +879,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 2.5</h1>
+    <h1>Administration 3.1</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -867,14 +910,15 @@ button:disabled {
       </button>
     </p>
 
+    <label id="mobile30">Bereich auswählen<select id="nav30"></select></label>
     <div class="layout">
 
       <nav class="card menu"
            aria-label="Administrator-Menü">
 
         <button type="button"
-                class="active"
-                data-tab="texte">
+                class="active" data-tab="uebersicht">Übersicht</button>
+        <button type="button" data-tab="texte">
           Texte
         </button>
 
@@ -888,6 +932,9 @@ button:disabled {
           News
         </button>
 
+        <button type="button" data-tab="extern">Meldungen</button>
+        <button type="button" data-tab="verkehr">Verkehr</button>
+        <button type="button" data-tab="zaehler">Besucherzähler</button>
         <button type="button" data-tab="panorama">Zürich-Panorama</button>
         <button type="button" data-tab="wetter">Wetter</button>
         <button type="button" data-tab="boerse">Börse &amp; Krypto</button>
@@ -920,7 +967,44 @@ button:disabled {
 
         <!-- TEXTE -->
 
-        <section id="tab-texte">
+        <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <p id="clock30" role="status" class="muted"></p>
+  <div class="tiles30">
+    <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
+    <button data-go="statistik"><span id="weekTitle31">Besuche · 7 Tage</span><b id="week30">–</b><small id="weekHint31">Cloudflare Analytics</small></button>
+    <button data-go="zaehler"><span>Besuche gesamt</span><b id="total30">–</b><small id="totalHint30">Startseite</small></button>
+    <button data-go="news"><span>Eigene News</span><b id="posts30">–</b><small>Gespeicherte Beiträge</small></button>
+    <button data-go="bilder"><span>Fotos auf GitHub</span><b id="photos30">–</b><small id="open30">Zuordnung prüfen</small></button>
+    <button data-go="wetter"><span>Wetterwarnungen</span><b id="warn30">–</b><small>Aktive und angekündigte</small></button>
+  </div>
+  <h3>Datenquellen</h3>
+  <div id="sources30" class="rows30"></div>
+  <h3>Verkehr und Mobilität</h3>
+  <div id="roads30" class="rows30"></div>
+  <p class="muted" id="versions30"></p>
+  <p class="muted">Alle Zeiten gelten für die Schweiz. Ein Strich bedeutet, dass der Wert noch fehlt. Die Statistik zählt Besuche im gewählten Zeitraum, keine eindeutigen Personen.</p>
+</section>
+<section id="tab-zaehler" hidden>
+  <h2>Besucherzähler</h2>
+  <p>Ein dezenter Gesamtstand in der Fusszeile. Dieser Zähler ist unabhängig von der privaten Cloudflare-Statistik.</p>
+  <form id="counterForm30"><fieldset id="counterFields30" disabled>
+    <label for="countMode30">Zählweise</label>
+    <select id="countMode30"><option value="off">Aus · keine Zählung oder Anzeige</option><option value="auto">Automatisch · Cloudflare D1</option><option value="manual">Manueller Gesamtstand</option></select>
+    <div id="countOptions30" hidden>
+      <p id="countAbout30" class="muted"></p>
+      <label id="countLabel30" for="countBase30">Startwert</label>
+      <input id="countBase30" type="number" min="0" max="999999999999" step="1" inputmode="numeric" required value="0">
+      <label><input id="countShow30" type="checkbox" checked> Gesamtstand in der Fusszeile anzeigen</label>
+      <p class="muted">Der eingetragene Wert ist öffentlich lesbar. Nur eine Gesamtzahl eintragen. Ausblenden lässt die automatische Zählung weiterlaufen.</p>
+    </div>
+    <div class="item"><small>Vorschau der Fusszeile</small><p id="counterPreview30"></p></div>
+    <div class="actions"><button type="submit">Zähler speichern</button><button type="button" class="secondary" id="counterUndo30">Eingabe verwerfen</button></div>
+  </fieldset></form>
+  <p id="counterStatus30" role="status"></p>
+  <details><summary>Wie wird gezählt?</summary><p>Beim Öffnen der Startseite zählt ein Besuch. Weitere Seitenaufrufe im selben Browser innerhalb von 30 Minuten nach dem letzten Aufruf zählen normalerweise nicht erneut. Ein Cookie mit festem Wert verhindert Mehrfachzählungen. Mehrere Geräte, blockierte Cookies und Bots können die Zahl beeinflussen.</p><p>Der Startwert wird zur D1-Summe addiert. Ausschalten pausiert den Zähler und behält die bisherigen Besuche. Der manuelle Modus zeigt nur den eingetragenen Wert. Die Statistik früherer Zeiträume wird nicht automatisch übernommen.</p></details>
+</section>
+<section id="tab-texte" hidden>
 
           <h2>Texte bearbeiten</h2>
 
@@ -1191,7 +1275,9 @@ button:disabled {
           <h3>Gespeicherte News</h3>
 
           <div id="newsItems"></div>
-          <div id="externalNews"></div><div id="mobilityAdmin411"></div>
+          </section>
+        <section id="tab-extern" hidden><h2>Externe Meldungen</h2><div id="externalNews"></div></section>
+        <section id="tab-verkehr" hidden><h2>Verkehr und Mobilität</h2><div id="mobilityAdmin411"></div>
 
         </section>
 
@@ -1329,7 +1415,7 @@ button:disabled {
 
         </section>
 
-        <!-- BESUCHERSTATISTIK VERSION 2.0 -->
+        <!-- BESUCHERSTATISTIK VERSION 2.1 -->
 
         <section id="tab-statistik" hidden>
 
@@ -1385,6 +1471,10 @@ button:disabled {
                 <option value="30d">
                   Letzte 30 Tage
                 </option>
+                <option value="60d">Letzte 60 Tage</option>
+                <option value="90d">Letzte 90 Tage</option>
+                <option value="180d">Letzte 180 Tage</option>
+                <option value="custom">Datum und Uhrzeit wählen</option>
 
               </select>
 
@@ -1404,6 +1494,27 @@ button:disabled {
             </button>
 
           </div>
+
+          <section class="range31" aria-label="Zeitraum und Anzeige">
+            <div class="quick31" role="group" aria-label="Kalenderzeiträume">
+              <button type="button" data-quick31="today">Heute</button>
+              <button type="button" data-quick31="yesterday">Gestern</button>
+              <button type="button" data-quick31="week">Diese Woche</button>
+              <button type="button" data-quick31="month">Dieser Monat</button>
+              <button type="button" data-quick31="last">Vormonat</button>
+            </div>
+            <div class="fields31">
+              <label>Von · Schweizer Zeit<input type="datetime-local" id="statsFrom31" step="60" required></label>
+              <label>Bis · Schweizer Zeit<input type="datetime-local" id="statsTo31" step="60" required></label>
+              <button id="apply31" type="button">Zeitraum anwenden</button>
+            </div>
+            <p class="muted small" id="note31">Bis zu 180 Tage, je nach verfügbaren Daten. Die Endzeit ist ausgeschlossen. Für einen ganzen Tag bis 00:00 Uhr des Folgetags wählen.</p>
+            <div class="options31">
+              <label><input id="compare31" type="checkbox" checked> Mit Vorperiode vergleichen</label>
+              <label><input id="dashboard31" type="checkbox"> Auswahl in Übersicht übernehmen</label>
+              <label>Einträge je Liste <select id="top31"><option>5</option><option>10</option><option>20</option><option value="0">Alle</option></select></label>
+            </div>
+          </section>
 
           <label class="stats-auto">
 
@@ -1437,11 +1548,11 @@ button:disabled {
 
                 <strong id="statsVisits">–</strong>
 
-                <small id="statsRange">–</small>
+                <small id="pageViews31"></small><small id="statsRange">–</small>
 
               </article>
 
-              <article>
+              <article id="prior31">
 
                 <span>Zur Vorperiode</span>
 
@@ -1465,6 +1576,9 @@ button:disabled {
 
             <div class="stats-panel">
 
+              <label>Diagramm
+                <select id="metric31" style="max-width:16rem"><option value="visits">Besuche</option><option value="pageViews">Seitenaufrufe</option></select>
+              </label>
               <h3 id="statsChartTitle">
                 Besuchsverlauf
               </h3>
@@ -1603,7 +1717,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 2.5 · Worker-Schnittstelle Version 2.0
+            · Administration Version 3.1 · Statistik-Worker 2.1
 
           </p>
 
@@ -1678,7 +1792,7 @@ function externalNews(fs,db,admin) {
         details.hidden=!swiss.checked;
         summary.textContent="Ortschaften · "+selectedIds().length+" von "+ids.length+" ausgewählt";
       }
-      function chooseAll(value){
+      function chooseAll(value){changed30("extern");
         for(const box of boxes.values()) box.checked=value;
         syncCities();
       }
@@ -1734,7 +1848,7 @@ function externalNews(fs,db,admin) {
             msg.textContent="Die Serverwerte weichen von der Eingabe ab. Bitte die Seite neu laden und die Einstellungen prüfen.";
             return;
           }
-          render(saved);
+changed30("extern",false);          render(saved);
           const sources=Object.keys(labels).filter(k=>saved[k]).map(k=>labels[k]);
           const result=add(root,"p",saved.enabled
             ? "Gespeichert und geprüft. Aktive Quellen: "+sources.join(", ")+". Änderungen gelten ab dem nächsten Worker-Abruf."
@@ -1836,7 +1950,7 @@ const node = (tag, value = "") => {
 };
 
 /* =========================================
-   CLOUDFLARE-STATISTIK VERSION 2.0
+   CLOUDFLARE-STATISTIK VERSION 2.1
    ========================================= */
 
 const statsEndpoint =
@@ -1986,9 +2100,8 @@ function showStatsBreakdown(id, group) {
   const expanded =
     statsExpanded.has(id);
 
-  const visibleItems = expanded
-    ? items
-    : items.slice(0, 5);
+  const top=Number($("top31").value)||items.length;
+  const visibleItems = expanded ? items : items.slice(0,top);
 
   const list = node("ul");
 
@@ -2092,7 +2205,7 @@ function showStatsBreakdown(id, group) {
 
   target.append(list);
 
-  if (items.length > 5) {
+  if (items.length > top) {
 
     const button = node(
       "button",
@@ -2148,6 +2261,8 @@ function showStatsBreakdown(id, group) {
 
 function renderStatsChart(data) {
 
+  const metric=$("metric31").value==="pageViews"?"pageViews":"visits";
+  const kind=metric==="visits"?"Besuche":"Seitenaufrufe";
   const chart = $("statsChart");
 
   chart.replaceChildren();
@@ -2180,7 +2295,7 @@ function renderStatsChart(data) {
   }
 
   $("statsChartTitle").textContent =
-    "Besuche pro " + unit;
+    kind+" pro " + unit;
 
   $("statsChartRange").textContent =
     statsFullDate(data.from) +
@@ -2202,7 +2317,7 @@ function renderStatsChart(data) {
       row =>
         Math.max(
           0,
-          Number(row.visits) || 0
+          Number(row[metric]) || 0
         )
     )
   );
@@ -2218,13 +2333,13 @@ function renderStatsChart(data) {
     Math.ceil(rows.length / 8)
   );
 
-  const descriptions = [];
+  
 
   rows.forEach((row, index) => {
 
     const visits = Math.max(
       0,
-      Number(row.visits) || 0
+      Number(row[metric]) || 0
     );
 
     const timestamp =
@@ -2248,20 +2363,22 @@ function renderStatsChart(data) {
         );
 
     const tooltip = isDaily
-      ? String(row.date || "")
-      : statsFullDate(timestamp);
+      ? statsDate(timestamp,{dateStyle:"medium"})
+      : statsFullDate(timestamp)+" "+statsDate(timestamp,{timeZoneName:"shortOffset"}).split(" ").pop();
 
     const description =
       tooltip +
       ": " +
       statsNumber(visits) +
-      " Besuche";
+      " "+kind;
 
     const col = node("div");
 
     col.className = "stats-day";
 
     col.title = description;
+    col.onclick=()=>{$("statsChartHint").textContent=description};
+    col.tabIndex=0;col.setAttribute("aria-label",description);col.onfocus=col.onclick;
 
     const track = node("div");
 
@@ -2300,14 +2417,13 @@ function renderStatsChart(data) {
 
     chart.append(col);
 
-    descriptions.push(description);
+    
 
   });
 
   chart.setAttribute(
     "aria-label",
-    "Besuchsverlauf: " +
-    descriptions.join("; ")
+    kind+" pro "+unit
   );
 
   $("statsChartHint").textContent =
@@ -2316,14 +2432,14 @@ function renderStatsChart(data) {
       Math.max(
         0,
         ...rows.map(
-          row => Number(row.visits) || 0
+          row => Number(row[metric]) || 0
         )
       )
     ) +
-    " Besuche." +
+    " "+kind+"." +
     (
       bucket >= 1440
-        ? " Tagesgruppen basieren auf UTC."
+        ? " Tagesgruppen nach Schweizer Ortszeit."
         : " Zeitangaben in Schweizer Ortszeit."
     );
 }
@@ -2342,7 +2458,7 @@ function renderStats(data) {
 
     throw new Error(
       "Die Worker-Antwort entspricht nicht " +
-      "der Statistik-Version 2.0."
+      "der Statistik-Version 2.1."
     );
   }
 
@@ -2351,8 +2467,10 @@ function renderStats(data) {
   $("statsVisits").textContent =
     statsNumber(data.totals.visits);
 
+  $("pageViews31").textContent=statsNumber(data.totals.pageViews)+" Seitenaufrufe";
   $("statsRange").textContent =
     text(data.label, "Gewählter Zeitraum");
+  $("prior31").hidden=data.compareEnabled===false;
 
   const change = $("statsChange");
 
@@ -2404,7 +2522,7 @@ function renderStats(data) {
       ? "Vorperiode nicht verfügbar"
 
       : statsNumber(previous) +
-        " Besuche zuvor";
+        " Besuche zuvor"+(data.comparison?.from?" · "+rangeText31(data.comparison.from,data.comparison.to):"");
 
   $("statsAverage").textContent =
     data.average &&
@@ -2537,8 +2655,11 @@ async function loadStatistics(
 
   const user = auth.currentUser;
 
-  const period =
-    $("statsPeriod").value;
+  let query;
+  try{query=params31()}catch(e){
+    cancelStatistics(true);$("statsStatus").textContent=e.message;return;
+  }
+  const period=picker31.value;
 
   statsLoading = true;
 
@@ -2552,7 +2673,7 @@ async function loadStatistics(
       : "Besucherstatistik wird geladen ...";
 
   const keepPrevious =
-    statsData?.period === period;
+    statsData?.period===period&&lastQuery31===query;
 
   if (!keepPrevious) {
 
@@ -2571,8 +2692,7 @@ async function loadStatistics(
     const response = await fetch(
 
       statsEndpoint +
-      "?period=" +
-      encodeURIComponent(period),
+      "?" + query,
 
       {
         method: "GET",
@@ -2584,7 +2704,7 @@ async function loadStatistics(
 
         cache: "no-store",
 
-        signal: controller.signal
+        redirect:"error",signal: controller.signal
       }
 
     );
@@ -2610,7 +2730,12 @@ async function loadStatistics(
       );
     }
 
+    if(body.workerVersion!=="2.1")throw Error("Bitte zuerst jdotk-statistik 2.1 bereitstellen.");
+    body.label=rangeText31(body.from,body.to);
+    body.query31=query;
     renderStats(body);
+    lastQuery31=query;
+    if($("dashboard31").checked)summary31=body;
 
     $("statsStatus").textContent =
       "Statistik erfolgreich geladen.";
@@ -2715,11 +2840,14 @@ function exportStatistics() {
       "Besuche",
       data.totals.previousVisits ?? "",
       "",
-      data.label
+      data.comparison?.from?rangeText31(data.comparison.from,data.comparison.to):""
     ]
 
   ];
 
+  if(data.compareEnabled===false)rows.pop();
+  rows.push(["Zeitraum UTC",data.from,"","",data.to]);
+  for(const msg of data.warnings||[])rows.push(["Hinweis",msg,"","",data.label]);
   for (const item of data.timeline || []) {
 
     rows.push([
@@ -2730,9 +2858,7 @@ function exportStatistics() {
 
         ? item.date
 
-        : statsFullDate(
-            item.timestamp || item.date
-          ),
+        : statsFullDate(item.timestamp||item.date)+" ("+statsDate(item.timestamp||item.date,{timeZoneName:"shortOffset"}).split(" ").pop()+")",
 
       item.visits,
 
@@ -2791,6 +2917,11 @@ function exportStatistics() {
     }
   }
 
+  const timed=(data.timeline||[]).map(r=>r.pageViews);
+  let index31=0;
+  for(const row of rows){
+    row.push(row[0]==="Bereich"?"Seitenaufrufe":row[0]==="Gesamt"?data.totals.pageViews:row[0]==="Zeitverlauf"?timed[index31++]:"");
+  }
   const csv =
     "\uFEFF" +
     rows
@@ -2819,7 +2950,7 @@ function exportStatistics() {
     "jdotk-statistik-" +
     data.period +
     "-" +
-    new Date().toISOString().slice(0, 10) +
+    (local31(Date.parse(data.from))+"_"+local31(Date.parse(data.to))).replaceAll(":","") +
     ".csv";
 
   document.body.append(link);
@@ -2836,16 +2967,78 @@ function exportStatistics() {
 
 /* STATISTIK-BEDIENELEMENTE */
 
-$("statsPeriod").addEventListener(
-  "change",
-  () => {
-
-    statsExpanded.clear();
-
-    loadStatistics();
-
-  }
-);
+// datetime-local entspricht hier immer Europe/Zurich, unabhängig vom Gerät.
+const zurich31=new Intl.DateTimeFormat("sv-SE",{timeZone:statsTimezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function local31(ms){return zurich31.format(ms).replace(" ","T")}
+function parse31(value){
+  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))throw Error("Bitte beide Datums- und Zeitfelder ausfüllen.");
+  const utc=Date.parse(value+":00Z");
+  if(!Number.isFinite(utc))throw Error("Bitte Datum und Uhrzeit prüfen.");
+  const candidates=[utc-7200000,utc-3600000].filter(t=>local31(t)===value);
+  if(candidates.length!==1)throw Error("Diese Schweizer Uhrzeit ist wegen der Zeitumstellung nicht eindeutig oder existiert nicht. Bitte eine andere Zeit wählen.");
+  return candidates[0];
+}
+function period31(key,now=Date.now()){
+  const end=Math.floor(now/60000)*60000;
+  const day=Date.parse(local31(end).slice(0,10)+"T00:00:00Z");
+  const d=new Date(day),month=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);
+  const midnight=t=>new Date(t).toISOString().slice(0,10)+"T00:00";
+  const starts={today:day,yesterday:day-86400000,week:day-((d.getUTCDay()+6)%7)*86400000,month,last:Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1)};
+  if(Object.hasOwn(starts,key))return [midnight(starts[key]),key==="last"?midnight(month):key==="yesterday"?midnight(day):local31(end)];
+  const mins=parseInt(key,10)*({m:1,h:60,d:1440})[key.slice(-1)];
+  return [local31(end-mins*60000),local31(end)];
+}
+const from31=$("statsFrom31"),to31=$("statsTo31"),picker31=$("statsPeriod");
+let quick31="",lastQuery31="",summary31=null;
+function setPeriod31(key){
+  [from31.value,to31.value]=period31(key);
+  quick31=key;
+  document.querySelectorAll("[data-quick31]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.quick31===key)));
+}
+function sync31(){
+  const fixed=picker31.value==="custom";
+  const auto=$("statsAutoRefresh");
+  auto.disabled=fixed||["60d","90d","180d"].includes(picker31.value);
+  if(auto.disabled)auto.checked=false;
+  auto.parentElement.hidden=auto.disabled;
+}
+function edit31(){
+  cancelStatistics(true);quick31="";picker31.value="custom";sync31();
+  document.querySelectorAll("[data-quick31]").forEach(b=>b.setAttribute("aria-pressed","false"));
+  $("statsStatus").textContent="Mit «Zeitraum anwenden» die Auswertung starten.";
+}
+function params31(){
+  const key=picker31.value;
+  const q=new URLSearchParams({period:key,compare:$("compare31").checked?"1":"0"});
+  if(key==="custom"){
+    const start=parse31(from31.value),end=parse31(to31.value);
+    if(end<=start)throw Error("Das Ende muss nach dem Beginn liegen.");
+    if(end>Date.now()+60000)throw Error("Das Ende liegt in der Zukunft.");
+    if(end-start>180*86400000)throw Error("Bitte höchstens 180 Tage auswählen.");
+    q.set("from",new Date(start).toISOString());q.set("to",new Date(end).toISOString());
+  }else setPeriod31(key);
+  sync31();return q.toString();
+}
+function apply31(){
+  statsExpanded.clear();loadStatistics();
+}
+for(const el of [from31,to31]){
+  el.addEventListener("input",edit31);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();apply31()}});
+}
+$("apply31").onclick=apply31;
+$("compare31").onchange=apply31;
+$("metric31").onchange=()=>{if(statsData)renderStatsChart(statsData)};
+$("top31").onchange=()=>{statsExpanded.clear();if(statsData)renderStats(statsData)};
+$("dashboard31").onchange=()=>{summary31=$("dashboard31").checked?statsData:null};
+document.querySelectorAll("[data-quick31]").forEach(b=>b.onclick=()=>{
+  picker31.value="custom";setPeriod31(b.dataset.quick31);sync31();apply31();
+});
+picker31.onchange=()=>{
+  if(picker31.value==="custom"){edit31();from31.focus()}else apply31();
+};
+setPeriod31(picker31.value);
+function rangeText31(a,b){return statsFullDate(a)+" – "+statsFullDate(b)+" Uhr"}
 
 $("refreshStats").addEventListener(
   "click",
@@ -2991,7 +3184,7 @@ function weatherAdmin(fs,db) {
     for(const [id,box] of boxes) box.disabled=id===home.value;
     $("wxCount").textContent="Verfügbare Orte · "+selected.length+" von "+ids.length;
   }
-  function choose(test) {
+  function choose(test) {changed30("wetter");
     for(const [id,box] of boxes) box.checked=test(id);
     sync();
   }
@@ -3032,7 +3225,7 @@ function weatherAdmin(fs,db) {
     msg.textContent="Speichern …";
     try {
       await fs.setDoc(ref,data);
-      if(allowed()) msg.textContent=data.enabled?"Gespeichert. Neue Orte erhalten beim nächsten Wetterabruf Daten.":"Gespeichert. Wetter ist ausgeschaltet.";
+changed30("wetter",false);      if(allowed()) msg.textContent=data.enabled?"Gespeichert. Neue Orte erhalten beim nächsten Wetterabruf Daten.":"Gespeichert. Wetter ist ausgeschaltet.";
     } catch {
       if(allowed()) msg.textContent="Speichern fehlgeschlagen. Bitte Firestore-Regeln prüfen.";
     } finally {if(allowed()) controls.disabled=false;}
@@ -3091,7 +3284,7 @@ function panoramaAdmin(fs,db){
    fill(snapshot.data()?.panorama);box.disabled=false;msg.textContent="";
  }).catch(()=>{if(live)msg.textContent="Das Panorama konnte nicht geladen werden. Bitte die Seite neu laden."});
  form.oninput=()=>{display();msg.textContent="Änderungen noch nicht gespeichert."};
- reset.onclick=()=>{fill();msg.textContent="Standardwerte eingesetzt. Zum Übernehmen bitte speichern."};
+ reset.onclick=()=>{changed30("panorama");fill();msg.textContent="Standardwerte eingesetzt. Zum Übernehmen bitte speichern."};
  form.onsubmit=async event=>{
    event.preventDefault();
    if(!live||!isAdmin||box.disabled)return;
@@ -3107,7 +3300,7 @@ function panoramaAdmin(fs,db){
    box.disabled=true;msg.textContent="Wird gespeichert …";
    try{
      await fs.setDoc(ref,{panorama},{merge:true});
-     if(live)msg.textContent="Panorama gespeichert.";
+changed30("panorama",false);     if(live)msg.textContent="Panorama gespeichert.";
    }catch(e){
      if(live)msg.textContent=e.code==="permission-denied"?"Keine Schreibberechtigung für das Panorama. Bitte die Firestore-Regeln für content/homepage prüfen.":"Speichern fehlgeschlagen. Bitte erneut versuchen.";
    }finally{if(live)box.disabled=false}
@@ -3162,7 +3355,7 @@ function marketsAdmin(fs,db){
      msg.textContent="Bitte Auswahl prüfen – "+marketGroups[k];return
    }
    $("mkBox").disabled=true;
-   try{await fs.setDoc(ref,c);if(active)msg.textContent="Gespeichert. Neue Daten folgen beim nächsten Worker-Abruf."}
+   try{await fs.setDoc(ref,c);changed30("boerse",false);if(active)msg.textContent="Gespeichert. Neue Daten folgen beim nächsten Worker-Abruf."}
    catch(err){if(active)msg.textContent="Speichern fehlgeschlagen ("+err.code+")."}
    finally{if(active)$("mkBox").disabled=false}
  };
@@ -3174,34 +3367,36 @@ function mobilityAdmin411(fs,db){
   const panel=$("mobilityAdmin411"),ref=fs.doc(db,"content","mobility");
   let active=true;panel.replaceChildren();
   const el=(p,t,s="")=>{const x=document.createElement(t);x.textContent=s;p.append(x);return x};
-  el(panel,"h3","Verkehr und Mobilität");
-  el(panel,"p","Bei aktiver Rubrik Verkehr. Änderungen gelten nach dem nächsten zeitgesteuerten Abruf. Schlüssel bleiben in Cloudflare.");
+
+  el(panel,"p","Erfordert «Automatische Meldungen anzeigen» und die Rubrik «Verkehr» unter Meldungen. Änderungen gelten nach dem nächsten zeitgesteuerten Abruf. Schlüssel bleiben in Cloudflare.");
   const form=el(panel,"form"),fields=el(form,"fieldset");fields.disabled=true;
   const controls={},grid=el(fields,"div");grid.className="paGrid";
   const names={astra:"ASTRA · Strassenverkehr",works:"Baustellen und Kantonslinks",unplanned:"ÖV-Störungen",planned:"Geplante Unterbrüche",gtfs:"GTFS-RT · Kennzahl unter ÖV-Störungen",ojp:"OJP · Abfahrten und Verbindungen"};
   for(const [key,label] of Object.entries(names)){
     const l=el(grid,"label"),box=el(l,"input");controls[key]=box;box.type="checkbox";l.append(" "+label);
   }
+  function syncGtfs30(){controls.gtfs.disabled=!controls.unplanned.checked;if(controls.gtfs.disabled)controls.gtfs.checked=false}
+  controls.unplanned.onchange=syncGtfs30;
   const input=el(el(grid,"label","Standardregion · leer für die ganze Schweiz"),"input");
   input.type="text";input.maxLength=40;input.placeholder="z. B. Zürich";
   const select=(label,choices)=>{const field=el(el(grid,"label",label),"select");for(const x of choices)field.add(new Option(String(x),String(x)));return field};
-  const interval=select("Mindestabstand der Abrufe in Minuten",[10,15,30]),size=select("Meldungen pro Abschnitt",[4,6,10,20]);
+  const interval=select("Mindestabstand in Minuten",[15,30]),size=select("Meldungen pro Abschnitt",[4,6,10,20]);
   el(fields,"p","Der Cloudflare-Zeitplan bestimmt den tatsächlichen Abruf. Den vollständigen ÖV-Datensatz laden wir höchstens alle sechs Stunden. Der Fahrplan wird auf Anfrage abgerufen.");
   el(fields,"button","Mobilität speichern").type="submit";
   const status=el(panel,"p");status.role="status";
-  const diag=el(panel,"details");el(diag,"summary","Letzte Abrufe prüfen");const result=el(diag,"p");
+  const diag=el(panel,"details");el(diag,"summary","Letzte Abrufe prüfen");const result=el(diag,"div");result.className="rows30";
   diag.ontoggle=async()=>{if(!diag.open)return;result.textContent="Prüfe …";
     try{const r=await fetch("/api/news?verkehr=mobil",{cache:"no-store"});const d=await r.json();
       if(!r.ok||!d.info)throw Error();
-      result.textContent=Object.entries(d.info).map(([k,v])=>names[k]+" · "+(v?.checked?new Date(v.checked).toLocaleString("de-CH",{timeZone:"Europe/Zurich"}):"ausstehend")+(v?.error?" · "+v.error:"")).join(" | ")||"Keine Datenquellen aktiviert.";
+      roads30(result,d);
     }catch{result.textContent="Noch kein Status verfügbar. Worker und Zeitplan prüfen."}
   };
   fs.getDoc(ref).then(s=>{
     if(!active)return;const data=s.data()||{};
     for(const k in controls)controls[k].checked=data[k]!==false;
-    interval.value=String([10,15,30].includes(data.interval)?data.interval:15);
+    interval.value=String([15,30].includes(data.interval)?data.interval:15);
     size.value=String([4,6,10,20].includes(data.size)?data.size:6);
-    input.value=String(data.region||"").slice(0,40);fields.disabled=false;
+    syncGtfs30();input.value=String(data.region||"").slice(0,40);fields.disabled=false;
   }).catch(()=>{status.textContent="Laden fehlgeschlagen. Bitte Zugriff auf content/mobility prüfen."});
   form.onsubmit=async e=>{
     e.preventDefault();if(!active||!isAdmin||fields.disabled)return;
@@ -3210,7 +3405,7 @@ function mobilityAdmin411(fs,db){
     if(!d.unplanned)d.gtfs=false;
     controls.gtfs.checked=d.gtfs;
     fields.disabled=true;
-    try{await fs.setDoc(ref,d,{merge:true});status.textContent="Mobilität gespeichert. Übernahme beim nächsten Zeitlauf."}
+    try{await fs.setDoc(ref,d,{merge:true});changed30("verkehr",false);status.textContent="Mobilität gespeichert. Übernahme beim nächsten Zeitlauf."}
     catch{status.textContent="Speichern fehlgeschlagen. Bitte Berechtigung prüfen."}
     finally{if(active)fields.disabled=false}
   };
@@ -3218,6 +3413,224 @@ function mobilityAdmin411(fs,db){
 }
 
 let clearExternal,clearMobility;
+const pending30=new Set();
+let generation30=0;
+const tabs30=[...document.querySelectorAll("[data-tab]")];
+function changed30(key,on=true){
+  if(on)pending30.add(key);else pending30.delete(key);
+  tabs30.find(t=>t.dataset.tab===key)?.toggleAttribute("data-changed",on);
+  $("dirty30").hidden=!pending30.size;
+  $("dirty30").textContent="Noch nicht gespeichert · "+tabs30.filter(t=>pending30.has(t.dataset.tab)).map(t=>t.textContent.trim()).join(", ");
+}
+function discard30(key){return !pending30.has(key)||confirm("Ungespeicherte Änderungen verwerfen?")}
+function reset30(){
+  summary31=null;lastQuery31="";$("dashboard31").checked=false;
+  picker31.value="7d";$("compare31").checked=true;$("statsAutoRefresh").checked=false;
+  setPeriod31("7d");sync31();
+  counterSeq30++;
+  generation30++;
+  for(const k of [...pending30])changed30(k,false);
+  $("check30").disabled=false;
+  $("counterForm30").reset();$("counterFields30").disabled=true;
+  $("counterStatus30").textContent="";
+  for(const id of ["roads30","sources30","clock30","versions30","totalHint30","open30"])$(id).replaceChildren();
+  for(const id of ["day30","week30","total30","posts30","photos30","warn30"])$(id).textContent="–";
+}
+function select30(key){
+  $("nav30").value=key;
+  for(const b of tabs30){
+    const active=b.dataset.tab===key;
+    b.classList.toggle("active",active);
+    if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+    $("tab-"+b.dataset.tab).hidden=!active;
+  }
+}
+for(const b of tabs30)$("nav30").add(new Option(b.textContent.trim(),b.dataset.tab));
+function go30(key){tabs30.find(b=>b.dataset.tab===key)?.click()}
+$("nav30").onchange=()=>go30($("nav30").value);
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go30(b.dataset.go));
+$("dashboard").addEventListener("input",e=>{
+  const section=e.target.closest("section[id^='tab-']");
+  if(section&&(e.target.closest("form")||e.target.closest("#externalNews")))changed30(section.id.slice(4));
+});
+window.addEventListener("beforeunload",e=>{if(isAdmin&&pending30.size){e.preventDefault();e.returnValue=true}});
+const num30=x=>Number.isSafeInteger(x)&&x>=0?x.toLocaleString("de-CH"):"–";
+const time30=t=>Number.isFinite(t)&&t>0?new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"short",timeStyle:"short"}):"–";
+function row30(root,title,state,detail,style=""){
+  const row=node("div"),group=node("div"),flag=node("span",state);
+  row.className="line30";flag.className=style;
+  group.append(node("strong",title),node("small",detail));row.append(group,flag);root.append(row);
+}
+function roads30(root,data){
+  root.replaceChildren();
+  if(!data?.opt||!data?.info){row30(root,"Mobilität","Keine Daten","Rubrik Verkehr, Worker und Zeitplan prüfen.","bad30");return}
+  const labels={astra:"ASTRA",unplanned:"ÖV-Störungen",planned:"Geplante Unterbrüche",gtfs:"GTFS-RT"};
+  for(const [key,title] of Object.entries(labels)){
+    if(!data.opt[key]){row30(root,title,"Aus","In den Verkehrseinstellungen deaktiviert");continue}
+    const x=data.info[key]||{},age=Date.now()-x.checked;
+    const stale=!x.checked||age>(key==="planned"?720:Math.max(30,2*data.opt.interval))*60000;
+    const state=x.state==="OK"?(stale?"Veraltet":"Aktuell"):({GESTARTET:"Läuft",OHNE_ABSCHLUSS:"Abgebrochen",FEHLER:"Fehler",AUSSTEHEND:"Ausstehend"})[x.state]||"Unbekannt";
+    const detail=[];
+    if(x.checked)detail.push("Letzter Erfolg "+time30(x.checked));
+    if(x.attempt&&x.state!=="OK")detail.push("Versuch "+time30(x.attempt));
+    if(x.error)detail.push(x.error);
+    if(x.count!=null)detail.push(num30(x.count)+" Meldungen");
+    if(x.seen!=null)detail.push(num30(x.late)+" von "+num30(x.seen)+" verspätet");
+    if(x.bytes)detail.push((x.bytes/1e6).toLocaleString("de-CH",{maximumFractionDigits:1})+" MB");
+    row30(root,title,state,detail.join(" · ")||"Kein abgeschlossener Abruf",state==="Aktuell"?"ok30":["Läuft","Ausstehend"].includes(state)?"":"bad30");
+  }
+  row30(root,"Fahrplan · OJP",data.opt.ojp?"Auf Anfrage":"Aus","Die Suche startet erst bei einer Fahrplanabfrage.");
+}
+async function json30(url,headers={}){
+  const r=await fetch(url,{headers,cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(url.startsWith(statsEndpoint)?60000:12000)});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  return r.json();
+}
+async function dashboard30(){
+  requireAdmin();
+  const gen=++generation30,user=auth.currentUser;
+  const live=()=>gen===generation30&&isAdmin&&auth.currentUser?.uid===user.uid;
+  $("check30").disabled=true;$("clock30").textContent="Daten werden geprüft …";
+  const jobs=[];
+  function task(get,draw){
+    jobs.push(Promise.resolve().then(get).catch(()=>null).then(value=>{if(live())draw(value)}));
+  }
+  const sources=$("sources30");sources.replaceChildren();
+  const slot=()=>{const d=node("div");sources.append(d);return d};
+  const news=slot(),weather=slot(),markets=slot(),analytics=slot();
+  const versions=["Admin 3.1"];
+  task(async()=>{
+    const r=await fetch("/",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+    if(r.ok)return (await r.text()).match(/<html[^>]*data-version="([\d.]+)"/i)?.[1];
+  },v=>versions.push("Startseite "+(v||"–")));
+  task(()=>json30("/api/news?verkehr=mobil"),d=>{roads30($("roads30"),d);versions.push("News-Worker "+(d?.version||"–"))});
+  task(()=>json30("/api/news"),d=>{
+    if(!Array.isArray(d?.items)){row30(news,"Externe Meldungen","Nicht verfügbar","Aktivierung und Abruf prüfen.");return}
+    const names={USGS:"Erdbeben",Bund:"Bund",BACS:"Cybersicherheit",ETH:"ETH Zürich",ASTRA:"ASTRA-Blog",Wetter:"Open-Meteo"};
+    for(const k of String(d.key||"").split(",").filter(Boolean)){
+      const at=d.status?.[k],fail=d.errors?.filter(e=>e.name===k&&e.time>=(at||0)).sort((a,b)=>b.time-a.time)[0];
+      const good=at&&Date.now()-at<21600000&&!fail;
+      row30(news,names[k]||k,good?"Aktuell":fail?"Fehler":"Prüfen","Letzter Erfolg "+time30(at)+" · "+d.items.filter(x=>x.source===k).length+" im Feed"+(fail?" · "+(fail.code||"Abruf fehlgeschlagen"):""),good?"ok30":"bad30");
+    }
+    if(!news.childElementCount)row30(news,"Externe Meldungen","Aus","Keine Quellen aktiv");
+  });
+  task(()=>json30("/api/warnungen"),d=>{
+    const ok=d?.ok&&Array.isArray(d.items)&&d.validUntil>Date.now();
+    $("warn30").textContent=ok?num30(d.items.filter(x=>x.expires>Date.now()).length):"–";
+    row30(weather,"Wetterwarnungen",ok?"Aktuell":"Prüfen","Abruf "+time30(d?.checked),ok?"ok30":"bad30");
+    if(d?.version)versions.push("Warnungen "+d.version);
+  });
+  task(()=>json30("/api/boerse"),d=>{
+    const ok=d?.feeds&&Object.keys(d.feeds).length&&Date.now()-d.checked<7200000&&!d.errors?.length;
+    row30(markets,"Börse & Krypto",ok?"Aktuell":d?"Prüfen":"Keine Daten",d?"Abruf "+time30(d.checked)+" · "+(d.errors?.length||0)+" Fehlermeldungen":"Deaktiviert oder nicht erreichbar",ok?"ok30":d?"bad30":"");
+    if(d?.version)versions.push("Börse "+d.version);
+  });
+  const selected=summary31?.query31;
+  $("dayTitle31").textContent=selected?"Besuche · Auswahl":"Besuche · 24 Std.";
+  $("weekTitle31").textContent=selected?(summary31.compareEnabled?"Vorperiode":"Seitenaufrufe"):"Besuche · 7 Tage";
+  $("dayHint31").textContent=$("weekHint31").textContent=selected?"Zeitraum aus Statistik":"Cloudflare Analytics";
+  task(async()=>{const token=await user.getIdToken();if(!live())return;
+    if(selected){
+      const d=await json30(statsEndpoint+"?"+selected,{Authorization:"Bearer "+token});
+      if(!live()||d.workerVersion!=="2.1")return;
+      $("dayHint31").textContent=rangeText31(d.from,d.to);
+      $("weekHint31").textContent=d.compareEnabled?(d.comparison.available?rangeText31(d.comparison.from,d.comparison.to):"Kein Vergleich verfügbar"):rangeText31(d.from,d.to);
+      return [d.totals.visits,d.compareEnabled?d.totals.previousVisits:d.totals.pageViews];
+    }
+    return Promise.all(["24h","7d"].map(period=>json30(statsEndpoint+"?period="+period,{Authorization:"Bearer "+token}).then(d=>d.version===2?d.totals?.visits:null).catch(()=>null)));
+  },v=>{
+    $("day30").textContent=num30(v?.[0]);$("week30").textContent=num30(v?.[1]);
+    const ok=v?.every(n=>num30(n)!=="–");
+    row30(analytics,"Besucherstatistik",ok?"Verfügbar":"Prüfen","Detailansicht unter Statistik",ok?"ok30":"bad30");
+  });
+  task(async()=>(await fs.getCountFromServer(fs.collection(db,"news"))).data().count,n=>$("posts30").textContent=num30(n));
+  task(async()=>{const [tree,docs]=await Promise.all([json30(githubTreeUrl),fs.getDocs(fs.collection(db,"gallery"))]);
+    if(tree.truncated||!Array.isArray(tree.tree))throw Error();
+    const tagged=new Set(docs.docs.map(d=>d.data()).filter(x=>categories.includes(x.category)).map(x=>x.path));
+    const list=tree.tree.filter(x=>x.type==="blob"&&imagePattern.test(x.path));
+    return [list.length,list.filter(x=>!tagged.has(x.path)).length];
+  },v=>{$("photos30").textContent=num30(v?.[0]);$("open30").textContent=v?num30(v[1])+" ohne Kategorie":"Dateiliste prüfen"});
+  task(()=>counterSummary30(),v=>{$("total30").textContent=num30(v?.total);$("totalHint30").textContent=v?.hint||"Zähler prüfen"});
+  await Promise.allSettled(jobs);
+  if(!live())return;
+  $("versions30").textContent=versions.join(" · ");
+  $("clock30").textContent="Geprüft am "+time30(Date.now())+" · Schweizer Zeit";
+  $("check30").disabled=false;
+}
+$("check30").onclick=dashboard30;
+
+const default30={mode:"off",show:true,base:0,manual:0};
+let saved30={...default30},auto30=null,mode30="off",counterSeq30=0,draft30={...default30};
+function config30(raw){
+  const safe=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999?n:0;
+  return {mode:["auto","manual"].includes(raw?.mode)?raw.mode:"off",show:raw?.show!==false,base:safe(raw?.base),manual:safe(raw?.manual)};
+}
+async function counterSummary30(){
+  const c=config30((await fs.getDocFromServer(fs.doc(db,"content","settings"))).data()?.counter30);
+  if(c.mode==="off")return {hint:"Zähler aus"};
+  if(c.mode==="manual")return {total:c.manual,hint:c.show?"Manuell":"Manuell · ausgeblendet"};
+  const v=await json30("/api/news?besuche=1");
+  if(v.counter!=="1"||!Number.isSafeInteger(v.total))throw Error();
+  return {total:v.total,hint:c.show?"Automatisch":"Automatisch · ausgeblendet"};
+}
+function preview30(){
+  const input=$("countBase30"),mode=$("countMode30").value;
+  $("countOptions30").hidden=mode==="off";input.disabled=mode==="off";
+  $("countLabel30").textContent=mode==="auto"?"Startwert vor Beginn der automatischen Zählung":"Manueller Gesamtstand";
+  $("countAbout30").textContent=mode==="auto"?"Startwert plus automatisch erfasste Besuche. Bei unbekanntem bisherigem Stand mit 0 beginnen.":"Dieser Wert ändert sich nur, wenn du ihn selbst aktualisierst.";
+  const value=mode==="manual"?input.valueAsNumber:auto30===null?null:auto30+input.valueAsNumber;
+  $("counterPreview30").textContent=mode==="off"||!$("countShow30").checked?"Keine Anzeige":value===null?"Automatische Summe nach Aktivierung verfügbar":"Besuche insgesamt · "+num30(value);
+}
+function fill30(){
+  draft30={...saved30};mode30=saved30.mode;
+  $("countMode30").value=mode30;$("countBase30").value=String(mode30==="manual"?saved30.manual:saved30.base);
+  $("countShow30").checked=saved30.show;preview30();changed30("zaehler",false);
+}
+$("countMode30").onchange=()=>{
+  const input=$("countBase30");
+  if(mode30!=="off"&&input.validity.valid)draft30[mode30==="manual"?"manual":"base"]=input.valueAsNumber;
+  mode30=$("countMode30").value;input.value=String(mode30==="manual"?draft30.manual:draft30.base);preview30();
+};
+$("counterForm30").oninput=preview30;
+$("counterUndo30").onclick=()=>{fill30();$("counterStatus30").textContent="Gespeicherte Werte wiederhergestellt."};
+async function loadCounter30(){
+  requireAdmin();const seq=++counterSeq30;
+  $("counterFields30").disabled=true;auto30=null;
+  const msg=$("counterStatus30");msg.textContent="Einstellungen werden geladen …";
+  try{
+    const snap=await fs.getDocFromServer(fs.doc(db,"content","settings"));
+    if(!isAdmin||seq!==counterSeq30)return;
+    saved30=config30(snap.data()?.counter30);
+    if(saved30.mode==="auto"){
+      try{const r=await json30("/api/news?besuche=1");if(r.counter==="1"&&Number.isSafeInteger(r.total)&&r.total>=saved30.base&&seq===counterSeq30)auto30=r.total-saved30.base}catch{}
+    }
+    if(!isAdmin||seq!==counterSeq30)return;
+    fill30();$("counterFields30").disabled=false;
+    msg.textContent=saved30.mode==="auto"&&auto30===null?"Zähler aktuell nicht erreichbar. Worker und D1-Bindung prüfen.":"";
+  }catch{if(seq===counterSeq30)msg.textContent="Zählereinstellungen konnten nicht geladen werden."}
+}
+$("counterForm30").onsubmit=async e=>{
+  e.preventDefault();requireAdmin();
+  const fields=$("counterFields30"),msg=$("counterStatus30");
+  if(fields.disabled)return;
+  const c={...saved30,mode:$("countMode30").value,show:$("countShow30").checked};
+  if(c.mode!=="off")c[c.mode==="manual"?"manual":"base"]=$("countBase30").valueAsNumber;
+  const seq=++counterSeq30;fields.disabled=true;
+  try{
+    if(c.mode==="auto"){
+      msg.textContent="Verbindung zum Zähler prüfen …";
+      const probe=await json30("/api/news?besuche=1");
+      if(probe.counter!=="1"||probe.ready!==true)throw Error();
+    }
+    if(seq!==counterSeq30||!isAdmin)return;
+    msg.textContent="Wird gespeichert …";
+    await fs.setDoc(fs.doc(db,"content","settings"),{counter30:c},{merge:true});
+    if(seq!==counterSeq30||!isAdmin)return;
+    changed30("zaehler",false);await loadCounter30();
+    if(seq+1===counterSeq30&&!msg.textContent)msg.textContent="Zähler gespeichert.";
+  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.7.8 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
+};
+
 
 let photos = [];
 
@@ -3264,6 +3677,8 @@ async function run(action, success) {
 
     if (result !== false) {
 
+      if(success==="Texte gespeichert.")changed30("texte",false);
+      if(success==="Einstellungen gespeichert.")changed30("einstellungen",false);
       report(success);
     }
 
@@ -3502,12 +3917,13 @@ async function loadMetadata() {
 
 function clearPhotoForm() {
 
-  $("imageForm").reset();
+  changed30("bilder",false);$("imageForm").reset();
 
   $("imagePath").value = "";
 }
 
 function editPhoto(photo) {
+  if(!discard30("bilder"))return;changed30("bilder",false);
 
   const data =
     metadata.get(photo.path)?.data || {};
@@ -3909,6 +4325,7 @@ async function loadNews() {
       "click",
       () => {
 
+        if(!discard30("news"))return;changed30("news",false);
         $("newsId").value =
           document.id;
 
@@ -4027,7 +4444,7 @@ $("imageReset").addEventListener(
 
   "click",
 
-  clearPhotoForm
+  ()=>{if(discard30("bilder"))clearPhotoForm()}
 
 );
 
@@ -4063,7 +4480,7 @@ $("newsReset").addEventListener(
 
   "click",
 
-  () => $("newsForm").reset()
+  () => {if(discard30("news")){$("newsForm").reset();$("newsId").value="";changed30("news",false)}}
 
 );
 
@@ -4284,7 +4701,7 @@ try {
     async user => {
 
       isAdmin = false;
-      clearExternal?.();clearMobility?.();
+      reset30();clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
@@ -4340,7 +4757,9 @@ try {
           return;
         }
 
+        if(auth.currentUser?.uid!==user.uid)return;
         isAdmin = true;
+        select30("uebersicht");
         clearExternal = externalNews(fs,db,true);
         clearMobility=mobilityAdmin411(fs,db);
         clearWeather = weatherAdmin(fs,db);
@@ -4366,7 +4785,7 @@ try {
 
         try {
 
-          await loadTexts();
+          await dashboard30();
 
           if (statsVisible()) {
 
@@ -4400,7 +4819,7 @@ try {
     error => {
 
       isAdmin = false;
-      clearExternal?.();clearMobility?.();
+      reset30();clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
 
       cancelStatistics(true);
@@ -4425,14 +4844,12 @@ try {
 
     async () => {
 
-      isAdmin = false;
-      clearExternal?.();clearMobility?.();
+      if(pending30.size&&!confirm("Abmelden und ungespeicherte Änderungen verwerfen?"))return;
+      isAdmin=false;
+      reset30();clearExternal?.();clearMobility?.();
       clearWeather?.();clearMarkets?.();clearPanorama?.();
-
       cancelStatistics(true);
-
-      $("dashboard").hidden = true;
-
+      $("dashboard").hidden=true;
       await authApi.signOut(auth);
 
       location.href = "/login.html";
@@ -4460,36 +4877,9 @@ try {
           const tab =
             button.dataset.tab;
 
-          document
-
-            .querySelectorAll("[data-tab]")
-
-            .forEach(other =>
-
-              other.classList.toggle(
-
-                "active",
-
-                other === button
-
-              )
-
-            );
-
-          document
-
-            .querySelectorAll("[id^='tab-']")
-
-            .forEach(section =>
-
-              section.hidden =
-
-                section.id !==
-
-                "tab-" + tab
-
-            );
-
+          select30(tab);
+          if(tab==="uebersicht")await dashboard30();
+          if(tab==="zaehler"&&!pending30.has(tab))await loadCounter30();
           if (tab !== "statistik") {
 
             cancelStatistics();
@@ -4502,7 +4892,7 @@ try {
               await loadImages();
             }
 
-            if (tab === "texte") {
+            if (tab === "texte"&&!pending30.has(tab)) {
 
               await loadTexts();
             }
@@ -4517,7 +4907,7 @@ try {
               await loadUsers();
             }
 
-            if (tab === "einstellungen") {
+            if (tab === "einstellungen"&&!pending30.has(tab)) {
 
               await loadSettings();
             }
@@ -4888,7 +5278,7 @@ try {
           );
         }
 
-        $("newsForm").reset();
+        $("newsForm").reset();$("newsId").value="";changed30("news",false);
 
         await loadNews();
 
