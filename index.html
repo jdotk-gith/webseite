@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.11.3">
+<html lang="de-CH" data-version="4.11.4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -182,6 +182,13 @@ body.viewer-open{overflow:hidden}
 @media(max-width:360px){#currentNav button{padding-inline:1px}}
 #newsFilters{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
 #newsFilters button{white-space:normal;line-height:1.35;overflow-wrap:anywhere;font-size:13px}
+#newsWorld:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;margin:16px 0;border-radius:14px;background:#f4f5ef}
+#newsWorld label{flex:1 1 165px;min-width:0;font-size:13px;font-weight:650;color:var(--navy)}
+#newsWorld label:nth-child(2){flex-grow:2;flex-basis:240px}
+#newsWorld select,#newsWorld input,#newsWorld button{box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:10px;border:1px solid #aabed1;border-radius:9px;background:white;color:var(--navy);font:400 16px system-ui}
+#newsWorld button{flex:0 1 185px;background:#12615e;color:white;border-color:#12615e;cursor:pointer;font-size:14px;font-weight:650}
+#newsWorld :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:620px){#newsWorld label,#newsWorld label:nth-child(2),#newsWorld button{flex-basis:100%}}
 #newsLocation{margin:16px 0}
 #newsLocation label{display:block;font-size:13px;font-weight:650;color:var(--navy)}
 #newsPlace{display:block;max-width:100%;width:260px;padding:10px;border:1px solid #aabed1;border-radius:9px;background:white;color:var(--navy);font:inherit;font-size:16px}
@@ -2788,6 +2795,43 @@ function startMarkets(fs,db){
           localWx.onweatherready=()=>{if(!root.hidden&&typeof localWx.redraw==="function")localWx.redraw()};
           syncWeather();
         }
+        const world=add(root,"div","");
+        world.id="newsWorld";world.hidden=true;
+        world.setAttribute("role","group");world.setAttribute("aria-label","Internationale Meldungen filtern");
+        function worldField(label,tag,id){
+          const control=add(add(world,"label",label),tag,"");
+          control.id=id;control.setAttribute("aria-controls","newsResults");
+          return control;
+        }
+        const kind=worldField("Meldungsart","select","worldKind");
+        for(const [label,value] of [["Alle Meldungen",""],["Ohne Erdbeben","other"],["Nur Erdbeben","quake"]])kind.add(new Option(label,value));
+        const queryWorld=worldField("Land, Ort oder Stichwort","input","worldQuery");
+        Object.assign(queryWorld,{type:"search",placeholder:"z. B. Japan oder Hilfe",maxLength:80});
+        const magnitude=worldField("Mindestmagnitude","select","worldMagnitude");
+        magnitude.add(new Option("Alle Stärken",""));
+        for(const n of [5,5.5,6,6.5,7,7.5,8])magnitude.add(new Option("Ab "+n.toFixed(1).replace(".",","),String(n)));
+        const sinceWorld=worldField("Zeitraum","select","worldSince");
+        for(const [label,value] of [["Alle verfügbaren",""],["Letzte 6 Stunden","6"],["Letzte 12 Stunden","12"],["Letzte 24 Stunden","24"],["Letzte 3 Tage","72"]])sinceWorld.add(new Option(label,value));
+        sinceWorld.onchange=render;
+        const resetWorld=add(world,"button","Filter zurücksetzen");resetWorld.type="button";
+        kind.onchange=()=>{if(kind.value!=="quake")magnitude.value="";render()};
+        magnitude.onchange=render;
+        queryWorld.oninput=render;
+        resetWorld.onclick=()=>{kind.value=sinceWorld.value=queryWorld.value=magnitude.value="";render();kind.focus()};
+        function worldMatch(x,terms){
+          if(sinceWorld.value&&x.time<Date.now()-Number(sinceWorld.value)*hour)return false;
+          if(kind.value==="other"&&x.source==="USGS")return false;
+          if(kind.value==="quake"){
+            if(x.source!=="USGS")return false;
+            if(magnitude.value){
+              const m=x.title.match(/\bMagnitude\s+(\d+(?:[.,]\d+)?)/i);
+              if(!m||Number(m[1].replace(",","."))<Number(magnitude.value))return false;
+            }
+          }
+          if(!terms.length)return true;
+          const haystack=words([displayTitle(x),x.title,x.publisher,labels[x.source]].join(" "));
+          return terms.every(term=>haystack.includes(term));
+        }
         const locationBox=add(root,"div","");
         locationBox.id="newsLocation";
         const label=add(locationBox,"label","Ort auswählen");
@@ -2845,6 +2889,11 @@ function startMarkets(fs,db){
             btn.classList.toggle("active",topic===value);
             btn.setAttribute("aria-pressed",String(topic===value));
           }
+          const international=topic==="International";
+          world.hidden=!international;
+          magnitude.parentElement.hidden=kind.value!=="quake";
+          const terms=international?words(queryWorld.value).split(" ").filter(Boolean):[];
+          const filtered=international&&(kind.value!==""||sinceWorld.value!==""||terms.length>0);
           locationBox.hidden=topic!=="Schweiz" || !activeCities.size;
           updateLinks();
           if(!feedData) return;
@@ -2861,16 +2910,20 @@ function startMarkets(fs,db){
             const ids=localIds(x);
             if(ids.length && !ids.some(id=>activeCities.has(id))) return false;
             if(!topic) return true;
+            if(international)return x.category===topic&&worldMatch(x,terms);
             if(topic!=="Schweiz") return x.category===topic;
             return place.value ? ids.includes(place.value) : x.category==="Schweiz" || ids.length>0;
           });
-          const shown=selectItems(matches,pinned,c.limit,!topic);
+          const cards=selectItems(matches,pinned,international?matches.length:c.limit,!topic);
+          const shown=international?cards.slice(0,c.limit):cards;
             const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
             info.textContent = shown.length
               ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
               : (topic === "Schweiz" && place.value
                 ? "Für " + weatherCities[place.value] + " liegen derzeit keine passenden Meldungen vor."
                 : topic ? "In dieser Rubrik liegen derzeit keine Meldungen vor." : "Keine aktuellen externen Meldungen.");
+            if(international&&shown.length)info.textContent=(shown.length<cards.length?shown.length+" von "+cards.length+" Treffern angezeigt":shown.length+" Treffer")+" · "+info.textContent;
+            if(filtered&&!shown.length)info.textContent="Keine passenden Meldungen. Ändere die Suche oder setze die Filter zurück.";
             info.hidden=Boolean(hasLocal&&!weatherWrap.hidden&&!shown.length);
             const official=new Map([
               ["Wirtschaft",["https://www.snb.ch/de/news-publications/media-releases","SNB · Medienmitteilungen"]],
@@ -2881,7 +2934,7 @@ function startMarkets(fs,db){
 
             ]).get(topic);
             if(official)link(add(info,"span"," · "),official[0],official[1]);
-            if(!shown.length && topic && topic!=="Schweiz" && topic!=="Wetter" && !official){
+            if(!filtered && !shown.length && topic && topic!=="Schweiz" && topic!=="Wetter" && !official){
               const query=encodeURIComponent(topic+" Schweiz when:7d");
               link(add(info,"span"," "),"https://news.google.com/search?q="+query+"&hl=de&gl=CH&ceid=CH:de",
                 "Extern bei Google News nach "+topic+" suchen");
