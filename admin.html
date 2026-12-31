@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.1">
+<html lang="de-CH" data-version="3.2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.1 – jdotk.ch</title>
+<title>Administration 3.2 – jdotk.ch</title>
 
 <style>
 :root {
@@ -439,7 +439,7 @@ button:disabled {
 }
 
 /* =========================================
-   BESUCHERSTATISTIK VERSION 2.1
+   BESUCHERSTATISTIK VERSION 2.2
    ========================================= */
 
 .stats-controls {
@@ -872,6 +872,25 @@ button:disabled {
 #statsRange,#statsPrevious,#statsChartRange{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:600px){.fields31 label,.fields31 button{flex-basis:100%}.quick31 button{flex:1 1 105px}.options31{display:grid;grid-template-columns:minmax(0,1fr)}}
 
+#arc32{margin-bottom:24px;min-width:0}
+#arc32 summary{cursor:pointer;padding:10px 0;color:var(--navy)}
+#arc32 summary strong{font-size:1.15rem}
+#badge32{font-size:.88rem;color:var(--muted)}
+#arc32 .options31{margin-top:16px}
+#arc32 .fields31 select{min-height:48px;margin-top:6px}
+#arc32 .scroll32{overflow:auto;max-height:325px;background:var(--surface);border-radius:12px;margin:12px 0}
+#arc32 table{width:100%;border-collapse:collapse;color:var(--ink);font-variant-numeric:tabular-nums}
+#arc32 th,#arc32 td{text-align:right;padding:9px;border-bottom:1px solid var(--border);white-space:nowrap}
+#arc32 th:first-child,#arc32 td:first-child{text-align:left}
+#arc32 th{position:sticky;top:0;background:var(--panel)}
+#bars32{display:flex;align-items:flex-end;gap:5px;height:204px;padding:10px}
+#bars32 button{flex:1 0 45px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:transparent;color:var(--ink);font-size:12px;padding:0;border:0;gap:5px;white-space:nowrap}
+#bars32 i{display:block;width:80%;max-width:50px;background:#15817b;border-radius:5px 5px 0 0}
+#bars32 i.partial32{background:repeating-linear-gradient(45deg,#ac6815,#ac6815 5px,#d79949 5px,#d79949 10px)}
+#bars32 button:hover i,#bars32 button:focus i{background:var(--blue)}
+#groups32{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin:16px 0}
+#groups32 details{min-width:0}
+#groups32 p{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere;margin:7px 0}
 </style>
 </head>
 
@@ -879,7 +898,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.1</h1>
+    <h1>Administration 3.2</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -968,7 +987,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.2</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1415,7 +1434,7 @@ button:disabled {
 
         </section>
 
-        <!-- BESUCHERSTATISTIK VERSION 2.1 -->
+        <!-- BESUCHERSTATISTIK VERSION 2.2 -->
 
         <section id="tab-statistik" hidden>
 
@@ -1426,7 +1445,45 @@ button:disabled {
             · Schweizer Ortszeit
           </p>
 
-          <div class="stats-controls">
+          <details id="arc32" class="range31">
+ <summary><strong>Langzeitarchiv</strong> · D1 &nbsp; <span id="badge32">Archiv öffnen</span></summary>
+ <p class="muted small" id="state32" role="status"></p>
+ <div class="quick31" id="quick32">
+ <button type="button" data-days="30">30 Tage</button><button type="button" data-days="90">90 Tage</button><button type="button" data-days="365">365 Tage</button><button type="button" data-days="year">Dieses Jahr</button><button type="button" data-days="last">Vorjahr</button><button type="button" data-days="all">Gesamtes Archiv</button>
+ </div>
+ <div class="fields31">
+ <label>Von · Schweizer Zeit<input id="a32" type="datetime-local"></label>
+ <label>Bis · exklusiv<input id="b32" type="datetime-local"></label>
+ <label>Gruppierung<select id="unit32"><option value="day">Tag</option><option value="week">Woche ab Montag</option><option value="month" selected>Monat</option><option value="year">Jahr</option></select></label>
+ </div>
+ <div class="options31">
+ <label><input type="checkbox" id="prior32" checked> Mit Vorjahr vergleichen</label>
+ <label>Diagramm<select id="metric32"><option value="1">Besuche</option><option value="2">Seitenaufrufe</option></select></label>
+ <button type="button" id="view32">Archiv auswerten</button>
+ </div>
+ <p class="muted small">Bis zum heutigen Tagesbeginn. Fehlende Tage zählen als Lücken. Die Live-Statistik unten enthält auch den laufenden Tag.</p>
+ <p id="message32" role="status"></p>
+ <div hidden id="results32">
+  <div class="stats-summary"><article><span>Besuche</span><strong id="vis32"></strong></article><article><span>Seitenaufrufe</span><strong id="views32"></strong></article><article><span>Archivtage</span><strong id="days32"></strong></article></div>
+  <p id="prev32"></p><p id="holes32" class="muted small"></p>
+  <div class="scroll32"><div id="bars32"></div></div>
+  <p id="hint32" class="muted small"></p>
+  <div class="scroll32"><table><thead><tr><th>Beginn</th><th>Besuche</th><th>Aufrufe</th><th>Tage</th></tr></thead><tbody id="rows32"></tbody></table></div>
+  <div id="groups32"></div>
+  <button type="button" id="csv32">Auswahl als CSV</button>
+ </div>
+ <details><summary>Archiv einrichten und sichern</summary>
+ <p>Der Zeitplan im Statistik-Worker archiviert abgeschlossene Tage. Der Nachimport ergänzt pro Lauf bis zu zwei ältere Tage aus der verfügbaren Historie.</p>
+ <div class="options31">
+ <label><input id="history32" type="checkbox"> Ältere Daten nachladen (bis 180 Tage)</label>
+ <label>Aufbewahrung<select id="years32"><option value="0">Unbegrenzt</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="5">5 Jahre</option><option value="10">10 Jahre</option></select></label>
+ </div>
+ <p class="small">Bei begrenzter Aufbewahrung löscht der nächste Archivlauf ältere Daten dauerhaft. Vorher eine Sicherung herunterladen.</p>
+ <div class="quick31"><button id="save32" type="button">Einstellungen speichern</button><button id="run32" type="button">Jetzt archivieren</button><button id="bak32" type="button">Gesamtes Archiv als JSON sichern</button></div>
+ </details>
+</details>
+<h3>Live-Statistik</h3>
+<div class="stats-controls">
 
             <div class="stats-period">
 
@@ -1717,7 +1774,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.1 · Statistik-Worker 2.1
+            · Administration Version 3.2 · Statistik-Worker 2.2
 
           </p>
 
@@ -1950,7 +2007,7 @@ const node = (tag, value = "") => {
 };
 
 /* =========================================
-   CLOUDFLARE-STATISTIK VERSION 2.1
+   CLOUDFLARE-STATISTIK VERSION 2.2
    ========================================= */
 
 const statsEndpoint =
@@ -2458,7 +2515,7 @@ function renderStats(data) {
 
     throw new Error(
       "Die Worker-Antwort entspricht nicht " +
-      "der Statistik-Version 2.1."
+      "der Statistik-Version 2.2."
     );
   }
 
@@ -2730,7 +2787,7 @@ async function loadStatistics(
       );
     }
 
-    if(body.workerVersion!=="2.1")throw Error("Bitte zuerst jdotk-statistik 2.1 bereitstellen.");
+    if(body.workerVersion!=="2.2")throw Error("Bitte zuerst jdotk-statistik 2.2 bereitstellen.");
     body.label=rangeText31(body.from,body.to);
     body.query31=query;
     renderStats(body);
@@ -3423,7 +3480,180 @@ function changed30(key,on=true){
   $("dirty30").textContent="Noch nicht gespeichert · "+tabs30.filter(t=>pending30.has(t.dataset.tab)).map(t=>t.textContent.trim()).join(", ");
 }
 function discard30(key){return !pending30.has(key)||confirm("Ungespeicherte Änderungen verwerfen?")}
+const archive32=(()=>{
+ const root=$("arc32"),msg=$("message32"),status=$("state32"),out=$("results32");
+ const names={countries:"Länder",devices:"Geräte",browsers:"Browser",systems:"Betriebssysteme"};
+ const day=(s,n)=>new Date(Date.parse(s.slice(0,10)+"T00:00:00Z")+86400000*n).toISOString().slice(0,10);
+ const date=s=>s.split("-").reverse().join(".");
+ const today=()=>local31(Date.now()).slice(0,10);
+ const stamp=s=>s+"T00:00";
+ const format=n=>n.toLocaleString("de-CH");
+ let info=null,seq=0,busy=false,report=null;
+ function clear(){out.hidden=true;report=null;msg.textContent=""}
+ function preset(k){
+   const t=today(),jan=t.slice(0,4)+"-01-01",last=(Number(t.slice(0,4))-1)+"-01-01";
+   $("a32").value=stamp(k==="all"?info?.oldest||day(t,-30):k==="last"?last:k==="year"?jan:day(t,-Number(k)));
+   $("b32").value=stamp(k==="last"?jan:t);
+   $("unit32").value=Number(k)<=90?"day":"month";clear()
+ }
+ function lock(on){busy=on;root.querySelectorAll("input,select,button").forEach(el=>el.disabled=on)}
+ function reset(){
+   seq++;lock(false);info=null;root.open=false;status.textContent="";$("badge32").textContent="Archiv öffnen";
+   for(const id of ["bars32","groups32","rows32","vis32","views32","days32","prev32","holes32","hint32"])$(id).replaceChildren();
+   preset("30")
+ }
+ function show(d){
+   info=d;$("history32").checked=!!d.history;$("years32").value=String(d.years);
+   $("badge32").textContent=d.days+" Tage";
+   status.textContent=d.days?date(d.oldest)+" – "+date(d.newest)+" · Letzte Speicherung "+statsFullDate(d.updated):"Noch keine Archivtage. Unter «Archiv einrichten und sichern» den ersten Abruf starten.";
+ }
+ async function task(fn){
+   if(busy||!isAdmin||!auth.currentUser)return;
+   const id=++seq,user=auth.currentUser;
+   const check=()=>{if(seq!==id||!isAdmin||user!==auth.currentUser)throw Error("Sitzung abgelaufen.")};
+   lock(true);msg.textContent="Archiv wird geladen …";
+   async function api(query="",body){
+     check();const token=await user.getIdToken();check();
+     const response=await fetch(statsEndpoint+"/archive"+query,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
+     const d=await response.json();check();
+     if(!response.ok)throw Error(response.status===404?"Bitte Statistik-Worker 2.2 installieren.":d.error||"Archiv nicht verfügbar.");
+     return d
+   }
+   try{const text=await fn(api);check();msg.textContent=text||""}
+   catch(e){if(id===seq)msg.textContent=e.message||"Abruf fehlgeschlagen."}
+   finally{if(id===seq)lock(false)}
+ }
+ async function read(api,a,b,accept){
+   let n=0;
+   while(a<b){
+     const {rows}=await api("?from="+a+"&to="+b);
+     if(!Array.isArray(rows)||rows.some(r=>r.day<a||r.day>=b))throw Error("Unerwartete Archivantwort.");
+     for(const row of rows)accept(row);
+     n+=rows.length;msg.textContent=n+" Archivtage geladen …";
+     if(rows.length<12)break;
+     a=day(rows.at(-1).day,1)
+   }
+ }
+ function previous(s){
+   let x=(Number(s.slice(0,4))-1)+s.slice(4);
+   if(x.slice(5,10)==="02-29")x=x.slice(0,5)+"02-28"+x.slice(10);
+   return x
+ }
+ function key(d,u){
+   if(u==="week")return day(d,-((new Date(d+"T00:00Z").getUTCDay()+6)%7));
+   return d.slice(0,u==="month"?7:u==="year"?4:10)
+ }
+ async function summary(api,a,b,u){
+   const start=parse31(a),end=parse31(b);
+   if(end<=start||end>parse31(stamp(today()))||a.slice(0,4)<"2000")throw Error("Bitte einen gültigen Zeitraum ab 2000 bis heute 00:00 wählen.");
+   const first=a.slice(0,10),stop=day(b,b.endsWith("T00:00")?0:1);
+   const gaps=new Set(),bins=new Map(),groups={};
+   for(const id in names)groups[id]=new Map();
+   for(let d=first;d<stop;d=day(d,1)){
+     gaps.add(d);const k=key(d,u);
+     if(!bins.has(k))bins.set(k,[d,0,0,0,0]);
+     bins.get(k)[4]++
+   }
+   const result={a,b,u,gaps,bins,groups,v:0,p:0,days:0};
+   await read(api,first,stop,r=>{
+     if(!gaps.delete(r.day))throw Error("Archivtag doppelt.");
+     const bin=bins.get(key(r.day,u));bin[3]++;result.days++;
+     function sum(rows){
+       let v=0,p=0;
+       for(const [minute,n,count] of rows){
+         const t=r.start+minute*60000;if(t>=start&&t<end){v+=n;p+=count}
+       }
+       return [v,p]
+     }
+     const [v,p]=sum(r.totals);result.v+=v;result.p+=p;bin[1]+=v;bin[2]+=p;
+     for(const id in names)for(const [name,rows] of Object.entries(r.groups[id])){
+       const [v,p]=sum(rows);if(!v&&!p)continue;
+       const item=groups[id].get(name)||[name,0,0];item[1]+=v;item[2]+=p;groups[id].set(name,item)
+     }
+   });
+   return result
+ }
+ function paint(r){
+   const m=Number($("metric32").value)||1,label=m===1?"Besuche":"Seitenaufrufe";
+   $("vis32").textContent=r.days?format(r.v):"–";$("views32").textContent=r.days?format(r.p):"–";
+   $("days32").textContent=r.days+" / "+(r.days+r.gaps.size);
+   const prev=r.prev,ok=prev&&!prev.gaps.size&&!r.gaps.size;
+   $("prev32").textContent=!prev?r.note||"":!ok?"Vorjahresvergleich wegen fehlender Tage nicht möglich.":"Vorjahr · "+format(prev.v)+" Besuche · "+format(prev.p)+" Aufrufe"+(prev.v?" · Veränderung der Besuche "+((r.v/prev.v-1)*100).toFixed(1)+" %":"");
+   $("holes32").textContent=r.gaps.size?"Teilsumme · "+r.gaps.size+" Tage fehlen, darunter "+[...r.gaps].slice(0,4).map(date).join(", ")+". Schraffierte Balken zeigen unvollständige Zeiträume.":"Alle ausgewählten Tage vorhanden.";
+   const bars=$("bars32"),rows=$("rows32"),groups=$("groups32");bars.replaceChildren();rows.replaceChildren();groups.replaceChildren();
+   const max=Math.max(1,...[...r.bins.values()].map(t=>t[m]));
+   $("hint32").textContent=label+" · Balken anwählen für Details.";
+   for(const t of r.bins.values()){
+     const [d,v,p,n,total]=t,tr=node("tr");
+     for(const x of [date(d),n?format(v):"–",n?format(p):"–",n+"/"+total])tr.append(node("td",x));
+     rows.append(tr);
+     const btn=node("button"),bar=node("i");btn.type="button";
+     btn.title=date(d)+" · "+(n?format(t[m])+" "+label:"Keine Daten")+" · "+n+"/"+total+" Tage";
+     btn.setAttribute("aria-label",btn.title);btn.onclick=btn.onfocus=()=>{$("hint32").textContent=btn.title};
+     bar.style.height=(n?Math.max(2,155*t[m]/max):0)+"px";if(n<total)bar.className="partial32";
+     btn.append(bar,node("span",!n?"–":r.u==="year"?d.slice(0,4):r.u==="month"?d.slice(5,7)+"/"+d.slice(2,4):date(d).slice(0,5)));bars.append(btn)
+   }
+   for(const id in names){
+     const box=node("details");box.open=true;box.append(node("summary",names[id]+" · "+label));
+     for(const t of [...r.groups[id].values()].sort((a,b)=>b[m]-a[m])){
+       const p=node("p");p.append(node("span",t[0]),node("strong",format(t[m])));box.append(p)
+     }
+     groups.append(box)
+   }
+   out.hidden=false
+ }
+ function download(name,parts,type){
+   const link=node("a"),url=URL.createObjectURL(new Blob(parts,{type}));link.href=url;link.download=name;
+   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ }
+ root.ontoggle=()=>{if(root.open&&!info)task(async api=>{show(await api())})};
+ root.querySelectorAll("[data-days]").forEach(btn=>btn.onclick=()=>preset(btn.dataset.days));
+ for(const id of ["a32","b32","unit32","prior32"])$(id).oninput=clear;
+ $("metric32").onchange=()=>{if(report)paint(report)};
+ $("view32").onclick=()=>task(async api=>{
+   clear();msg.textContent="Daten werden gelesen …";
+   const a=$("a32").value,b=$("b32").value,u=$("unit32").value;
+   const r=await summary(api,a,b,u);
+   if($("prior32").checked){
+     const x=previous(a),y=previous(b);
+     if(x>=y||x.slice(5)!==a.slice(5)||y.slice(5)!==b.slice(5))r.note="Kein eindeutiger Vergleich für den 29. Februar.";
+     else {try{parse31(x);parse31(y)}catch{r.note="Vorjahreszeit wegen Zeitumstellung nicht eindeutig."}
+       if(!r.note)r.prev=await summary(api,x,y,u)}
+   }
+   report=r;paint(r);return "Auswertung · "+a.replace("T"," ")+" bis "+b.replace("T"," ")
+ });
+ $("save32").onclick=()=>{
+   const years=Number($("years32").value);
+   if(years&&!confirm("Beim nächsten Lauf alle Archivtage älter als "+years+" Jahr(e) dauerhaft löschen?"))return;
+   task(async api=>{show(await api("",{action:"save",years,history:$("history32").checked}));return "Archiveinstellungen gespeichert."})
+ };
+ $("run32").onclick=()=>task(async api=>{
+   const d=await api("",{action:"collect"});show(d);clear();return "Archivlauf abgeschlossen. Ältere Tage ergänzt: "+d.added+". Fehlgeschlagen: "+d.failed+"."
+ });
+ $("bak32").onclick=()=>task(async api=>{
+   const d=await api();if(!d.days)throw Error("Archiv ist leer.");
+   const parts=['{"version":1,"timezone":"Europe/Zurich","meta":',JSON.stringify(d),',"days":['];let n=0;
+   await read(api,d.oldest,day(d.newest,1),r=>parts.push((n++?",":"")+JSON.stringify(r)));
+   if(n!==d.days)throw Error("Archiv geändert. Bitte Sicherung erneut starten.");
+   parts.push("]}");download("jdotk-archiv-"+today()+".json",parts,"application/json");return n+" Tage exportiert."
+ });
+ $("csv32").onclick=()=>{
+   const r=report;if(!r)return;
+   const rows=[["Gruppe","Bezeichnung","Besuche","Seitenaufrufe","Tage vorhanden","Tage erwartet","Von CH","Bis CH exklusiv"]];
+   for(const x of [r,r.prev].filter(Boolean)){
+     const prefix=x===r?"":"Vorjahr ";
+     rows.push([prefix+"Gesamt",x.u,x.days?x.v:"",x.days?x.p:"",x.days,x.days+x.gaps.size,x.a,x.b]);
+     for(const [d,v,p,n,total] of x.bins.values())rows.push([prefix+x.u,d,n?v:"",n?p:"",n,total,x.a,x.b]);
+     for(const id in names)for(const t of x.groups[id].values())rows.push([prefix+names[id],...t,"","",x.a,x.b]);
+     for(const d of x.gaps)rows.push([prefix+"Fehlt",d,"","",0,1,x.a,x.b])
+   }
+   download("jdotk-"+r.a.slice(0,10)+"-"+r.b.slice(0,10)+".csv",["\uFEFF",rows.map(row=>row.map(csvCell).join(";")).join("\r\n")],"text/csv;charset=utf-8")
+ };
+ reset();return {reset}
+})();
+
 function reset30(){
+  archive32.reset();
   summary31=null;lastQuery31="";$("dashboard31").checked=false;
   picker31.value="7d";$("compare31").checked=true;$("statsAutoRefresh").checked=false;
   setPeriod31("7d");sync31();
@@ -3498,7 +3728,7 @@ async function dashboard30(){
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.1"];
+  const versions=["Admin 3.2"];
   task(async()=>{
     const r=await fetch("/",{cache:"no-store",signal:AbortSignal.timeout(8000)});
     if(r.ok)return (await r.text()).match(/<html[^>]*data-version="([\d.]+)"/i)?.[1];
@@ -3532,7 +3762,7 @@ async function dashboard30(){
   task(async()=>{const token=await user.getIdToken();if(!live())return;
     if(selected){
       const d=await json30(statsEndpoint+"?"+selected,{Authorization:"Bearer "+token});
-      if(!live()||d.workerVersion!=="2.1")return;
+      if(!live()||d.workerVersion!=="2.2")return;
       $("dayHint31").textContent=rangeText31(d.from,d.to);
       $("weekHint31").textContent=d.compareEnabled?(d.comparison.available?rangeText31(d.comparison.from,d.comparison.to):"Kein Vergleich verfügbar"):rangeText31(d.from,d.to);
       return [d.totals.visits,d.compareEnabled?d.totals.previousVisits:d.totals.pageViews];
