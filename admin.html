@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.2">
+<html lang="de-CH" data-version="3.3">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.2 – jdotk.ch</title>
+<title>Administration 3.3 – jdotk.ch</title>
 
 <style>
 :root {
@@ -439,7 +439,7 @@ button:disabled {
 }
 
 /* =========================================
-   BESUCHERSTATISTIK VERSION 2.2
+   BESUCHERSTATISTIK VERSION 2.3
    ========================================= */
 
 .stats-controls {
@@ -891,6 +891,12 @@ button:disabled {
 #groups32{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin:16px 0}
 #groups32 details{min-width:0}
 #groups32 p{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere;margin:7px 0}
+#monitor33{padding:14px;border-radius:14px;background:rgba(70,125,210,.09);margin:12px 0;overflow-wrap:anywhere}
+#monitor33 progress{display:block;width:100%;accent-color:#2463df;margin:10px 0}
+#monitor33 p{margin:5px 0;font-size:.92rem}
+#arc32 .heat33 td,#arc32 .heat33 th{padding:7px;text-align:center;font-size:.86rem}
+#arc32 .heat33 th:first-child{position:sticky;left:0;background:var(--surface,#fff)}
+#patterns33 ol{padding-left:22px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 
@@ -898,7 +904,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.2</h1>
+    <h1>Administration 3.3</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -987,7 +993,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.2</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.3</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1014,7 +1020,7 @@ button:disabled {
       <p id="countAbout30" class="muted"></p>
       <label id="countLabel30" for="countBase30">Startwert</label>
       <input id="countBase30" type="number" min="0" max="999999999999" step="1" inputmode="numeric" required value="0">
-      <label><input id="countShow30" type="checkbox" checked> Gesamtstand in der Fusszeile anzeigen</label>
+      <label>Zählung seit (optional, öffentlich)<input id="since33" type="date"></label><label><input id="countShow30" type="checkbox" checked> Gesamtstand in der Fusszeile anzeigen</label>
       <p class="muted">Der eingetragene Wert ist öffentlich lesbar. Nur eine Gesamtzahl eintragen. Ausblenden lässt die automatische Zählung weiterlaufen.</p>
     </div>
     <div class="item"><small>Vorschau der Fusszeile</small><p id="counterPreview30"></p></div>
@@ -1434,7 +1440,7 @@ button:disabled {
 
         </section>
 
-        <!-- BESUCHERSTATISTIK VERSION 2.2 -->
+        <!-- BESUCHERSTATISTIK VERSION 2.3 -->
 
         <section id="tab-statistik" hidden>
 
@@ -1448,7 +1454,9 @@ button:disabled {
           <details id="arc32" class="range31">
  <summary><strong>Langzeitarchiv</strong> · D1 &nbsp; <span id="badge32">Archiv öffnen</span></summary>
  <p class="muted small" id="state32" role="status"></p>
+ <div id="monitor33"></div><button type="button" id="refresh33">Status aktualisieren</button>
  <div class="quick31" id="quick32">
+ <button type="button" data-days="1">Gestern</button><button type="button" data-days="7">7 Tage</button><button type="button" data-days="previous">Vorwoche</button><button type="button" data-days="month">Monat bis gestern</button>
  <button type="button" data-days="30">30 Tage</button><button type="button" data-days="90">90 Tage</button><button type="button" data-days="365">365 Tage</button><button type="button" data-days="year">Dieses Jahr</button><button type="button" data-days="last">Vorjahr</button><button type="button" data-days="all">Gesamtes Archiv</button>
  </div>
  <div class="fields31">
@@ -1469,7 +1477,7 @@ button:disabled {
   <div class="scroll32"><div id="bars32"></div></div>
   <p id="hint32" class="muted small"></p>
   <div class="scroll32"><table><thead><tr><th>Beginn</th><th>Besuche</th><th>Aufrufe</th><th>Tage</th></tr></thead><tbody id="rows32"></tbody></table></div>
-  <div id="groups32"></div>
+  <div id="patterns33"></div><div id="groups32"></div>
   <button type="button" id="csv32">Auswahl als CSV</button>
  </div>
  <details><summary>Archiv einrichten und sichern</summary>
@@ -1480,6 +1488,9 @@ button:disabled {
  </div>
  <p class="small">Bei begrenzter Aufbewahrung löscht der nächste Archivlauf ältere Daten dauerhaft. Vorher eine Sicherung herunterladen.</p>
  <div class="quick31"><button id="save32" type="button">Einstellungen speichern</button><button id="run32" type="button">Jetzt archivieren</button><button id="bak32" type="button">Gesamtes Archiv als JSON sichern</button></div>
+ <p>Abgeschlossene Monate werden schrittweise in derselben D1-Datenbank kopiert. Die Aufbewahrungsfrist gilt auch für Kopien. Für eine unabhängige Sicherung JSON herunterladen.</p>
+ <div class="quick31"><button id="recover33" type="button">Fehlende Tage aus Kopie ergänzen</button><button type="button" id="prefs33">Archiveinstellungen sichern</button></div>
+ <label>Archiveinstellungen aus JSON zur Prüfung laden<input type="file" id="import33" accept=".json"></label>
  </details>
 </details>
 <h3>Live-Statistik</h3>
@@ -1774,7 +1785,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.2 · Statistik-Worker 2.2
+            · Administration Version 3.3 · Statistik-Worker 2.3
 
           </p>
 
@@ -2007,7 +2018,7 @@ const node = (tag, value = "") => {
 };
 
 /* =========================================
-   CLOUDFLARE-STATISTIK VERSION 2.2
+   CLOUDFLARE-STATISTIK VERSION 2.3
    ========================================= */
 
 const statsEndpoint =
@@ -2515,7 +2526,7 @@ function renderStats(data) {
 
     throw new Error(
       "Die Worker-Antwort entspricht nicht " +
-      "der Statistik-Version 2.2."
+      "der Statistik-Version 2.3."
     );
   }
 
@@ -2787,7 +2798,7 @@ async function loadStatistics(
       );
     }
 
-    if(body.workerVersion!=="2.2")throw Error("Bitte zuerst jdotk-statistik 2.2 bereitstellen.");
+    if(body.workerVersion!=="2.3")throw Error("Bitte zuerst jdotk-statistik 2.3 bereitstellen.");
     body.label=rangeText31(body.from,body.to);
     body.query31=query;
     renderStats(body);
@@ -3480,6 +3491,12 @@ function changed30(key,on=true){
   $("dirty30").textContent="Noch nicht gespeichert · "+tabs30.filter(t=>pending30.has(t.dataset.tab)).map(t=>t.textContent.trim()).join(", ");
 }
 function discard30(key){return !pending30.has(key)||confirm("Ungespeicherte Änderungen verwerfen?")}
+function health33(d){
+ const l=d.log;
+ if(!l.start)return "Noch kein protokollierter Lauf · Zeitplan prüfen";
+ const action=l.state==="Läuft"&&Date.now()-l.start>1800000?"Abschluss fehlt · Worker-Protokoll prüfen":l.state==="Fehler"||l.state==="Teilerfolg"?l.state+" · D1 und Analytics prüfen":l.state==="OK"&&Date.now()-l.end>36*3600000?"Veraltet · Zeitplan prüfen":l.state;
+ return l.source+" "+time30(l.start)+" · "+action
+}
 const archive32=(()=>{
  const root=$("arc32"),msg=$("message32"),status=$("state32"),out=$("results32");
  const names={countries:"Länder",devices:"Geräte",browsers:"Browser",systems:"Betriebssysteme"};
@@ -3491,7 +3508,14 @@ const archive32=(()=>{
  let info=null,seq=0,busy=false,report=null;
  function clear(){out.hidden=true;report=null;msg.textContent=""}
  function preset(k){
-   const t=today(),jan=t.slice(0,4)+"-01-01",last=(Number(t.slice(0,4))-1)+"-01-01";
+   const t=today();
+   if(k==="previous"||k==="month"){
+     const mon=key(t,"week"),first=t.slice(0,8)+"01";
+     $("a32").value=stamp(k==="previous"?day(mon,-7):first);
+     $("b32").value=stamp(k==="previous"?mon:t);$("unit32").value="day";clear();
+     if(k==="month"&&first===t)msg.textContent="Heute ist der Monatserste. Noch kein abgeschlossener Tag.";return
+   }
+   const jan=t.slice(0,4)+"-01-01",last=(Number(t.slice(0,4))-1)+"-01-01";
    $("a32").value=stamp(k==="all"?info?.oldest||day(t,-30):k==="last"?last:k==="year"?jan:day(t,-Number(k)));
    $("b32").value=stamp(k==="last"?jan:t);
    $("unit32").value=Number(k)<=90?"day":"month";clear()
@@ -3499,11 +3523,11 @@ const archive32=(()=>{
  function lock(on){busy=on;root.querySelectorAll("input,select,button").forEach(el=>el.disabled=on)}
  function reset(){
    seq++;lock(false);info=null;root.open=false;status.textContent="";$("badge32").textContent="Archiv öffnen";
-   for(const id of ["bars32","groups32","rows32","vis32","views32","days32","prev32","holes32","hint32"])$(id).replaceChildren();
+   for(const id of ["monitor33","patterns33","bars32","groups32","rows32","vis32","views32","days32","prev32","holes32","hint32"])$(id).replaceChildren();
    preset("30")
  }
  function show(d){
-   info=d;$("history32").checked=!!d.history;$("years32").value=String(d.years);
+   info=d;monitor(d);$("history32").checked=!!d.history;$("years32").value=String(d.years);
    $("badge32").textContent=d.days+" Tage";
    status.textContent=d.days?date(d.oldest)+" – "+date(d.newest)+" · Letzte Speicherung "+statsFullDate(d.updated):"Noch keine Archivtage. Unter «Archiv einrichten und sichern» den ersten Abruf starten.";
  }
@@ -3516,7 +3540,7 @@ const archive32=(()=>{
      check();const token=await user.getIdToken();check();
      const response=await fetch(statsEndpoint+"/archive"+query,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
      const d=await response.json();check();
-     if(!response.ok)throw Error(response.status===404?"Bitte Statistik-Worker 2.2 installieren.":d.error||"Archiv nicht verfügbar.");
+     if(!response.ok)throw Error(response.status===404?"Bitte Statistik-Worker 2.3 installieren.":d.error||"Archiv nicht verfügbar.");
      return d
    }
    try{const text=await fn(api);check();msg.textContent=text||""}
@@ -3554,7 +3578,7 @@ const archive32=(()=>{
      if(!bins.has(k))bins.set(k,[d,0,0,0,0]);
      bins.get(k)[4]++
    }
-   const result={a,b,u,gaps,bins,groups,v:0,p:0,days:0};
+   const result={a,b,u,gaps,bins,groups,daily:[],heat:Array.from({length:168},()=>[0,0,0]),v:0,p:0,days:0};
    await read(api,first,stop,r=>{
      if(!gaps.delete(r.day))throw Error("Archivtag doppelt.");
      const bin=bins.get(key(r.day,u));bin[3]++;result.days++;
@@ -3565,7 +3589,18 @@ const archive32=(()=>{
        }
        return [v,p]
      }
-     const [v,p]=sum(r.totals);result.v+=v;result.p+=p;bin[1]+=v;bin[2]+=p;
+     const [v,p]=sum(r.totals);
+     result.daily.push([r.day,v,p,start<=r.start&&end>=r.end]);
+     const w=((new Date(r.day+"T00:00Z").getUTCDay()+6)%7)*24;
+     for(let h=r.start;h<r.end;h+=3600000){
+       if(h>=end||h+3600000<=start)continue;
+       const cell=result.heat[w+Number(local31(h).slice(11,13))];cell[0]++
+     }
+     for(const [minute,n,count] of r.totals){
+       const t=r.start+minute*60000;if(t<start||t>=end)continue;
+       const cell=result.heat[w+Number(local31(t).slice(11,13))];cell[1]+=n;cell[2]+=count
+     }
+     result.v+=v;result.p+=p;bin[1]+=v;bin[2]+=p;
      for(const id in names)for(const [name,rows] of Object.entries(r.groups[id])){
        const [v,p]=sum(rows);if(!v&&!p)continue;
        const item=groups[id].get(name)||[name,0,0];item[1]+=v;item[2]+=p;groups[id].set(name,item)
@@ -3600,8 +3635,77 @@ const archive32=(()=>{
      }
      groups.append(box)
    }
-   out.hidden=false
+   insights(r,m,label);out.hidden=false
  }
+ function insights(r,m,label){
+   const root=$("patterns33");root.replaceChildren();
+   if(!r.days)return;
+   const sorted=r.daily.filter(x=>x[3]).sort((a,b)=>b[m]-a[m]||a[0].localeCompare(b[0])).slice(0,5);
+   root.append(node("h3","Stärkste vollständige Tage · "+label));
+   const list=node("ol");
+   for(const x of sorted)list.append(node("li",date(x[0])+" · "+format(x[m])));
+   root.append(sorted.length?list:node("p","Keine vollständigen Tage in der Auswahl."));
+   const block=node("details");block.append(node("summary","Wochentage und Uhrzeiten · "+label));
+   block.append(node("p","Summen je Stunde in Schweizer Zeit. – bedeutet keine Abdeckung. Bei der Zeitumstellung zählen beide Herbststunden zusammen."));
+   const wrap=node("div");wrap.className="scroll32";
+   const table=node("table");table.className="heat33";
+   const tr=node("tr");tr.append(node("th","Tag"));
+   for(let i=0;i<24;i++)tr.append(node("th",String(i).padStart(2,"0")));
+   table.append(tr);
+   const peak=Math.max(1,...r.heat.map(x=>x[m]));
+   ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach((name,i)=>{
+     const tr=node("tr");tr.append(node("th",name));
+     for(let h=0;h<24;h++){
+       const [covered,v,p]=r.heat[i*24+h],n=m===1?v:p;
+       const td=node("td",covered?format(n):"–");
+       td.title=name+" "+h+" Uhr · "+(covered?format(n)+" "+label:"Keine Daten");
+       if(covered&&n){td.style.backgroundColor="rgba(37,99,235,"+(.11+.88*n/peak)+")";td.style.color=n/peak>.65?"white":"#102445"}
+       tr.append(td)
+     }
+     table.append(tr)
+   });
+   wrap.append(table);block.append(wrap);root.append(block)
+ }
+ function monitor(d){
+   const box=$("monitor33");box.replaceChildren();
+   if(!d.log){box.append(node("p","Für die Laufkontrolle Statistik-Worker 2.3 installieren."));return}
+   const n=d.available,total=n+d.missing.length;
+   const bar=node("progress");bar.max=Math.max(1,total);bar.value=n;
+   bar.setAttribute("aria-label","Archivabdeckung");
+   box.append(node("strong",n+" von "+total+" Tagen ab "+date(d.begin)+" · "+d.missing.length+" offen"),bar,
+     node("p",health33(d)+" · Letzter Erfolg "+time30(d.log.success)),
+     node("p","Monatskopie · "+d.copies+" Tage"+(d.lastCopy?" · bis "+date(d.lastCopy):"")));
+   if(d.changes?.length){
+     const history=node("details");history.append(node("summary","Zuletzt gespeicherte Archiveinstellungen"));
+     for(const x of d.changes)history.append(node("p",time30(x.at_ms)+" · "+(x.years?x.years+" J.":"Unbegrenzt")+" · Nachimport "+(x.history?"ein":"aus")));
+     box.append(history)
+   }
+   if(d.missing.length){
+     const gaps=node("details");gaps.append(node("summary","Offene Tage anzeigen"),node("p",d.missing.map(date).join(" · ")));box.append(gaps)
+   }
+ }
+ $("refresh33").onclick=()=>task(async api=>{show(await api());return "Status aktualisiert."});
+ $("recover33").onclick=()=>{
+   if(confirm("Fehlende Tage aus der D1-Kopie ergänzen? Bestehende Tage bleiben unverändert."))task(async api=>{
+     const d=await api("",{action:"recover"});show(d);clear();return d.restored+" Tage wiederhergestellt."
+   })
+ };
+ $("prefs33").onclick=()=>task(async api=>{
+   const d=await api();
+   download("jdotk-archiveinstellungen-"+today()+".json",[JSON.stringify({type:"jdotk-archive-1",years:d.years,history:!!d.history})],"application/json");
+   return "Archiveinstellungen exportiert."
+ });
+ $("import33").onchange=async e=>{
+   const file=e.target.files?.[0],id=seq;e.target.value="";
+   if(!file||!isAdmin||busy)return;
+   try{
+     if(file.size>4096)throw Error();
+     const x=JSON.parse(await file.text());
+     if(id!==seq||!isAdmin)return;
+     if(x.type!=="jdotk-archive-1"||![0,1,2,3,5,10].includes(x.years)||typeof x.history!=="boolean")throw Error();
+     $("years32").value=String(x.years);$("history32").checked=x.history;msg.textContent="Vorschau geladen. Aufbewahrung prüfen und Einstellungen speichern."
+   }catch{if(id===seq)msg.textContent="Ungültige Datei für Archiveinstellungen."}
+ };
  function download(name,parts,type){
    const link=node("a"),url=URL.createObjectURL(new Blob(parts,{type}));link.href=url;link.download=name;
    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
@@ -3645,6 +3749,7 @@ const archive32=(()=>{
      rows.push([prefix+"Gesamt",x.u,x.days?x.v:"",x.days?x.p:"",x.days,x.days+x.gaps.size,x.a,x.b]);
      for(const [d,v,p,n,total] of x.bins.values())rows.push([prefix+x.u,d,n?v:"",n?p:"",n,total,x.a,x.b]);
      for(const id in names)for(const t of x.groups[id].values())rows.push([prefix+names[id],...t,"","",x.a,x.b]);
+     for(const [i,[n,v,p]] of x.heat.entries())if(n)rows.push([prefix+"Stunde",["Mo","Di","Mi","Do","Fr","Sa","So"][Math.floor(i/24)]+" "+(i%24)+" Uhr",v,p,"","",x.a,x.b]);
      for(const d of x.gaps)rows.push([prefix+"Fehlt",d,"","",0,1,x.a,x.b])
    }
    download("jdotk-"+r.a.slice(0,10)+"-"+r.b.slice(0,10)+".csv",["\uFEFF",rows.map(row=>row.map(csvCell).join(";")).join("\r\n")],"text/csv;charset=utf-8")
@@ -3728,7 +3833,23 @@ async function dashboard30(){
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.2"];
+  const versions=["Admin 3.3"];
+  const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
+  task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
+    if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
+    versions.push("Statistik "+d.workerVersion);
+    const ok=d.log.state==="OK"&&Date.now()-d.log.success<36*3600000;
+    row30(archiveSlot,"Archiv",ok?(d.missing.length?"Nachimport offen":"Aktuell"):"Prüfen",health33(d)+" · "+d.missing.length+" Tage offen",ok&&!d.missing.length?"ok30":"bad30");
+    const m=d.month;
+    row30(monthSlot,"Archiv · gestern",num30(d.yesterday),m?"Monat bis gestern · "+(m.days?num30(m.visits):"–")+" Besuche ("+m.days+"/"+m.expected+" Tage)":"Erster Tag im Monat",d.yesterday==null?"bad30":"ok30")
+  });
+  task(async()=>{
+    const now=Math.floor(Date.now()/60000)*60000,from=parse31(local31(now).slice(0,10)+"T00:00");
+    if(now<=from)return null;
+    const params=new URLSearchParams({period:"custom",compare:"0",from:new Date(from).toISOString(),to:new Date(now).toISOString()});
+    return (await json30(statsEndpoint+"?"+params,{Authorization:"Bearer "+await user.getIdToken()})).totals.visits
+  },v=>row30(todaySlot,"Besuche heute",num30(v),"Web Analytics · seit 00:00 Uhr (Schweiz)",v==null?"":"ok30"));
+
   task(async()=>{
     const r=await fetch("/",{cache:"no-store",signal:AbortSignal.timeout(8000)});
     if(r.ok)return (await r.text()).match(/<html[^>]*data-version="([\d.]+)"/i)?.[1];
@@ -3762,7 +3883,7 @@ async function dashboard30(){
   task(async()=>{const token=await user.getIdToken();if(!live())return;
     if(selected){
       const d=await json30(statsEndpoint+"?"+selected,{Authorization:"Bearer "+token});
-      if(!live()||d.workerVersion!=="2.2")return;
+      if(!live()||d.workerVersion!=="2.3")return;
       $("dayHint31").textContent=rangeText31(d.from,d.to);
       $("weekHint31").textContent=d.compareEnabled?(d.comparison.available?rangeText31(d.comparison.from,d.comparison.to):"Kein Vergleich verfügbar"):rangeText31(d.from,d.to);
       return [d.totals.visits,d.compareEnabled?d.totals.previousVisits:d.totals.pageViews];
@@ -3793,7 +3914,7 @@ const default30={mode:"off",show:true,base:0,manual:0};
 let saved30={...default30},auto30=null,mode30="off",counterSeq30=0,draft30={...default30};
 function config30(raw){
   const safe=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999?n:0;
-  return {mode:["auto","manual"].includes(raw?.mode)?raw.mode:"off",show:raw?.show!==false,base:safe(raw?.base),manual:safe(raw?.manual)};
+  return {mode:["auto","manual"].includes(raw?.mode)?raw.mode:"off",show:raw?.show!==false,base:safe(raw?.base),manual:safe(raw?.manual),since:/^\d{4}-\d\d-\d\d$/.test(raw?.since)?raw.since:""};
 }
 async function counterSummary30(){
   const c=config30((await fs.getDocFromServer(fs.doc(db,"content","settings"))).data()?.counter30);
@@ -3809,12 +3930,12 @@ function preview30(){
   $("countLabel30").textContent=mode==="auto"?"Startwert vor Beginn der automatischen Zählung":"Manueller Gesamtstand";
   $("countAbout30").textContent=mode==="auto"?"Startwert plus automatisch erfasste Besuche. Bei unbekanntem bisherigem Stand mit 0 beginnen.":"Dieser Wert ändert sich nur, wenn du ihn selbst aktualisierst.";
   const value=mode==="manual"?input.valueAsNumber:auto30===null?null:auto30+input.valueAsNumber;
-  $("counterPreview30").textContent=mode==="off"||!$("countShow30").checked?"Keine Anzeige":value===null?"Automatische Summe nach Aktivierung verfügbar":"Besuche insgesamt · "+num30(value);
+  $("counterPreview30").textContent=mode==="off"||!$("countShow30").checked?"Keine Anzeige":value===null?"Automatische Summe nach Aktivierung verfügbar":"Besuche "+($("since33").value?"seit "+$("since33").value.split("-").reverse().join("."):"insgesamt")+" · "+num30(value);
 }
 function fill30(){
   draft30={...saved30};mode30=saved30.mode;
   $("countMode30").value=mode30;$("countBase30").value=String(mode30==="manual"?saved30.manual:saved30.base);
-  $("countShow30").checked=saved30.show;preview30();changed30("zaehler",false);
+  $("since33").max=local31(Date.now()).slice(0,10);$("since33").value=saved30.since||"";$("countShow30").checked=saved30.show;preview30();changed30("zaehler",false);
 }
 $("countMode30").onchange=()=>{
   const input=$("countBase30");
@@ -3843,7 +3964,7 @@ $("counterForm30").onsubmit=async e=>{
   e.preventDefault();requireAdmin();
   const fields=$("counterFields30"),msg=$("counterStatus30");
   if(fields.disabled)return;
-  const c={...saved30,mode:$("countMode30").value,show:$("countShow30").checked};
+  const c={...saved30,since:$("since33").value,mode:$("countMode30").value,show:$("countShow30").checked};
   if(c.mode!=="off")c[c.mode==="manual"?"manual":"base"]=$("countBase30").valueAsNumber;
   const seq=++counterSeq30;fields.disabled=true;
   try{
