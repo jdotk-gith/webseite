@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.11.2">
+<html lang="de-CH" data-version="4.11.3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -261,6 +261,10 @@ body.viewer-open{overflow:hidden}
 .chWarn .warnEntry[data-level="Moderate"]{border-left-color:#dd7600}
 .chWarn .warnEntry[data-level="Severe"]{border-left-color:#c62828}
 .chWarn .warnEntry[data-level="Extreme"]{border-left-color:#782593}
+.chWarn .warnEntry[data-warnfarbe="Gelb"]{border-left-color:#ddb300}
+.chWarn .warnEntry[data-warnfarbe="Orange"]{border-left-color:#dd7600}
+.chWarn .warnEntry[data-warnfarbe="Rot"]{border-left-color:#c62828}
+.chWarn .warnEntry[data-warnfarbe="Grün"]{border-left-color:#13754b}
 #newsWx label{display:grid;gap:5px;font-weight:700;max-width:370px}
 #newsWx select{width:100%;min-height:46px;padding:9px 12px;font:inherit;color:var(--navy);border:1px solid #afbfce;border-radius:10px;background:#fff}
 #newsWx{margin:14px 0}#newsWx .wx-now{margin:12px 0;padding:16px 20px}
@@ -435,9 +439,9 @@ nav .login:hover{background:#26556e}
 @media(max-width:720px){#start .fahnenfeld{transform:scale(var(--mobileSize,.80))}}
 /* Flug in die Tiefe über den Turmspitzen */
 #start .voegel{transform-box:view-box;transform-origin:304px 110px;animation:flug 31s linear infinite alternate}
-#start .voegel path{stroke:#15384b;stroke-width:2.9;stroke-linejoin:round}
+#start .voegel path{stroke:#15384b;stroke-width:2.55;stroke-linejoin:round}
 #start[data-phase="nacht"] .voegel path{stroke:#d3e7f5}
-@media(max-width:540px){#start .voegel path{stroke-width:3.8}}
+@media(max-width:540px){#start .voegel path{stroke-width:3.4}}
 @keyframes flug{
   0%{transform:translate(-58px,12px) scale(0.81);animation-timing-function:ease-in}
   12%{transform:translate(-55px,-1px) scale(0.79)}
@@ -666,7 +670,7 @@ nav .login:hover{background:#26556e}
 <path id="cumulus48" d="M0 45 Q4 23 28 26 C30 3 61 -9 79 12 Q100 3 116 26 Q139 23 149 45Z"/>
 <g id="wolkenteil48"><g class="wolkenhub"><use href="#cumulus48" x="0" y="28"/></g><g class="wolkenhub" style="animation-delay:-9s;animation-duration:17s"><use class="breit" href="#cumulus48" transform="translate(128 91) scale(.92)"/></g><use class="breit" href="#cumulus48" transform="translate(237 14) scale(.46)"/></g>
 <path id="schicht48" d="M0 0H300V117Q254 149 201 127Q141 160 103 121Q45 148 0 117Z"/>
-</defs><g class="decken"><path fill="var(--dunst)" opacity=".9" d="M0 0H800V337H0Z"/><g class="wolkenfahrt" fill="url(#wolkenboden)"><use href="#schicht48" x="-300"/><use href="#schicht48" x="0"/><use href="#schicht48" x="300"/><use href="#schicht48" x="600"/><use href="#schicht48" x="900"/></g></g><g class="flor"><g class="wolkenfahrt" opacity=".85" fill="var(--dunst)"><use href="#wolkenteil48" x="-300"/><use href="#wolkenteil48" x="0"/><use href="#wolkenteil48" x="300"/><use href="#wolkenteil48" x="600"/><use href="#wolkenteil48" x="900"/></g></g><g class="voegel"><path style="transform-origin:304px 110px;transform:scale(var(--birdSize,1))" fill="none" stroke="var(--air)" stroke-linecap="round" stroke-width="2.5" d="M260.04 111.72q9.68-1.76 14.96 5.28 5.28-9.68 15.84-10.56M302.44 87.6q7.04 0 10.56 4.4 3.52-7.04 11.44-7.04M325.56 128.72q7.04 0 11.44 5.28 3.52-7.04 10.56-7.92"/>
+</defs><g class="decken"><path fill="var(--dunst)" opacity=".9" d="M0 0H800V337H0Z"/><g class="wolkenfahrt" fill="url(#wolkenboden)"><use href="#schicht48" x="-300"/><use href="#schicht48" x="0"/><use href="#schicht48" x="300"/><use href="#schicht48" x="600"/><use href="#schicht48" x="900"/></g></g><g class="flor"><g class="wolkenfahrt" opacity=".85" fill="var(--dunst)"><use href="#wolkenteil48" x="-300"/><use href="#wolkenteil48" x="0"/><use href="#wolkenteil48" x="300"/><use href="#wolkenteil48" x="600"/><use href="#wolkenteil48" x="900"/></g></g><g class="voegel"><path style="transform-origin:304px 110px;transform:scale(var(--birdSize,1))" fill="none" stroke="var(--air)" stroke-linecap="round" stroke-width="2.5" d="M262.25 112.5q8.25-1.5 12.75 4.5 4.5-8.25 13.5-9M304 88.25q6 0 9 3.75 3-6 9.75-6M327.25 129.5q6 0 9.75 4.5 3-6 9-6.75"/>
 </g><g class="berge" id="uetliberg">
 <g class="gratwald"><path fill="var(--grat)" d="M0 324Q2 321 4 325Q9 314 14 322L20 317 25 320L30 314 34 318L40 315 45 318L48 311 51 316L54 309 56 314L60 307 64 310Q70 298 75 304L80 295 84 299Q87 288 90 296Q92 288 94 294L96 289 98 293L103 285 107 288L112 282 117 286L121 279 124 283L127 275 130 280Q136 267 141 277Q144 269 147 275L151 267 155 272Q157 259 159 269Q162 260 165 266Q170 257 174 263L177 255 179 260L184 256 188 259Q190 251 192 257Q197 246 201 252L206 245 210 250L215 241 219 246L224 238 228 242Q232 231 235 239Q239 233 242 237L245 231 248 235Q250 227 252 235Q255 229 258 233Q262 224 265 232Q270 220 274 230Q279 219 284 227L290 221 295 224Q298 218 300 224Q305 215 309 221Q312 211 314 221Q319 210 324 218L330 212 335 216L338 208 341 213Q345 205 348 213Q351 206 353 210Q358 201 363 207Q367 199 371 205Q376 195 380 201L385 192 390 196Q395 186 400 192L404 186 408 191L412 183 416 188Q420 184 424 188Q427 182 429 188L435 183 440 186L444 181 448 183Q452 173 455 183Q459 175 463 183Q468 178 473 184Q476 176 478 184Q482 179 486 185Q492 181 497 187L501 183 505 186Q510 181 515 187Q518 178 520 186Q524 183 527 187Q531 183 535 189Q540 179 544 189Q549 181 554 191Q559 187 564 191Q570 186 575 192Q581 186 586 194Q590 189 593 195L597 194 600 196L603 193 605 196Q608 189 610 197Q614 190 617 198L621 196 624 199Q629 191 634 201Q638 198 642 202Q646 198 650 204Q652 196 654 204Q657 193 660 201Q663 195 665 203L670 198 674 203L678 202 681 204L685 199 689 202Q693 198 696 204Q701 195 706 205L710 203 714 205Q716 201 718 207Q723 203 727 209L730 208 732 212L737 209 742 213Q746 208 749 214Q753 209 756 217Q761 206 766 216Q769 210 772 218Q776 209 779 219Q784 214 789 220Q792 213 795 221Q798 215 800 219V341H0Z"/>
 <path fill="var(--lichtung)" d="M0 330L3 330 5 332Q8 325 11 329L16 322 21 326L23 322 25 326Q30 319 34 325L37 321 39 324Q43 315 47 323Q52 311 57 319Q60 314 63 318L69 313 74 315Q77 308 79 314Q84 308 88 312L93 308 97 311Q100 302 102 310Q104 306 106 310L109 304 111 306L116 301 120 305Q125 300 129 304Q133 295 136 301L139 295 142 298Q144 290 146 298Q151 290 155 294Q160 286 165 290Q170 278 175 284Q179 277 183 281Q186 269 188 277Q191 269 194 273L200 267 205 270Q209 262 213 268L219 261 224 264Q226 256 228 262Q231 251 234 259Q238 251 242 255L244 251 246 254Q249 249 251 253Q254 243 256 249Q260 239 263 247L267 244 270 246L275 240 279 243Q283 231 287 237Q290 234 292 238L297 232 302 234L307 232 312 234L316 228 319 232L325 229 330 231L334 228 337 230Q342 224 346 230L351 223 356 226Q358 222 360 226Q365 219 370 223L372 217 374 220L379 215 383 219L386 213 389 217Q393 205 397 213Q403 205 408 211L412 209 415 212L420 205 425 208Q430 206 434 210Q438 200 441 208L445 203 448 207Q453 199 458 203Q464 193 469 201Q473 192 476 200Q478 191 480 197L485 192 489 195Q494 189 499 193Q502 186 505 194L509 192 512 196Q515 187 517 195L519 194 521 197Q525 193 529 199L534 198 539 200Q544 195 549 201Q555 198 560 206Q562 200 564 206Q566 198 568 206Q573 204 577 208Q581 206 584 212L588 209 591 212Q594 206 596 214L599 211 601 214Q606 210 610 214Q613 208 615 216L619 211 622 214L626 213 629 215Q635 207 640 215Q645 212 650 216L653 216 655 218L661 213 666 217L669 216 671 218Q675 215 678 221Q684 216 689 224Q693 218 697 226L702 223 706 227Q710 220 713 228Q716 220 719 226L724 223 729 227L735 227 740 229L743 227 746 230Q751 221 756 229L761 227 766 231Q769 226 772 232Q775 229 778 233Q783 230 787 234Q793 228 798 234L799 230 800 234V341H0Z"/>
@@ -3439,6 +3443,50 @@ function startMarkets(fs,db){
   function link(p,url,label){
     const el=add(p,"a",label+" ↗");el.href=url;el.target="_blank";el.rel="noopener noreferrer";
   }
+  // Nur bekannte Bezeichnungen übersetzen. Die Originalmeldung bleibt abrufbar.
+  const warnKey=v=>String(v).trim().toLowerCase().replace(/[\s_\/–-]+/g," ");
+  const hazards=new Map();
+  for(const [de,en] of [
+    ["Schnee und Glätte","snow ice|snow and ice|snow & ice"],
+    ["Schneefall","snow|snowfall|snow fall"],["Starker Schneefall","heavy snow|heavy snowfall|strong snowfall"],
+    ["Schneeverwehungen","snow drifts|snowdrifts|drifting snow"],["Schneesturm","blizzard|snowstorm"],
+    ["Glätte","ice|icy surfaces|slippery conditions|icy conditions"],["Glatteis","black ice|glaze ice"],
+    ["Strassenglätte","road icing|icy roads"],["Gefahr von Strassenglätte","danger of road icing|risk of road icing|danger of icy roads"],
+    ["Gefrierender Regen","freezing rain"],["Frost","frost"],["Bodenfrost","ground frost"],["Strenger Frost","severe frost"],
+    ["Wind","wind|winds"],["Starker Wind","strong wind|strong winds|high winds"],["Sturmwind","gale force wind|gale force winds|gale|storm force wind"],
+    ["Windböen","gusts|wind gusts"],["Sturmböen","gale force gusts|storm gusts"],["Orkanböen","hurricane force gusts"],
+    ["Orkan","hurricane force wind"],["Sturm","storm"],["Föhn","foehn|fohn"],["Bise","bise"],
+    ["Gewitter","thunderstorm|thunderstorms|thunder|thunder and lightning"],["Starke Gewitter","heavy thunderstorms|strong thunderstorms|severe thunderstorm|severe thunderstorms"],
+    ["Hagel","hail"],["Blitzschlag","lightning"],["Regen","rain|rainfall"],
+    ["Starkregen","heavy rain|heavy rainfall|strong rain|strong rainfall|intense rainfall"],
+    ["Dauerregen","continuous rain|continuous rainfall|persistent rainfall|prolonged rainfall|persistent rain"],
+    ["Nebel","fog"],["Dichter Nebel","dense fog|thick fog"],["Gefrierender Nebel","freezing fog"],
+    ["Hitze","heat|high temperature|high temperatures"],["Extreme Hitze","extreme heat|extreme high temperature|extreme high temperatures"],
+    ["Hitzewelle","heatwave|heat wave"],["Kälte","cold|low temperature|low temperatures"],
+    ["Extreme Kälte","extreme cold|extreme low temperature|extreme low temperatures"],["Kältewelle","cold wave"],
+    ["Hochwasser","flood|floods|flooding|high water"],["Sturzflut","flash flood|flash floods|flash flooding"],
+    ["Überschwemmungen durch Regen","rain flood|rain flooding"],["Lawinen","avalanche|avalanches"],
+    ["Waldbrandgefahr","forest fire|forest fires|forest fire danger|danger of forest fires|wildfire danger"],
+    ["Brandgefahr","fire danger|fire risk"],["Erdrutsch","landslide"],["Tauwetter","thaw"]
+  ])for(const key of en.split("|"))hazards.set(key,de);
+  const severityDE=new Map([["minor","Gering"],["moderate","Mässig"],["severe","Stark"],["extreme","Extrem"],["unknown","Unbekannt"]]);
+  const colourDE=new Map([["yellow","Gelb"],["orange","Orange"],["red","Rot"],["green","Grün"]]);
+  function warningDE(entry,row){
+    const title=String(row.title).trim(),event=String(row.event).trim();
+    const m=title.match(/^(?:(Yellow|Orange|Red|Green)\s+)?(.+?)\s+Warning(?:\s+issued\s+for\s+Switzerland)?(?:\s+[-–—]\s+(.+))?$/i);
+    const colour=m&&colourDE.get(warnKey(m[1]||""));
+    if(colour)entry.setAttribute("data-warnfarbe",colour);
+    const category=hazards.get(warnKey(m?m[2]:title));
+    const what=hazards.get(warnKey(event))||event;
+    const level=severityDE.get(warnKey(row.severity))||row.severity;
+    const area=m&&m[3]&&warnKey(m[3])!==warnKey(row.area)?" · "+m[3]:"";
+    add(entry,"div",category?"Warnung · "+category+area:title);
+    add(entry,"div",["MeteoAlarm",what!==category?what:"",colour?"Warnfarbe "+colour:"","Schweregrad "+level].filter(Boolean).join(" · "));
+    const original=add(entry,"details","");
+    add(original,"summary","Originalmeldung anzeigen");
+    add(original,"div",title);
+    add(original,"div",event+" · "+row.severity);
+  }
   let busy=false, data=null, last=0, failed=false, wake;
   const active=()=>!document.hidden&&boxes.some(b=>!b.closest("[hidden]"));
   function draw(){
@@ -3465,8 +3513,7 @@ function startMarkets(fs,db){
           const entry=add(list,"div","");entry.className="warnEntry";
           if(["Minor","Moderate","Severe","Extreme"].includes(row.severity))entry.setAttribute("data-level",row.severity);
           add(entry,"strong",row.area);
-          add(entry,"div",row.title);
-          add(entry,"div","MeteoAlarm · "+row.event+" · "+row.severity);
+          warningDE(entry,row);
           add(entry,"small","Von "+date(row.onset)+" bis "+date(row.expires)+" · Schweizer Zeit");
         }
       }
