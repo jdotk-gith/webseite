@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.11.4">
+<html lang="de-CH" data-version="4.12.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1113,7 +1113,7 @@ function readPanorama(data){
     </section>
     <section class="panel" id="datenschutz">
       <details>
-        <summary style="cursor:pointer;font-weight:700">Datenschutz bei Meldungen, Wetter und Börse</summary>
+        <summary style="cursor:pointer;font-weight:700">Datenschutz und Besuchszählung</summary>
         <p>Dein Browser liest die Anzeigeeinstellungen über Google Firebase
         und lädt Meldungen und Wetterdaten über jdotk.ch bei Cloudflare. Dabei verarbeiten
         diese Anbieter technische Verbindungsdaten wie deine IP-Adresse.</p>
@@ -1125,6 +1125,7 @@ function readPanorama(data){
         deinen Standort nicht ab. Im Bereich Verkehr lädt dein Browser die verfügbaren Baustellendaten aller eingebundenen Regionen über Cloudflare. Die Suche und die Regionsauswahl bleiben im Browser. Die Ortslinks öffnen die jeweilige Behördenwebsite oder eine Google-News-Suche. Beim Öffnen der Suche erhält Google den ausgewählten Ortsnamen. Quellenlinks öffnen sich in einem neuen
         Tab. Beim Aufruf erhält die Zielseite Verbindungsdaten wie deine
         IP-Adresse. Es gelten ihre Datenschutzbestimmungen.</p>
+        <p>Bei automatischer Besuchszählung setzt jdotk.ch ein Cookie mit dem festen Wert 1 für 30 Minuten. Weitere Aufrufe der Startseite verlängern diese Zeit. Die Zählerdatenbank speichert nur die Gesamtsumme, keine IP-Adressen oder persönlichen Kennungen. Diese Zählung ist unabhängig von Cloudflare Web Analytics.</p>
         <p>Die Hauptwährung wird lokal im Browser gespeichert. Börsendaten kommen über Cloudflare von CoinLore, Gold API und der EZB. Der Rechner verarbeitet Eingaben lokal. Kurslinks öffnen SIX, Investing.com oder TradingView in einem neuen Tab. Erst nach Klick auf «TradingView laden» wird ein externes Skript von TradingView auf der Startseite ausgeführt. Dabei werden IP-Adresse und Browserdaten übertragen. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutz von TradingView</a></p>
         <p>Die Meldungen ersetzen keine amtlichen Warnungen.
         Bei Fragen findest du die Angaben unter <a href="#kontakt">Kontakt</a>.</p>
@@ -1143,8 +1144,9 @@ function readPanorama(data){
   </div>
 
   <footer>
-    <p><a style="color:inherit" href="#datenschutz">Datenschutz bei Meldungen, Wetter und Börse</a></p>
+    <p><a style="color:inherit" href="#datenschutz">Datenschutz und Besuchszählung</a></p>
     <p id="footerName">jdotk.ch</p>
+    <small id="visitTotal30" hidden style="font-size:.82rem;color:#ccdae7;font-variant-numeric:tabular-nums"></small>
 
     <p>
       © <span id="year"></span>
@@ -3027,6 +3029,33 @@ function startMarkets(fs,db){
         ? "City’s"
         : category;
 
+    let visitorRequest30=0,visitorCounted30=false,visitorKey30="";
+    function showVisits30(c){
+      const box=$("visitTotal30"),key=JSON.stringify(c||{});
+      if(visitorKey30===key)return;
+      visitorKey30=key;const seq=++visitorRequest30;
+      box.hidden=true;box.textContent="";
+      function show(n){
+        if(seq!==visitorRequest30||c?.show===false||!Number.isSafeInteger(n)||n<0)return;
+        box.textContent="Besuche insgesamt · "+n.toLocaleString("de-CH");box.hidden=false;
+      }
+      if(c?.mode==="manual")show(c.manual);
+      if(c?.mode!=="auto")return;
+      async function visit(){
+        if(seq!==visitorRequest30)return;
+        try{
+          const r=await fetch("/api/news?besuche=1",{method:visitorCounted30?"GET":"POST",headers:{"X-Jdotk-Visit":"1"},credentials:"same-origin",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+          if(!r.ok)return;
+          const d=await r.json();
+          if(d.counter!=="1"||!Number.isSafeInteger(d.total))return;
+          visitorCounted30=true;show(d.total);
+        }catch{}
+      }
+      const start=()=>{if(navigator.locks?.request)navigator.locks.request("jdotk-visit",visit).catch(()=>{});else visit()};
+      if(document.visibilityState==="visible")start();
+      else document.addEventListener("visibilitychange",start,{once:true});
+    }
+
     const pathPattern =
       /^bilder\/(?:Food\/|Drinks\/|Citys\/|Comics\/|Nature\/|Art\/|Sport\/|Animals\/|Jokes\/|Diverses\/|Rest\/)?Bild[1-9]\d*\.jpg$/;
 
@@ -3355,6 +3384,7 @@ function startMarkets(fs,db){
 
           $("siteName").textContent = title;
           $("footerName").textContent = title;
+          showVisits30(data.counter30);
           document.title = title;
 
           $("contact").textContent =
