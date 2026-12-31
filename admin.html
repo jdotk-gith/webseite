@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.3">
+<html lang="de-CH" data-version="3.3.1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.3 – jdotk.ch</title>
+<title>Administration 3.3.1 – jdotk.ch</title>
 
 <style>
 :root {
@@ -904,7 +904,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.3</h1>
+    <h1>Administration 3.3.1</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -993,7 +993,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.3</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.3.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1785,7 +1785,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.3 · Statistik-Worker 2.3
+            · Administration Version 3.3.1 · Statistik-Worker 2.3
 
           </p>
 
@@ -3821,6 +3821,50 @@ async function json30(url,headers={}){
   if(!r.ok)throw Error("HTTP "+r.status);
   return r.json();
 }
+async function warnings331(){
+  const res=await fetch("/api/warnungen",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
+  const d=await res.json();
+  if(!d||typeof d!=="object")return null;
+  return {...d,ok:res.ok&&d.ok===true&&d.region==="CH"&&Array.isArray(d.items)&&
+    Number.isFinite(d.checked)&&Number.isFinite(d.validUntil)&&d.validUntil>Date.now()&&
+    d.items.every(v=>Number.isFinite(v?.expires)&&Number.isFinite(v?.onset))};
+}
+function warningInfo331(d){
+  const reasons={
+    CACHE_OLD:"Die Antwort lag zu lange im Zwischenspeicher.",
+    RESPONSE_OLD:"Die Antwort ist mindestens zwei Minuten alt.",
+    FEED_DATE:"Der Zeitstempel des Feeds ist ungültig.",
+    FEED_FUTURE:"Der Änderungszeitpunkt des Feeds liegt in der Zukunft.",
+    HTTP_DATE:"Das Antwortdatum ist ungültig.",
+    HTTP_FUTURE:"Das Antwortdatum liegt in der Zukunft.",
+    AGE_INVALID:"Die Altersangabe des Zwischenspeichers ist ungültig.",
+    NO_FRESH_DATE:"Bei älterem Feed fehlt ein aktuelles Antwortdatum.",
+    FEED_TOO_OLD:"Der Feed mit Einträgen ist mindestens einen Tag alt.",
+    SENT_FUTURE:"Die Ausgabezeit einer Meldung liegt in der Zukunft.",
+    TIMEOUT:"MeteoAlarm hat nicht rechtzeitig geantwortet.",
+    FETCH:"MeteoAlarm konnte nicht abgerufen werden.",
+    EXPIRED:"Das Zeitfenster für die Anzeige ist abgelaufen.",
+    STALE:"Der bisherige Worker konnte die Aktualität nicht bestätigen."
+  };
+  const now=Date.now(),key="jdotk.warnungen.erfolg";
+  let last=0;
+  try{last=Number(localStorage.getItem(key))}catch{}
+  last=Math.max(0,...[last,d?.lastSuccess,d?.ok?d.checked:null].filter(t=>Number.isFinite(t)&&t<=now+120000));
+  if(last)try{localStorage.setItem(key,String(last))}catch{}
+  const code=d?.error||"";
+  const parts=[];
+  if(!d?.ok){
+    parts.push((reasons[code]||(!d?"Warnungsdienst nicht erreichbar.":"Warnungsdaten nicht bestätigt."))+(code?" ("+code+")":""));
+    parts.push("Offizielle Warnkarte prüfen.");
+  }else if(d.older)parts.push("Antwort frisch, Feed seit mindestens 10 Minuten unverändert. Warnkarte prüfen.");
+  parts.push("Letzter erfolgreicher Abruf "+(last?time30(last):"unbekannt"));
+  const feed=d?.updated??d?.diag?.updated;
+  if(feed)parts.push("Feedstand "+time30(feed));
+  if(d?.diag?.responseDate)parts.push("Antwort "+time30(d.diag.responseDate));
+  if(Number.isFinite(d?.diag?.responseAgeMs))parts.push("Alter beim Abruf "+Math.floor(d.diag.responseAgeMs/1000)+" s");
+  return parts.join(" · ");
+}
+
 async function dashboard30(){
   requireAdmin();
   const gen=++generation30,user=auth.currentUser;
@@ -3833,7 +3877,7 @@ async function dashboard30(){
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.3"];
+  const versions=["Admin 3.3.1"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -3865,10 +3909,12 @@ async function dashboard30(){
     }
     if(!news.childElementCount)row30(news,"Externe Meldungen","Aus","Keine Quellen aktiv");
   });
-  task(()=>json30("/api/warnungen"),d=>{
-    const ok=d?.ok&&Array.isArray(d.items)&&d.validUntil>Date.now();
-    $("warn30").textContent=ok?num30(d.items.filter(x=>x.expires>Date.now()).length):"–";
-    row30(weather,"Wetterwarnungen",ok?"Aktuell":"Prüfen","Abruf "+time30(d?.checked),ok?"ok30":"bad30");
+  task(warnings331,d=>{
+    const ok=d?.ok&&d.validUntil>Date.now();
+    $("warn30").textContent=ok&&!d.older?num30(d.items.filter(x=>x.expires>Date.now()).length):"–";
+    row30(weather,"Wetterwarnungen",ok?(d.older?"Feed älter":"Aktuell"):"Prüfen",warningInfo331(d),ok&&!d.older?"ok30":"bad30");
+    const link=node("a","Offizielle Warnkarte öffnen ↗");
+    link.href="https://www.meteoschweiz.admin.ch/wetter/gefahren/warnkarte.html";link.target="_blank";link.rel="noopener noreferrer";weather.append(link);
     if(d?.version)versions.push("Warnungen "+d.version);
   });
   task(()=>json30("/api/boerse"),d=>{
