@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.3.1">
+<html lang="de-CH" data-version="3.4">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.3.1 – jdotk.ch</title>
+<title>Administration 3.4 – jdotk.ch</title>
 
 <style>
 :root {
@@ -897,6 +897,14 @@ button:disabled {
 #arc32 .heat33 td,#arc32 .heat33 th{padding:7px;text-align:center;font-size:.86rem}
 #arc32 .heat33 th:first-child{position:sticky;left:0;background:var(--surface,#fff)}
 #patterns33 ol{padding-left:22px;font-variant-numeric:tabular-nums}
+#fields34{border:0;padding:0;min-width:0}
+#fields34 .r34{display:grid;grid-template-columns:minmax(120px,1fr) 110px 158px;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #95abc653}
+#fields34 .r34 label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500}
+#fields34 .r34 input{width:80px;margin:0;padding:9px}
+#fields34 .r34 input[type=checkbox]{width:19px;height:19px;min-height:0;padding:0}
+#fields34 summary{font-weight:bold;cursor:pointer;margin:20px 0}
+#areas34{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:8px}
+@media(max-width:760px){#fields34 .r34{grid-template-columns:1fr 1.5fr}#fields34 .r34 strong{grid-column:1/-1}#fields34 .r34 input[type=number]{min-width:0;width:100%;max-width:85px}}
 </style>
 </head>
 
@@ -904,7 +912,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.3.1</h1>
+    <h1>Administration 3.4</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -958,6 +966,7 @@ button:disabled {
         </button>
 
         <button type="button" data-tab="extern">Meldungen</button>
+        <button type="button" data-tab="listen">Listen &amp; Filter</button>
         <button type="button" data-tab="verkehr">Verkehr</button>
         <button type="button" data-tab="zaehler">Besucherzähler</button>
         <button type="button" data-tab="panorama">Zürich-Panorama</button>
@@ -993,7 +1002,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.3.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1302,7 +1311,21 @@ button:disabled {
           <div id="newsItems"></div>
           </section>
         <section id="tab-extern" hidden><h2>Externe Meldungen</h2><div id="externalNews"></div></section>
-        <section id="tab-verkehr" hidden><h2>Verkehr und Mobilität</h2><div id="mobilityAdmin411"></div>
+        <section id="tab-listen" hidden>
+ <h2>Listen &amp; Filter</h2>
+ <p>Welche Listen sollen beim Aufruf der Rubrik offen sein? Die Anzahl bestimmt, wie viele Einträge auf einmal erscheinen. Besucher können weitere anzeigen.</p>
+ <form id="listsForm34"><fieldset id="fields34" disabled>
+ <div class="actions"><button type="button" class="secondary" id="fold34">Alle einklappen</button><button type="button" class="secondary" id="expand34">Alle ausklappen</button></div>
+ <p class="muted small">Leer lassen für die Vorgabe. «Auto» übernimmt die Anzahl aus Meldungen oder Verkehr. Bei Warnungen zählt eine Gruppe als ein Eintrag. Die höchste Stufe bleibt immer sichtbar. Bei Aktien und Indizes gelten diese Werte für die Einzelkurslinks.</p>
+ <div id="listRows34"></div>
+ <details><summary>Kantonsfilter ergänzen</summary>
+ <p>Kantonsnamen und Kürzel werden im Text gesucht. Ergänze pro Kanton bekannte Warngebiete oder Orte, zum Beispiel Winterthur für Zürich. Gebiete dürfen in mehreren Kantonen vorkommen. Die Zuordnung ist eine Suchhilfe und kann unvollständig sein.</p>
+ <p class="muted">Diese Begriffe sind öffentlich lesbar. Keine persönlichen Angaben eintragen.</p>
+ <div id="areas34"></div></details>
+ <div class="actions"><button type="submit">Listen speichern</button><button type="button" class="secondary" id="undo34">Eingabe verwerfen</button></div>
+ </fieldset></form><p role="status" id="status34"></p>
+</section>
+<section id="tab-verkehr" hidden><h2>Verkehr und Mobilität</h2><div id="mobilityAdmin411"></div>
 
         </section>
 
@@ -1785,7 +1808,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.3.1 · Statistik-Worker 2.3
+            · Administration Version 3.4 · Statistik-Worker 2.3
 
           </p>
 
@@ -3757,7 +3780,71 @@ const archive32=(()=>{
  reset();return {reset}
 })();
 
+const listsAdmin34=(()=>{
+ const names={"warnings": "Wetterwarnungen", "own": "Eigene News", "all": "Alle Meldungen", "Schweiz": "Schweiz · Meldungen", "International": "International · Meldungen", "Wirtschaft": "Wirtschaft · Meldungen", "Technologie": "Technologie · Meldungen", "Wissenschaft": "Wissenschaft · Meldungen", "Wetter": "Wetter · Meldungen", "Verkehr": "Verkehr · Meldungen", "Cybersicherheit": "Cybersicherheit · Meldungen", "astra": "Strassenverkehr", "works": "Baustellen · ASTRA", "projects": "Kantonale Bauprojekte", "unplanned": "ÖV-Störungen", "planned": "Geplante Unterbrüche", "ojp": "Fahrplan · Ergebnisse", "hours": "Stundenprognose", "days": "Tagesprognose", "indices": "Indizes", "stocks": "Aktien", "crypto": "Krypto", "metals": "Edelmetalle", "fx": "Devisen", "gallery": "Bildergalerie"},cantons={"AG": "Aargau", "AR": "Appenzell Ausserrhoden", "AI": "Appenzell Innerrhoden", "BL": "Basel-Landschaft", "BS": "Basel-Stadt", "BE": "Bern", "FR": "Freiburg", "GE": "Genf", "GL": "Glarus", "GR": "Graubünden", "JU": "Jura", "LU": "Luzern", "NE": "Neuenburg", "NW": "Nidwalden", "OW": "Obwalden", "SH": "Schaffhausen", "SZ": "Schwyz", "SO": "Solothurn", "SG": "St. Gallen", "TG": "Thurgau", "TI": "Tessin", "UR": "Uri", "VD": "Waadt", "VS": "Wallis", "ZG": "Zug", "ZH": "Zürich"};
+ const rows={},areas={},fields=$("fields34"),msg=$("status34");
+ let generation=0,saved={},loaded=false;
+ for(const [k,name] of Object.entries(names)){
+   const row=node("div");row.className="r34";row.append(node("strong",name));
+   const open=node("input");open.type="checkbox";open.setAttribute("aria-label",name+" beim Öffnen ausklappen");
+   const label=node("label");label.append(open," Offen");row.append(label);
+   const size=node("input");
+   Object.assign(size,{type:"number",min:"1",max:"48",step:"1",placeholder:k==="gallery"?"12":k==="days"?"3":["astra","works","unplanned","planned","all","Schweiz","International","Wetter","Verkehr","Wissenschaft","Wirtschaft","Technologie","Cybersicherheit"].includes(k)?"Auto":"6"});
+   size.setAttribute("aria-label","Anzahl pro Schritt für "+name);
+   const count=node("label","Anzahl ");count.append(size);
+   if(k!=="hours")row.append(count);else row.append(node("small","24 h zusammen"));
+   $("listRows34").append(row);rows[k]={open,size}
+ }
+ for(const [k,name] of Object.entries(cantons)){
+   const label=node("label",name+" ("+k+")"),input=node("input");
+   input.type="text";input.maxLength=700;input.placeholder="Ortsnamen, mit Komma trennen";label.append(input);$("areas34").append(label);areas[k]=input
+ }
+ function fill(data){
+   for(const [k,r] of Object.entries(rows)){
+     const n=data?.[k]?.size;r.size.value=Number.isInteger(n)&&n>0&&n<=48?String(n):"";r.open.checked=data?.[k]?.open===true
+   }
+   for(const [k,input] of Object.entries(areas))input.value=typeof data?.areas?.[k]==="string"?data.areas[k]:""
+ }
+ function read(){
+   const d={areas:{}};
+   for(const [k,r] of Object.entries(rows)){
+     const n=r.size.value===""?0:Number(r.size.value);
+     if(!Number.isInteger(n)||n<0||n>48||(!n&&r.size.value!==""))throw Error("Anzahl prüfen");
+     d[k]={open:r.open.checked,size:n}
+   }
+   for(const [k,input] of Object.entries(areas))d.areas[k]=input.value.trim();
+   return d
+ }
+ function reset(){generation++;fields.disabled=true;saved={};loaded=false;fill({});msg.textContent=""}
+ async function load(){
+   requireAdmin();const g=++generation;fields.disabled=true;loaded=false;msg.textContent="Einstellungen werden geladen …";
+   try{
+     const s=await fs.getDocFromServer(fs.doc(db,"content","settings"));
+     if(g!==generation||!isAdmin)return;
+     saved=s.data()?.lists34||{};fill(saved);loaded=true;fields.disabled=false;msg.textContent="";
+   }catch{if(g===generation)msg.textContent="Laden fehlgeschlagen. Anmeldung und Firestore prüfen."}
+ }
+ $("listsForm34").onsubmit=async e=>{
+   e.preventDefault();requireAdmin();if(fields.disabled||!loaded)return;
+   let d;try{d=read()}catch{msg.textContent="Bitte je Liste 1 bis 48 eintragen oder das Feld leeren.";return}
+   const g=++generation;fields.disabled=true;msg.textContent="Wird gespeichert …";
+   try{
+     await fs.setDoc(fs.doc(db,"content","settings"),{lists34:d},{merge:true});
+     if(g!==generation||!isAdmin)return;
+     saved=d;changed30("listen",false);msg.textContent="Listen und Filter gespeichert."
+   }catch{if(g===generation)msg.textContent="Speichern fehlgeschlagen. Schreibrecht für content/settings prüfen."}
+   finally{if(g===generation&&isAdmin)fields.disabled=false}
+ };
+ $("undo34").onclick=()=>{fill(saved);changed30("listen",false);msg.textContent="Gespeicherte Auswahl wiederhergestellt."};
+ for(const [id,on] of [["fold34",false],["expand34",true]])$(id).onclick=()=>{
+   for(const r of Object.values(rows))r.open.checked=on;
+   changed30("listen");msg.textContent="Auswahl vorgemerkt. Bitte speichern."
+ };
+ return {reset,load}
+})();
+
 function reset30(){
+  listsAdmin34.reset();
   archive32.reset();
   summary31=null;lastQuery31="";$("dashboard31").checked=false;
   picker31.value="7d";$("compare31").checked=true;$("statsAutoRefresh").checked=false;
@@ -3877,7 +3964,7 @@ async function dashboard30(){
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.3.1"];
+  const versions=["Admin 3.4"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -5276,6 +5363,7 @@ try {
 
           select30(tab);
           if(tab==="uebersicht")await dashboard30();
+          if(tab==="listen"&&!pending30.has(tab))await listsAdmin34.load();
           if(tab==="zaehler"&&!pending30.has(tab))await loadCounter30();
           if (tab !== "statistik") {
 
