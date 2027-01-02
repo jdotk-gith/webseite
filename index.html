@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.14.1">
+<html lang="de-CH" data-version="4.14.2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2840,7 +2840,10 @@ function startMarkets(fs,db){
         const foot=add(panel,"div","");foot.className="roadFoot";
         const fmt=s=>s.split("-").reverse().join(".");
         const day=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(Date.now());
-        const data={},loading=new Set();
+        const data={},loading=new Set(),failed19=new Set();
+        const limit19=k=>["zh","ge"].includes(k)?86400000:3600000;
+        const old19=(d,k)=>failed19.has(k)||d?.stale===true||Date.now()-d.checked>=3600000;
+        const stamp19=t=>new Date(t).toLocaleString("de-CH",{timeZone:"Europe/Zurich",dateStyle:"short",timeStyle:"short"});
         
         function draw(){
           const today=day(),until=new Date(Date.parse(today+"T00:00:00Z")+30*86400000).toISOString().slice(0,10);
@@ -2861,8 +2864,9 @@ function startMarkets(fs,db){
             if(license==="CC BY 4.0"){add(line,"span"," · Auswahl und Datumsformat angepasst · ");link(line,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}
             else if(license==="SITG")link(line,"https://sitg.ge.ch/ressources/conditions-utilisation-donnees"," · Bedingungen · Auswahl, Kürzung und Datumsformat angepasst");
             else add(line,"span"," · "+license);
-            if(!d||Date.now()-d.checked>3600000){issues.push(name+(loading.has(region)?" wird geladen …":" momentan nicht verfügbar."));continue}
-            add(line,"span"," · Abruf "+date(d.checked)+" (Schweizer Zeit)");
+            if(!d||Date.now()-d.checked>=limit19(region)){issues.push(name+(loading.has(region)?" wird geladen …":" momentan nicht verfügbar."));continue}
+            if(old19(d,region))issues.push(name+" · letzter verfügbarer Stand vom "+stamp19(d.checked)+" Uhr. Bitte Angaben bei der Quelle prüfen.");
+            add(line,"span"," · Abruf "+stamp19(d.checked)+" (Schweizer Zeit)");
             for(const x of d.items){
               if(period.value==="today"?x.start>today||x.end<today:x.start<=today||x.start>until)continue;
               if(query&&!words(name+" "+x.title+" "+x.detail).includes(query))continue;
@@ -2873,7 +2877,7 @@ function startMarkets(fs,db){
           status.textContent=[rows.length?rows.length+" Projekte":issues.length?"":"Keine passenden Projekte für diese Auswahl.",...issues].filter(Boolean).join(" · ");
           JLists.mount(grid,"projects",rows,x=>{
             const card=add(grid,"article","");
-            add(card,"small",x.name);
+            add(card,"small",x.name+(old19(data[x.region],x.region)?" · Archivstand "+stamp19(data[x.region].checked):""));
             add(card,"h4",x.title).lang=x.region==="ge"?"fr":"de";
             if(x.detail&&x.detail!==x.title){
               const body=x.detail.length>120?add(card,"details",""):card;
@@ -2890,16 +2894,25 @@ function startMarkets(fs,db){
             const r=await fetch("/api/news?verkehr="+region,{credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(17000)});
             if(!r.ok)throw Error();
             const d=await r.json();
-            if(d.region!==region||!Number.isFinite(d.checked)||d.checked>Date.now()+60000||Date.now()-d.checked>3600000||!Array.isArray(d.items)||
+            if(d.region!==region||!Number.isFinite(d.checked)||d.checked>Date.now()+60000||Date.now()-d.checked>=limit19(region)||!Array.isArray(d.items)||
              !d.items.every(x=>x&&typeof x.title==="string"&&typeof x.detail==="string"&&[x.start,x.end].every(s=>/^20\d\d-\d\d-\d\d$/.test(s))))throw Error();
-            data[region]=d;
-          }catch{delete data[region]}finally{loading.delete(region);if(!panel.hidden)draw()}
+            data[region]=d;failed19.delete(region);
+          }catch{failed19.add(region);if(data[region]&&Date.now()-data[region].checked>=limit19(region))delete data[region]}finally{loading.delete(region);if(!panel.hidden)draw()}
         }
         function reset(){draw()}
         area.addEventListener("change",reset);period.addEventListener("change",reset);search.addEventListener("input",reset);
         
+        let timer19;
+        function refresh19(){
+          if(panel.hidden||!panel.isConnected||document.hidden)return;
+          for(const region of Object.keys(sources))if(!loading.has(region))load(region);
+          draw();
+        }
+        const retry19=add(form,"button","Erneut prüfen");retry19.type="button";retry19.onclick=refresh19;
         return visible=>{
+          clearInterval(timer19);
           panel.hidden=!visible;if(!visible)return;
+          timer19=setInterval(()=>{if(!panel.isConnected){clearInterval(timer19);return}refresh19()},15*60000);
           for(const region of Object.keys(sources))if(!loading.has(region)&&(!data[region]||Date.now()-data[region].checked>=1800000))load(region);
           draw();
         };
