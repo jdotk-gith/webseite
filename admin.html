@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.4.2">
+<html lang="de-CH" data-version="3.5.0">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.4.2 – jdotk.ch</title>
+<title>Administration 3.5.0 – jdotk.ch</title>
 
 <style>
 :root {
@@ -914,6 +914,105 @@ button:disabled {
 .day181 strong{text-align:right}
 .day181 small{grid-column:1/-1;color:var(--red)}
 .kv181 small{display:block;line-height:1.5}
+/* Administration 3.5 */
+:root{--blue:#1755c2;--muted:#516780;--ink:#213852;--navy:#102d4c;--page:#f3f6fa;--border:#dae3ef;--panel:#f5f8fc;--soft:#eaf2ff;--accent:#1755c2;--good:#e4f6ee;--bad:#ffefed;--gap:18px;--pad:24px}
+@media(prefers-color-scheme:dark){:root{--page:#0c1625;--panel:#18283c;--surface:#132135;--ink:#e4edf8;--navy:#f5f9ff;--muted:#afc1d8;--border:#31435b;--soft:#193863;--accent:#a9cdff;--good:#11382f;--bad:#45252c}}
+:root[data-density="compact"]{--gap:10px;--pad:15px}
+body{font-size:15px;line-height:1.55}
+header{background:#102d4c;padding:14px 24px;box-shadow:none}
+.top,main{max-width:1440px}
+.top{gap:8px}.top h1{display:flex;align-items:center;font-size:19px;font-weight:670;gap:11px;letter-spacing:-.02em}
+.top h1:before{content:"";border-radius:7px;width:30px;height:30px;border:0;margin:0;background:linear-gradient(white,white) center/57% 17% no-repeat,linear-gradient(white,white) center/17% 57% no-repeat,#db3039}
+.top h1 small{font:500 12px system-ui;color:#c2d5ec}.top a{padding:7px 12px;border-color:#ffffff45}
+main{margin:0 auto;padding:0 24px 54px}
+a{color:var(--accent)}
+.toolbar35,.tools35,.mode35,.queue35{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.toolbar35{padding:14px 0;justify-content:space-between}
+.tools35{min-width:0}.tools35 strong{overflow-wrap:anywhere;font-size:13px;font-weight:550}
+.toolbar35 button,.mode35 button,.queue35 button{font-weight:630;background:var(--surface);border:1px solid var(--border);color:var(--ink);padding:8px 12px;font-size:13px;min-height:38px}
+#jump35{display:flex;gap:10px;align-items:center;min-width:228px;color:var(--muted)}
+kbd{font:500 11px system-ui;margin-left:auto;border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+.layout{grid-template-columns:220px minmax(0,1fr);gap:var(--gap)}
+.card{padding:var(--pad);border-radius:15px;box-shadow:0 2px 5px #152f4b05}
+.menu{padding:10px;top:10px;max-height:calc(100dvh - 20px);scrollbar-width:thin}
+.menu .group35,.section35,.top30 small{display:block;letter-spacing:.105em;color:var(--muted);font-size:10.5px;font-weight:750;text-transform:uppercase}
+.menu .group35{padding:12px 10px 4px}
+.menu button{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:1px 0;font-weight:540;font-size:14px;border-radius:8px}
+.menu button.active,.mode35 button[aria-pressed=true],#density35[aria-pressed=true]{background:var(--soft);color:var(--accent);box-shadow:none;font-weight:700}
+.menu button:hover{color:var(--accent)}.menu button[data-changed]::after{margin-left:auto;color:var(--accent)}
+.menu button svg,#jump35 svg{flex:none;width:18px;height:18px}
+#status{margin:0 0 12px;font-weight:550}
+#status[data-quiet]{display:none}
+#dirty30{margin:0 0 12px;padding:10px 14px;border-radius:7px}
+.queue35:empty{display:none}.queue35{margin:0 0 14px}
+.layout>.card>section{min-width:0;overflow-wrap:anywhere}
+.layout>.card>section>h2,.top30 h2{margin:4px 0 9px;font-size:clamp(23px,2vw,29px);letter-spacing:-.035em}
+.layout>.card>section>h3{margin-top:24px}
+#clock30,.help35{font-size:14px;color:var(--muted);margin:0 0 18px}
+.tiles30{gap:12px}
+.tiles30 button{position:relative;padding:16px;background:var(--surface);border-radius:12px;line-height:1.4;min-width:0}
+.tiles30 button:after{content:"↗";position:absolute;right:12px;top:12px;color:var(--accent);font-size:15px}
+.tiles30 span{display:block;font-weight:650;padding-right:14px}
+.tiles30 button:first-child{background:var(--soft);border-color:transparent}
+.tiles30 button:first-child b{color:var(--accent)}
+.tiles30 b{font-weight:700;letter-spacing:-.04em}
+.tiles30 small{color:var(--muted);font-size:12px}
+.mode35{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--border)}
+.mode35 strong{margin-right:auto}.mode35 button[aria-pressed=true]{border-color:var(--accent)}
+.rows30:empty,.rows30:not(:has(.line30:not([hidden]))){display:none}
+.rows30 .line30{padding:13px 16px;border:0;border-bottom:1px solid var(--border);gap:8px}
+.rows30 .line30 strong{font-size:14px;font-weight:670}
+.rows30 .line30 div{flex:1 1 200px;min-width:0}
+.line30 small{color:var(--muted);margin-top:3px}
+.line30 span{font-size:12px;padding:4px 9px;border-radius:30px}
+.line30 span.ok30{background:var(--good)}.line30 span.bad30{background:var(--bad)}
+.rows30 progress{accent-color:var(--accent)}
+.kv181{padding-top:10px}
+form,fieldset,section,details,label,.item,.actions>*,.filterbar>*{min-width:0;max-width:100%}
+fieldset{border-color:var(--border);border-radius:10px}
+input,select,textarea,button{border-radius:8px}
+input,select,textarea{padding:10px 12px;font-weight:450;font-size:15px}
+button{min-height:38px;overflow-wrap:anywhere}
+label{font-weight:640}
+input[type=checkbox]{width:18px;height:18px;min-width:18px}
+textarea{line-height:1.6}
+.item{border-radius:12px;overflow-wrap:anywhere}
+#newsItems .item p,#draft35 p{white-space:pre-wrap}
+.preview35{background:var(--panel);padding:12px 16px;border-radius:10px;margin:12px 0}
+.preview35 summary,dialog button{cursor:pointer;font-weight:650}
+.preview35 strong{display:block;margin-top:12px;font-size:18px}
+.mini35{font-size:13px;color:var(--muted);display:block;margin-top:4px}
+#jumpDialog35{border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink);padding:18px;width:min(540px,94vw);max-height:82dvh;box-shadow:0 12px 80px #00132740}
+#jumpDialog35::backdrop{background:#081d38aa}
+#jumpDialog35 h2{font-size:19px;margin:0}
+#query35{margin:14px 0}
+#hits35{max-height:49dvh;overflow:auto;overscroll-behavior:contain}
+#hits35 button{width:100%;background:transparent;color:var(--ink);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#hits35 button:hover,#hits35 button:focus-visible{background:var(--soft);color:var(--accent);outline-offset:-3px}
+#hits35 small{font-weight:450;color:var(--muted)}
+#goTop35{position:fixed;bottom:18px;right:max(12px,calc((100vw - 1450px)/2));z-index:5;background:var(--navy);color:var(--surface);width:42px;height:42px;padding:0;border-radius:50%;box-shadow:0 3px 12px #12284625;font-size:20px}
+[data-density=compact] .line30,[data-density=compact] .tiles30 button{padding:9px 12px}
+[data-density=compact] .menu button{padding-block:6px;min-height:33px}
+[data-density=compact] label{margin-top:9px}
+[data-density=compact] .tiles30 b{font-size:23px;margin:3px 0}
+@media(max-width:1000px){main{padding-inline:14px}.layout{grid-template-columns:202px minmax(0,1fr)}:root{--gap:12px;--pad:17px}}
+@media(max-width:800px){
+#mobile30{position:sticky;top:0;z-index:8;background:var(--page);padding:6px 0;font-size:0}
+#mobile30 select{width:100%;margin:0;min-height:46px;font-size:16px;font-weight:650}
+header{padding:11px 14px}.toolbar35{padding:12px 0 0}.toolbar35 button,.mode35 button,.actions button{min-height:42px}
+.tools35{flex:1 1 100%;justify-content:space-between}.tools35 strong{flex:1}
+#jump35{min-width:0;flex:auto}kbd{display:none}
+input:not([type=checkbox]),select,textarea{font-size:16px}
+html{scroll-padding-top:74px}.line30 span{max-width:100%}.rows30 .line30{padding:12px}
+}
+@media(max-width:560px){
+.top h1{font-size:16px;gap:7px}.top h1 small{display:none}.top a{font-size:12px;padding:7px 9px}
+main{padding-inline:10px}.layout>.card{padding:14px}.tiles30{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles30 button{padding:11px;font-size:13px}.tiles30 button:after{display:none}.tiles30 span{padding:0}.tiles30 b{font-size:24px}
+.mode35 strong{width:100%}.top30 small{font-size:10px}.top30{gap:6px}.top30 button{font-size:13px;padding:9px}
+.actions>*{flex:1 1 auto}.tools35 strong{font-size:12px}
+}
+@media(max-width:359px){.tiles30{grid-template-columns:1fr}.top h1:before{display:none}}
 </style>
 </head>
 
@@ -921,15 +1020,15 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.4.2</h1>
-    <a href="/">Zur Startseite</a>
+    <h1>Administration <small>3.5.0</small></h1>
+    <a href="/" target="_blank" rel="noopener">Zur Startseite ↗</a>
   </div>
 </header>
 
 <main>
 
   <div id="gate" class="card gate">
-    <h2>Administrator-Anmeldung</h2>
+    <span class="section35">jdotk.ch</span><h2>Administration öffnen</h2>
 
     <p id="gateStatus" class="status" role="status">
       Zugang wird geprüft ...
@@ -942,62 +1041,40 @@ button:disabled {
 
   <div id="dashboard" hidden>
 
-    <p>
-      <strong id="userName"></strong>
-
-      <button id="logout"
-              type="button"
-              class="secondary">
-        Abmelden
-      </button>
-    </p>
-
+    <div class="toolbar35"><div class="tools35">
+      <button type="button" id="jump35"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0"/></svg>Bereich suchen <kbd>Ctrl K</kbd></button>
+      <button type="button" id="density35" aria-pressed="false">Kompakt</button></div>
+      <div class="tools35"><strong id="userName"></strong><button id="logout" type="button" class="secondary">Abmelden</button></div>
+    </div>
+    <dialog id="jumpDialog35" aria-labelledby="jumpTitle35">
+      <div class="top30"><h2 id="jumpTitle35">Bereich öffnen</h2><button class="secondary" id="close35" type="button">Schliessen</button></div>
+      <input id="query35" type="search" aria-label="Bereiche suchen" placeholder="z. B. Besuche, Fotos, ÖV …" autocomplete="off">
+      <div id="hits35"></div>
+    </dialog>
+    <button type="button" id="goTop35" hidden aria-label="Nach oben">↑</button>
     <label id="mobile30">Bereich auswählen<select id="nav30"></select></label>
     <div class="layout">
 
       <nav class="card menu"
-           aria-label="Administrator-Menü">
-
-        <button type="button"
-                class="active" data-tab="uebersicht">Übersicht</button>
-        <button type="button" data-tab="texte">
-          Texte
-        </button>
-
-        <button type="button"
-                data-tab="bilder">
-          Bilder
-        </button>
-
-        <button type="button"
-                data-tab="news">
-          News
-        </button>
-
-        <button type="button" data-tab="extern">Meldungen</button>
-        <button type="button" data-tab="listen">Listen &amp; Filter</button>
-        <button type="button" data-tab="verkehr">Verkehr</button>
-        <button type="button" data-tab="zaehler">Besucherzähler</button>
-        <button type="button" data-tab="panorama">Zürich-Panorama</button>
-        <button type="button" data-tab="wetter">Wetter</button>
-        <button type="button" data-tab="boerse">Börse &amp; Krypto</button>
-
-        <button type="button"
-                data-tab="benutzer">
-          Benutzer
-        </button>
-
-        <button type="button"
-                data-tab="einstellungen">
-          Einstellungen
-        </button>
-
-        <button type="button"
-                data-tab="statistik">
-          Statistik
-        </button>
-
-      </nav>
+           aria-label="Administrator-Menü"><span class="group35">Überblick</span>
+<button type="button" data-tags="Dashboard Status Probleme Datenquellen Zeitlauf KV Fehler Budget Cloudflare" data-group="Überblick" data-tab="uebersicht"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Übersicht</button>
+<button type="button" data-tags="Besuche Besucher Archiv CSV Zeitraum Datum Länder Browser Analyse" data-group="Überblick" data-tab="statistik"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h17M9 15v-4m5 4V5m5 10V9"/></svg>Statistik</button>
+<button type="button" data-tags="Besuche Fusszeile Zähler Gesamtstand D1" data-group="Überblick" data-tab="zaehler"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a10 10 0 1 1 18 0M12 14l5-6M11 15h2"/></svg>Besucherzähler</button>
+<span class="group35">Inhalte</span>
+<button type="button" data-tags="Begrüssung Startseite Intro über mich" data-group="Inhalte" data-tab="texte"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4h14v3M12 4v16M8 20h8"/></svg>Texte</button>
+<button type="button" data-tags="Galerie Fotos GitHub Upload Kategorien" data-group="Inhalte" data-tab="bilder"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 6M8 8h.01"/></svg>Bilder</button>
+<button type="button" data-tags="Beiträge eigene Nachrichten Mitteilung schreiben" data-group="Inhalte" data-tab="news"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>News</button>
+<button type="button" data-tags="Quellen RSS Ereignisse international Bund Erdbeben extern" data-group="Inhalte" data-tab="extern"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a15 15 0 0 1 15 15M5 10a9 9 0 0 1 9 9M5 16a3 3 0 0 1 3 3H5z"/></svg>Meldungen</button>
+<button type="button" data-tags="Anzahl Gruppieren Sortieren Mehr anzeigen" data-group="Inhalte" data-tab="listen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Listen &amp; Filter</button>
+<span class="group35">Module</span>
+<button type="button" data-tags="Baustellen ASTRA Zug ÖV OJP Störungen SIRI GTFS Mobilität" data-group="Module" data-tab="verkehr"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V6q0-3 7-3t7 3v10H5zM5 10h14M8 16l-3 5m11-5 3 5M9 13h.1M15 13h.1"/></svg>Verkehr</button>
+<button type="button" data-tags="Orte Wetterwarnungen Prognose" data-group="Module" data-tab="wetter"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19a4 4 0 1 1 1-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1-1 7z"/></svg>Wetter</button>
+<button type="button" data-tags="Kurse Währungen Aktien Märkte Devisen Bitcoin" data-group="Module" data-tab="boerse"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-7 4 3 8-9M15 5h6v6"/></svg>Börse &amp; Krypto</button>
+<button type="button" data-tags="Animation Vögel See Sonne Fahne Jahreszeit Begrüssung" data-group="Module" data-tab="panorama"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l7-13 5 8 3-5 5 10zM16 4h.1"/></svg>Zürich-Panorama</button>
+<span class="group35">Verwaltung</span>
+<button type="button" data-tags="Rollen Konten Nutzer Rechte Login" data-group="Verwaltung" data-tab="benutzer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 1 1 16 0"/></svg>Benutzer</button>
+<button type="button" data-tags="Kontakt Titel Webseite" data-group="Verwaltung" data-tab="einstellungen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>Einstellungen</button>
+</nav>
 
       <div class="card">
 
@@ -1010,8 +1087,8 @@ button:disabled {
 
         <!-- TEXTE -->
 
-        <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4.2</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+        <p id="dirty30" hidden role="status"></p><div id="queue35" class="queue35"></div><section id="tab-uebersicht">
+  <div class="top30"><div><small>JDOTK.CH · BETRIEB</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1021,6 +1098,7 @@ button:disabled {
     <button data-go="bilder"><span>Fotos auf GitHub</span><b id="photos30">–</b><small id="open30">Zuordnung prüfen</small></button>
     <button data-go="wetter"><span>Wetterwarnungen</span><b id="warn30">–</b><small>Aktive und angekündigte</small></button>
   </div>
+  <div class="mode35"><strong id="counts35" role="status">Prüfung läuft …</strong><button type="button" id="all35" aria-pressed="true">Alle</button><button type="button" id="problems35" aria-pressed="false">Nur Warnungen</button></div>
   <h3>Datenquellen</h3>
   <div id="sources30" class="rows30"></div>
   <h3>Verkehr und Mobilität</h3>
@@ -1028,7 +1106,7 @@ button:disabled {
   <p class="muted" id="versions30"></p>
   <p class="muted">Alle Zeiten gelten für die Schweiz. Ein Strich bedeutet, dass der Wert noch fehlt. Die Statistik zählt Besuche im gewählten Zeitraum, keine eindeutigen Personen.</p>
 </section>
-<section id="tab-zaehler" hidden>
+<section id="tab-zaehler" hidden><span class="section35">Überblick</span>
   <h2>Besucherzähler</h2>
   <p>Ein dezenter Gesamtstand in der Fusszeile. Dieser Zähler ist unabhängig von der privaten Cloudflare-Statistik.</p>
   <form id="counterForm30"><fieldset id="counterFields30" disabled>
@@ -1047,7 +1125,7 @@ button:disabled {
   <p id="counterStatus30" role="status"></p>
   <details><summary>Wie wird gezählt?</summary><p>Beim Öffnen der Startseite zählt ein Besuch. Weitere Seitenaufrufe im selben Browser innerhalb von 30 Minuten nach dem letzten Aufruf zählen normalerweise nicht erneut. Ein Cookie mit festem Wert verhindert Mehrfachzählungen. Mehrere Geräte, blockierte Cookies und Bots können die Zahl beeinflussen.</p><p>Der Startwert wird zur D1-Summe addiert. Ausschalten pausiert den Zähler und behält die bisherigen Besuche. Der manuelle Modus zeigt nur den eingetragenen Wert. Die Statistik früherer Zeiträume wird nicht automatisch übernommen.</p></details>
 </section>
-<section id="tab-texte" hidden>
+<section id="tab-texte" hidden><span class="section35">Inhalte</span>
 
           <h2>Texte bearbeiten</h2>
 
@@ -1057,13 +1135,13 @@ button:disabled {
               Begrüssungstext
             </label>
 
-            <textarea id="welcome"></textarea>
+            <textarea id="welcome"></textarea><small class="mini35" id="welcomeLength35"></small>
 
             <label for="intro">
               Über diese Webseite
             </label>
 
-            <textarea id="intro"></textarea>
+            <textarea id="intro"></textarea><small class="mini35" id="introLength35"></small>
 
             <p>
               <button type="submit">
@@ -1077,7 +1155,7 @@ button:disabled {
 
         <!-- BILDER -->
 
-        <section id="tab-bilder" hidden>
+        <section id="tab-bilder" hidden><span class="section35">Inhalte</span>
 
           <h2>Bilder verwalten</h2>
 
@@ -1280,7 +1358,7 @@ button:disabled {
 
         <!-- NEWS -->
 
-        <section id="tab-news" hidden>
+        <section id="tab-news" hidden><span class="section35">Inhalte</span>
 
           <h2>News verwalten</h2>
 
@@ -1292,12 +1370,12 @@ button:disabled {
 
             <input id="newsTitle"
                    required
-                   maxlength="160">
+                   maxlength="160"><small class="mini35" id="newsTitleLength35"></small>
 
             <label for="newsBody">Mitteilung</label>
 
             <textarea id="newsBody"
-                      required></textarea>
+                      required></textarea><small class="mini35" id="newsBodyLength35"></small><details class="preview35" id="draft35"><summary>Textvorschau</summary><strong id="draftTitle35"></strong><p id="draftText35"></p></details>
 
             <div class="actions">
 
@@ -1317,10 +1395,10 @@ button:disabled {
 
           <h3>Gespeicherte News</h3>
 
-          <div id="newsItems"></div>
+          <label for="newsItemsQuery35">News durchsuchen</label><input type="search" autocomplete="off" id="newsItemsQuery35"><small id="newsItemsCount35" role="status" class="mini35"></small><div id="newsItems"></div>
           </section>
-        <section id="tab-extern" hidden><h2>Externe Meldungen</h2><div id="externalNews"></div></section>
-        <section id="tab-listen" hidden>
+        <section id="tab-extern" hidden><span class="section35">Inhalte</span><h2>Externe Meldungen</h2><div id="externalNews"></div></section>
+        <section id="tab-listen" hidden><span class="section35">Inhalte</span>
  <h2>Listen &amp; Filter</h2>
  <p>Welche Listen sollen beim Aufruf der Rubrik offen sein? Die Anzahl bestimmt, wie viele Einträge auf einmal erscheinen. Besucher können weitere anzeigen.</p>
  <form id="listsForm34"><fieldset id="fields34" disabled>
@@ -1334,11 +1412,11 @@ button:disabled {
  <div class="actions"><button type="submit">Listen speichern</button><button type="button" class="secondary" id="undo34">Eingabe verwerfen</button></div>
  </fieldset></form><p role="status" id="status34"></p>
 </section>
-<section id="tab-verkehr" hidden><h2>Verkehr und Mobilität</h2><div id="mobilityAdmin411"></div>
+<section id="tab-verkehr" hidden><span class="section35">Module</span><h2>Verkehr und Mobilität</h2><div id="mobilityAdmin411"></div>
 
         </section>
 
-        <section id="tab-panorama" hidden>
+        <section id="tab-panorama" hidden><span class="section35">Module</span>
 <h2>Zürich-Panorama</h2>
 <p>Diese Einstellungen gelten für die Illustration auf der Startseite. Die Wetterdaten und die Uhrzeit bleiben aktuell, auch wenn du eine feste Jahreszeit oder ein anderes Tageslicht wählst.</p>
 <form id="paForm"><fieldset id="paBox" disabled><h3>Begrüssung</h3><div class="paGrid">
@@ -1383,7 +1461,7 @@ button:disabled {
 <label>Ausschlag auf dem Handy<output id="val_mobileWave" for="pa_mobileWave"></output><input type="range" step="5" min="0" max="180" id="pa_mobileWave" name="mobileWave"></label>
 </div><div id="paActions"><button type="submit">Panorama speichern</button><button type="button" id="paDefault">Standardwerte einsetzen</button></div></fieldset></form>
 <p role="status" id="paStatus"></p></section>
-<section id="tab-boerse" hidden>
+<section id="tab-boerse" hidden><span class="section35">Module</span>
           <h2>Börse &amp; Krypto</h2>
           <p>Die Einstellungen sind öffentlich. TradingView wird erst auf Wunsch des Besuchers geladen. Das Intervall gilt für den Worker, die EZB veröffentlicht Tageskurse.</p>
           <form id="mkForm"><fieldset id="mkBox" disabled>
@@ -1394,7 +1472,7 @@ button:disabled {
             <button type="submit">Börseneinstellungen speichern</button>
           </fieldset></form><p role="status" id="mkStatus"></p>
         </section>
-        <section id="tab-wetter" hidden>
+        <section id="tab-wetter" hidden><span class="section35">Module</span>
           <h2>Wetter Schweiz</h2>
           <p>Die Besucher wählen ihren Ort direkt im Browser. Die kostenlose Open-Meteo-API ist nur für nicht kommerzielle Nutzung vorgesehen.</p>
           <p>Die bisherige Quelle «Open-Meteo» im Tab News liefert nur Zürich. Lass sie ausgeschaltet, um doppelte Wetteranzeigen zu vermeiden.</p>
@@ -1422,7 +1500,7 @@ button:disabled {
 
         <!-- BENUTZER -->
 
-        <section id="tab-benutzer" hidden>
+        <section id="tab-benutzer" hidden><span class="section35">Verwaltung</span>
 
           <h2>Benutzerrollen</h2>
 
@@ -1437,13 +1515,13 @@ button:disabled {
             Benutzer neu laden
           </button>
 
-          <div id="users"></div>
+          <label for="usersQuery35">Nach Benutzer-ID oder Rolle suchen</label><input type="search" autocomplete="off" id="usersQuery35"><small id="usersCount35" role="status" class="mini35"></small><div id="users"></div>
 
         </section>
 
         <!-- EINSTELLUNGEN -->
 
-        <section id="tab-einstellungen" hidden>
+        <section id="tab-einstellungen" hidden><span class="section35">Verwaltung</span>
 
           <h2>Einstellungen</h2>
 
@@ -1454,13 +1532,13 @@ button:disabled {
             </label>
 
             <input id="siteTitle"
-                   maxlength="120">
+                   maxlength="120"><small class="mini35" id="siteTitleLength35"></small>
 
             <label for="contact">
               Kontaktinformationen
             </label>
 
-            <textarea id="contact"></textarea>
+            <textarea id="contact"></textarea><small class="mini35" id="contactLength35"></small>
 
             <p>
               <button type="submit">
@@ -1474,7 +1552,7 @@ button:disabled {
 
         <!-- BESUCHERSTATISTIK VERSION 2.3 -->
 
-        <section id="tab-statistik" hidden>
+        <section id="tab-statistik" hidden><span class="section35">Überblick</span>
 
           <h2>Besucherstatistik</h2>
 
@@ -1817,7 +1895,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.4.2 · Statistik-Worker 2.3
+            · Administration Version 3.5.0 · Statistik-Worker 2.3
 
           </p>
 
@@ -3516,11 +3594,117 @@ let clearExternal,clearMobility;
 const pending30=new Set();
 let generation30=0;
 const tabs30=[...document.querySelectorAll("[data-tab]")];
+// Keine Formulardaten im Browser speichern. Nur die gewählte Anzeigedichte bleibt lokal erhalten.
+const names35=new Map(tabs30.map(t=>[t.dataset.tab,t.textContent.trim()]));
+const norm35=s=>String(s||"").toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let problems35=false;
+function pending35(){
+  const box=$("queue35");box.replaceChildren();
+  for(const key of pending30){
+    const btn=node("button",names35.get(key)+" öffnen");
+    btn.type="button";btn.onclick=()=>go30(key);box.append(btn);
+  }
+  for(const option of Array.from($("nav30").options||[]))option.textContent=names35.get(option.value)+(pending30.has(option.value)?" •":"");
+}
+function issues35(){
+  let total=0,n=0;
+  for(const root of [$("sources30"),$("roads30")]){
+    let visible=0;
+    for(const line of root.querySelectorAll?.(".line30")||[]){
+      total++;
+      const problem=!!line.querySelector(".bad30");
+      if(problem)n++;
+      line.hidden=problems35&&!problem;
+      if(!line.hidden)visible++;
+    }
+    if(root.previousElementSibling)root.previousElementSibling.hidden=problems35&&!visible;
+    for(const link of root.querySelectorAll?.("a")||[])link.hidden=problems35&&!!link.previousElementSibling?.hidden;
+    for(const detail of root.querySelectorAll?.(".kv181")||[])detail.hidden=problems35&&!!detail.previousElementSibling?.hidden;
+  }
+  $("counts35").textContent=total?n?n+" von "+total+" Einträgen prüfen":"Keine Warnungen in "+total+" Einträgen":"Prüfung läuft …";
+  $("problems35").setAttribute("aria-pressed",String(problems35));
+  $("all35").setAttribute("aria-pressed",String(!problems35));
+}
+$("problems35").onclick=()=>{problems35=true;issues35()};
+$("all35").onclick=()=>{problems35=false;issues35()};
+function density35(compact){
+  document.documentElement?.setAttribute("data-density",compact?"compact":"normal");
+  $("density35").setAttribute("aria-pressed",String(compact));
+  $("density35").textContent=compact?"Kompakt ✓":"Kompakt";
+}
+try{density35(localStorage.getItem("jdotk.admin.compact")==="1")}catch{density35(false)}
+$("density35").onclick=()=>{
+  const compact=document.documentElement.dataset.density!=="compact";
+  density35(compact);
+  try{localStorage.setItem("jdotk.admin.compact",compact?"1":"0")}catch{}
+};
+function list35(){
+  const q=norm35($("query35").value).trim().split(/\s+/),root=$("hits35");
+  root.replaceChildren();
+  for(const b of tabs30){
+    const k=b.dataset.tab,title=names35.get(k),tag=b.dataset.tags||"";
+    if(!q.every(s=>norm35(title+" "+tag+" "+k).includes(s)))continue;
+    const item=node("button",title);
+    item.type="button";item.append(node("small",pending30.has(k)?"Nicht gespeichert":b.dataset.group));
+    item.onclick=()=>{$("jumpDialog35").close();go30(k)};
+    root.append(item);
+  }
+  if(!root.childElementCount)root.append(node("p","Kein Bereich gefunden. Versuche es mit «Fotos» oder «Besuche»."));
+}
+$("jump35").onclick=()=>{
+  if(!isAdmin)return;
+  $("query35").value="";list35();$("jumpDialog35").showModal();$("query35").focus()
+};
+$("close35").onclick=()=>$("jumpDialog35").close();
+$("query35").oninput=list35;
+$("jumpDialog35").onkeydown=e=>{
+  const buttons=Array.from($("hits35").querySelectorAll("button")),i=buttons.indexOf(e.target);
+  if(e.key==="Enter"&&e.target===$("query35")){e.preventDefault();buttons[0]?.click()}
+  if(["ArrowDown","ArrowUp"].includes(e.key)){
+    e.preventDefault();(buttons[i+(e.key==="ArrowDown"?1:-1)]||$("query35")).focus()
+  }
+};
+document.addEventListener("keydown",e=>{
+  if(isAdmin&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
+    e.preventDefault();if(!$("jumpDialog35").open)$("jump35").click();
+  }
+});
+$("goTop35").onclick=()=>{window.scrollTo(0,0);$("jump35").focus({preventScroll:true})};
+window.addEventListener("scroll",()=>{$("goTop35").hidden=window.scrollY<520},{passive:true});
+function filter35(id){
+  const q=norm35($(id+"Query35").value).trim(),items=Array.from($(id).children).filter(x=>x.classList.contains("item"));
+  let count=0;
+  for(const item of items){
+    item.hidden=!norm35(item.textContent).includes(q);
+    if(!item.hidden)count++;
+  }
+  $(id+"Count35").textContent=count+" von "+items.length+(q&&!count?" · Keine Treffer":"");
+}
+for(const id of ["newsItems","users"])$(id+"Query35").oninput=()=>filter35(id);
+function preview35(){
+  $("draftTitle35").textContent=$("newsTitle").value.trim()||"Titel";
+  $("draftText35").textContent=$("newsBody").value.trim()||"Noch keine Mitteilung";
+  for(const id of ["newsTitle","newsBody","intro","welcome","siteTitle","contact"]){
+    const input=$(id);
+    $(id+"Length35").textContent=input.value.length+(input.maxLength>0?" / "+input.maxLength:"")+" Zeichen";
+  }
+}
+for(const id of ["newsForm","textForm","settingsForm"])$(id).addEventListener("input",preview35);
+$("newsForm").addEventListener("reset",()=>queueMicrotask(preview35));
+function clear35(){
+  if($("jumpDialog35").open)$("jumpDialog35").close();
+  for(const id of ["newsItems","users","hits35","queue35"])$(id).replaceChildren();
+  for(const id of ["newsItemsQuery35","usersQuery35","query35","newsTitle","newsId","newsBody","welcome","intro","siteTitle","contact"])$(id).value="";
+  $("draft35").open=false;preview35();$("newsItemsCount35").textContent="";$("usersCount35").textContent="";
+  problems35=false;
+}
+
 function changed30(key,on=true){
   if(on)pending30.add(key);else pending30.delete(key);
   tabs30.find(t=>t.dataset.tab===key)?.toggleAttribute("data-changed",on);
+  pending35();
   $("dirty30").hidden=!pending30.size;
-  $("dirty30").textContent="Noch nicht gespeichert · "+tabs30.filter(t=>pending30.has(t.dataset.tab)).map(t=>t.textContent.trim()).join(", ");
+  $("dirty30").textContent=pending30.size===1?"Ungespeicherte Änderungen in einem Bereich":pending30.size+" Bereiche mit ungespeicherten Änderungen";
 }
 function discard30(key){return !pending30.has(key)||confirm("Ungespeicherte Änderungen verwerfen?")}
 function health33(d){
@@ -3853,6 +4037,7 @@ const listsAdmin34=(()=>{
 })();
 
 function reset30(){
+  clear35();
   listsAdmin34.reset();
   archive32.reset();
   summary31=null;lastQuery31="";$("dashboard31").checked=false;
@@ -3965,19 +4150,19 @@ async function dashboard30(){
   requireAdmin();
   const gen=++generation30,user=auth.currentUser;
   const live=()=>gen===generation30&&isAdmin&&auth.currentUser?.uid===user.uid;
-  $("check30").disabled=true;$("clock30").textContent="Daten werden geprüft …";
+  $("counts35").textContent="Prüfung läuft …";$("check30").disabled=true;$("clock30").textContent="Daten werden geprüft …";
   const jobs=[];
   function task(get,draw){
     jobs.push(Promise.resolve().then(get).catch(()=>null).then(value=>{if(live())draw(value)}));
   }
-  const sources=$("sources30");sources.replaceChildren();
+  const sources=$("sources30");sources.replaceChildren();$("roads30").replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
   const guard=slot(),runs181=slot();
   task(()=>json30("/api/news?kv=status"),d=>{
     const title="KV-Schreibzugriffe · jdotk-news";
     if(!Number.isInteger(d?.attempts)||!d.budget){
       const hints={D1_FEHLT:"D1-Bindung JDOTK_VISITS prüfen.",WARTE_AUF_CRON:"Ersten Zeitlauf abwarten.",D1_FEHLER:"D1 und Worker-Protokoll prüfen."};
-      row30(guard,title,"Prüfen",hints[d?.state]||"News-Worker 1.8.1 und Statusabfrage prüfen.","bad30");
+      row30(guard,title,"Prüfen",hints[d?.state]||"News-Worker 1.9.0 und Statusabfrage prüfen.","bad30");
       return;
     }
     const pct=Math.round(1000*d.attempts/d.budget)/10,paused=d.state!=="OK";
@@ -3994,7 +4179,7 @@ async function dashboard30(){
     };
     panel.append(meter(d.attempts,"Heutige KV-Schreibversuche"));
     if(!Array.isArray(d.history)||!d.monitor){
-      panel.append(node("small",d.detailError?"Verlauf konnte nicht geladen werden.":"Zeitlaufdetails ab News-Worker 1.8.1 verfügbar."));
+      panel.append(node("small",d.detailError?"Verlauf konnte nicht geladen werden.":"Zeitlaufdetails ab News-Worker 1.9.0 verfügbar."));
       return;
     }
     const fold=node("details");fold.append(node("summary","Letzte 7 Tage · UTC"));
@@ -4019,12 +4204,15 @@ async function dashboard30(){
       const text={OK:"Erfolgreich",INTERVALL:"Intervall aktiv",START:age>180000?"Abschluss fehlt":"Läuft",LESEN:"Lesefehler",SPEICHERN:"Schreibfehler",ABRUF:"Abruffehler",FEHLER:"Fehler"};
       const ok=["OK","INTERVALL"].includes(x.state),late=age>32*60000;
       const notes=[(x.checked?"Geprüft ":"Versuch ")+time30(x.checked||x.attempt)];
-      if(x.stored)notes.push("Gespeichert "+time30(x.stored),num30(x.count)+" Einträge",x.stored===x.checked?"Liste gespeichert":"Liste unverändert");
+      if(x.code)notes.push(({TIMEOUT:"Zeitüberschreitung",NETZ:"Verbindung fehlgeschlagen",FORMAT:"Datenformat prüfen"})[x.code]||x.code);
+      if(!x.stored&&!ok&&key!=="news")notes.push("Noch kein gültiger Ersatzstand verfügbar");
+      if(x.stored&&!ok)notes.push(Date.now()-x.stored<86400000?"Letzter Stand "+time30(x.stored)+" · "+num30(x.count)+" Einträge":"Letzter Stand abgelaufen");
+      if(x.stored&&ok)notes.push("Gespeichert "+time30(x.stored),num30(x.count)+" Einträge",x.stored===x.checked?"Liste gespeichert":"Liste unverändert");
       row30(runs181,title,ok&&late?"Überfällig":text[x.state]||"Prüfen",notes.join(" · "),ok&&!late?"ok30":x.state==="START"&&age<=180000?"":"bad30");
     }
   });
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.4.2"];
+  const versions=["Admin 3.5.0"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -4047,7 +4235,7 @@ async function dashboard30(){
   },v=>versions.push("Startseite "+(v||"–")));
   task(()=>json30("/api/news?verkehr=mobil"),d=>{roads30($("roads30"),d);versions.push("News-Worker "+(d?.version||"–"))});
   task(()=>json30("/api/news"),d=>{
-    if(!Array.isArray(d?.items)){row30(news,"Externe Meldungen","Nicht verfügbar","Aktivierung und Abruf prüfen.");return}
+    if(!Array.isArray(d?.items)){row30(news,"Externe Meldungen","Nicht verfügbar","Aktivierung und Abruf prüfen.","bad30");return}
     const names={USGS:"Erdbeben",Bund:"Bund",BACS:"Cybersicherheit",ETH:"ETH Zürich",ASTRA:"ASTRA-Blog",Wetter:"Open-Meteo"};
     for(const k of String(d.key||"").split(",").filter(Boolean)){
       const at=d.status?.[k],fail=d.errors?.filter(e=>e.name===k&&e.time>=(at||0)).sort((a,b)=>b.time-a.time)[0];
@@ -4097,6 +4285,7 @@ async function dashboard30(){
   task(()=>counterSummary30(),v=>{$("total30").textContent=num30(v?.total);$("totalHint30").textContent=v?.hint||"Zähler prüfen"});
   await Promise.allSettled(jobs);
   if(!live())return;
+  issues35();
   $("versions30").textContent=versions.join(" · ");
   $("clock30").textContent="Geprüft am "+time30(Date.now())+" · Schweizer Zeit";
   $("check30").disabled=false;
@@ -4172,7 +4361,7 @@ $("counterForm30").onsubmit=async e=>{
     if(seq!==counterSeq30||!isAdmin)return;
     changed30("zaehler",false);await loadCounter30();
     if(seq+1===counterSeq30&&!msg.textContent)msg.textContent="Zähler gespeichert.";
-  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.8.1 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
+  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.9.0 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
 };
 
 
@@ -4188,6 +4377,7 @@ let photoLimit = 30;
 
 function report(message, error = false) {
 
+  $("status").toggleAttribute("data-quiet",message==="Administratorzugriff bestätigt."||message==="Bereit.");
   $("status").textContent = message;
 
   $("status").style.color =
@@ -4815,6 +5005,7 @@ async function loadNews() {
 
   );
 
+  if(!isAdmin)return;
   $("newsItems").replaceChildren();
 
   const docs =
@@ -4879,7 +5070,7 @@ async function loadNews() {
         $("newsBody").value =
           text(data.body);
 
-        $("newsTitle").focus();
+        preview35();$("draft35").open=true;$("newsTitle").focus();
 
       }
     );
@@ -4940,6 +5131,7 @@ async function loadNews() {
 
     );
   }
+  filter35("newsItems");
 }
 
 /* BENUTZER LADEN */
@@ -4954,6 +5146,7 @@ async function loadUsers() {
 
   );
 
+  if(!isAdmin)return;
   $("users").replaceChildren();
 
   snapshot.forEach(document => {
@@ -4980,6 +5173,7 @@ async function loadUsers() {
     $("users").append(article);
 
   });
+  filter35("users");
 }
 
 /* BEDIENELEMENTE */
@@ -5258,7 +5452,7 @@ try {
 
         $("gateStatus").textContent =
 
-          "Nicht angemeldet. Bitte zuerst login.html öffnen und anmelden.";
+          "Bitte melde dich mit deinem Administratorkonto an.";
 
         return;
       }
@@ -5312,7 +5506,7 @@ try {
 
         $("userName").textContent =
 
-          "Angemeldet: " +
+          "Angemeldet · " +
 
           (
             user.email ||
@@ -5422,6 +5616,9 @@ try {
             button.dataset.tab;
 
           select30(tab);
+          window.scrollTo(0,0);
+          const heading=$("tab-"+tab).querySelector("h2");
+          if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
           if(tab==="uebersicht")await dashboard30();
           if(tab==="listen"&&!pending30.has(tab))await listsAdmin34.load();
           if(tab==="zaehler"&&!pending30.has(tab))await loadCounter30();
@@ -5439,7 +5636,7 @@ try {
 
             if (tab === "texte"&&!pending30.has(tab)) {
 
-              await loadTexts();
+              await loadTexts();preview35();
             }
 
             if (tab === "news") {
@@ -5454,7 +5651,7 @@ try {
 
             if (tab === "einstellungen"&&!pending30.has(tab)) {
 
-              await loadSettings();
+              await loadSettings();preview35();
             }
 
             if (tab === "statistik") {
