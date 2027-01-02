@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.4.1">
+<html lang="de-CH" data-version="3.4.2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.4.1 – jdotk.ch</title>
+<title>Administration 3.4.2 – jdotk.ch</title>
 
 <style>
 :root {
@@ -905,6 +905,15 @@ button:disabled {
 #fields34 summary{font-weight:bold;cursor:pointer;margin:20px 0}
 #areas34{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:8px}
 @media(max-width:760px){#fields34 .r34{grid-template-columns:1fr 1.5fr}#fields34 .r34 strong{grid-column:1/-1}#fields34 .r34 input[type=number]{min-width:0;width:100%;max-width:85px}}
+
+.kv181{padding:0 15px 15px;border-bottom:1px solid var(--border)}
+.kv181 summary{cursor:pointer;font-weight:650;padding:10px 0}
+.kv181 progress{display:block;width:100%;height:12px;accent-color:#2563eb}
+.kv181 .high181{accent-color:#c2410c}
+.kv181 .day181{display:grid;grid-template-columns:minmax(80px,auto) minmax(30px,1fr) 42px;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;padding:5px 0}
+.day181 strong{text-align:right}
+.day181 small{grid-column:1/-1;color:var(--red)}
+.kv181 small{display:block;line-height:1.5}
 </style>
 </head>
 
@@ -912,7 +921,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.4.1</h1>
+    <h1>Administration 3.4.2</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -1002,7 +1011,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4.2</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1808,7 +1817,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.4.1 · Statistik-Worker 2.3
+            · Administration Version 3.4.2 · Statistik-Worker 2.3
 
           </p>
 
@@ -3963,23 +3972,59 @@ async function dashboard30(){
   }
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
-  const guard=slot();
+  const guard=slot(),runs181=slot();
   task(()=>json30("/api/news?kv=status"),d=>{
     const title="KV-Schreibzugriffe · jdotk-news";
     if(!Number.isInteger(d?.attempts)||!d.budget){
       const hints={D1_FEHLT:"D1-Bindung JDOTK_VISITS prüfen.",WARTE_AUF_CRON:"Ersten Zeitlauf abwarten.",D1_FEHLER:"D1 und Worker-Protokoll prüfen."};
-      row30(guard,title,"Prüfen",hints[d?.state]||"News-Worker 1.8.0 und Statusabfrage prüfen.","bad30");
+      row30(guard,title,"Prüfen",hints[d?.state]||"News-Worker 1.8.1 und Statusabfrage prüfen.","bad30");
       return;
     }
-    const pct=Math.floor(100*d.attempts/d.budget),paused=d.state!=="OK";
-    const label=d.state==="KV_429"?"KV 429 · Pause":paused?"Tagesbudget erreicht":pct>=80?"Ab 80 %":pct>=50?"Ab 50 %":"Im Budget";
+    const pct=Math.round(1000*d.attempts/d.budget)/10,paused=d.state!=="OK";
+    const label=d.state==="KV_429"?"KV 429 · Pause":paused?"Tagesbudget erreicht":d.errors?"Schreibfehler":pct>=80?"Ab 80 %":pct>=50?"Ab 50 %":"Im Budget";
     const detail=[num30(d.attempts)+" von "+num30(d.budget)+" reserviert ("+pct+" %)","Fehler "+num30(d.errors),"Neustart "+time30(d.reset),
       "Seit Aktivierung, jeweils ab 00:00 UTC. Das Cloudflare-Kontolimit von 1’000 pro Tag umfasst auch andere Worker. Kontostand im Cloudflare-Dashboard prüfen."];
     if(paused)detail.push("News und Verkehr pausieren bis zum Neustart. Gespeicherte Daten können ablaufen.");
     row30(guard,title,label,detail.join(" · "),paused||pct>=80||d.errors?"bad30":pct>=50?"":"ok30");
+    const panel=node("div");panel.className="kv181";guard.append(panel);
+    const meter=(n,name)=>{
+      const p=node("progress");p.max=d.budget;p.value=n;p.setAttribute("aria-label",name);
+      if(n>=d.budget*.8)p.className="high181";
+      return p;
+    };
+    panel.append(meter(d.attempts,"Heutige KV-Schreibversuche"));
+    if(!Array.isArray(d.history)||!d.monitor){
+      panel.append(node("small",d.detailError?"Verlauf konnte nicht geladen werden.":"Zeitlaufdetails ab News-Worker 1.8.1 verfügbar."));
+      return;
+    }
+    const fold=node("details");fold.append(node("summary","Letzte 7 Tage · UTC"));
+    panel.append(fold);
+    for(let i=0;i<7;i++){
+      const date=new Date(d.reset-(i+1)*86400000),iso=date.toISOString().slice(0,10);
+      const item=d.history.find(x=>x.d===iso);
+      const name=i===0?"Heute":date.toLocaleDateString("de-CH",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"2-digit"});
+      const line=node("div");line.className="day181";
+      line.append(node("span",name),item?meter(item.n,name):node("span"),node("strong",item?num30(item.n):"–"));
+      if(item?.errors||item?.pause)line.append(node("small",num30(item.errors)+" Fehler"+(item.pause?" · KV-Sperre":"")));
+      fold.append(line);
+    }
+    fold.append(node("small","Ein Strich steht für fehlende Messwerte. Heute und der erste Messtag können unvollständig sein."));
+    const disabled=d.monitor.news?.state==="AUS";
+    for(const [key,title] of [["news","News-Zeitlauf"],["zh","Baustellen · Stadt Zürich"],["ge","Baustellen · Genf"]]){
+      const x=d.monitor[key];
+      if(paused||disabled){row30(runs181,title,paused?"Pausiert":"Aus",paused?"KV-Budget oder Sperre prüfen.":"Externe Meldungen deaktiviert.");continue}
+      if(key!=="news"&&d.monitor.news?.roads===false){row30(runs181,title,"Aus","Rubrik Verkehr deaktiviert.");continue}
+      if(!x){row30(runs181,title,"Keine Messung","Ersten regulären Lauf abwarten oder Rubrik Verkehr prüfen.");continue}
+      const age=Date.now()-(x.checked||x.attempt);
+      const text={OK:"Erfolgreich",INTERVALL:"Intervall aktiv",START:age>180000?"Abschluss fehlt":"Läuft",LESEN:"Lesefehler",SPEICHERN:"Schreibfehler",ABRUF:"Abruffehler",FEHLER:"Fehler"};
+      const ok=["OK","INTERVALL"].includes(x.state),late=age>32*60000;
+      const notes=[(x.checked?"Geprüft ":"Versuch ")+time30(x.checked||x.attempt)];
+      if(x.stored)notes.push("Gespeichert "+time30(x.stored),num30(x.count)+" Einträge",x.stored===x.checked?"Liste gespeichert":"Liste unverändert");
+      row30(runs181,title,ok&&late?"Überfällig":text[x.state]||"Prüfen",notes.join(" · "),ok&&!late?"ok30":x.state==="START"&&age<=180000?"":"bad30");
+    }
   });
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.4.1"];
+  const versions=["Admin 3.4.2"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -4127,7 +4172,7 @@ $("counterForm30").onsubmit=async e=>{
     if(seq!==counterSeq30||!isAdmin)return;
     changed30("zaehler",false);await loadCounter30();
     if(seq+1===counterSeq30&&!msg.textContent)msg.textContent="Zähler gespeichert.";
-  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.8.0 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
+  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.8.1 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
 };
 
 
