@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.5.0">
+<html lang="de-CH" data-version="3.5.1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.5.0 – jdotk.ch</title>
+<title>Administration 3.5.1 – jdotk.ch</title>
 
 <style>
 :root {
@@ -1020,7 +1020,7 @@ main{padding-inline:10px}.layout>.card{padding:14px}.tiles30{gap:8px;grid-templa
 
 <header>
   <div class="top">
-    <h1>Administration <small>3.5.0</small></h1>
+    <h1>Administration <small>3.5.1</small></h1>
     <a href="/" target="_blank" rel="noopener">Zur Startseite ↗</a>
   </div>
 </header>
@@ -1895,7 +1895,7 @@ main{padding-inline:10px}.layout>.card{padding:14px}.tiles30{gap:8px;grid-templa
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.5.0 · Statistik-Worker 2.3
+            · Administration Version 3.5.1 · Statistik-Worker 2.3
 
           </p>
 
@@ -4052,7 +4052,12 @@ function reset30(){
   for(const id of ["roads30","sources30","clock30","versions30","totalHint30","open30"])$(id).replaceChildren();
   for(const id of ["day30","week30","total30","posts30","photos30","warn30"])$(id).textContent="–";
 }
+// Statusmeldungen gehören zum Aufruf, der sie ausgelöst hat.
+let statusView351=0, statusJob351=0;
 function select30(key){
+  statusView351++;
+  $("status").textContent="";
+  $("status").toggleAttribute("data-quiet",true);
   $("nav30").value=key;
   for(const b of tabs30){
     const active=b.dataset.tab===key;
@@ -4212,7 +4217,7 @@ async function dashboard30(){
     }
   });
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.5.0"];
+  const versions=["Admin 3.5.1"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -4400,6 +4405,8 @@ function requireAdmin() {
 }
 
 async function run(action, success) {
+  const view=statusView351, job=++statusJob351;
+  const current=()=>view===statusView351 && job===statusJob351 && isAdmin;
 
   try {
 
@@ -4413,14 +4420,16 @@ async function run(action, success) {
 
       if(success==="Texte gespeichert.")changed30("texte",false);
       if(success==="Einstellungen gespeichert.")changed30("einstellungen",false);
-      report(success);
+      if(current())report(success);
+    }else if(current()){
+      report("Bereit.");
     }
 
   } catch (error) {
 
     console.error(error);
 
-    report(
+    if(current())report(
       "Fehler: " + error.message,
       true
     );
@@ -5532,7 +5541,7 @@ try {
 
         } catch (error) {
 
-          report(
+          if(!$("tab-uebersicht").hidden && isAdmin)report(
 
             "Daten konnten nicht geladen werden: " +
 
@@ -5616,6 +5625,7 @@ try {
             button.dataset.tab;
 
           select30(tab);
+          const view351=statusView351;
           window.scrollTo(0,0);
           const heading=$("tab-"+tab).querySelector("h2");
           if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
@@ -5661,7 +5671,7 @@ try {
 
           } catch (error) {
 
-            report(
+            if(view351===statusView351 && isAdmin)report(
 
               "Laden fehlgeschlagen: " +
 
