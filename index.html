@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.13.1">
+<html lang="de-CH" data-version="4.14.0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -567,6 +567,24 @@ nav .login:hover{background:#26556e}
 #start .tram{animation-duration:var(--tramzeit,32s)}
 #start h1,#start .tagline{overflow-wrap:anywhere}
 #start .panoramaAus{display:none!important}
+.jl34{min-width:0;margin:16px 0;overflow-wrap:anywhere;border:1px solid #cedde9;background:#f7fafd;border-radius:15px;padding:0 16px;color:#18364e}
+.jl34>summary,.chWarn .jl34>summary{cursor:pointer;font-size:1rem;font-weight:750;line-height:1.45;padding:15px 0;color:#163d64}
+.jl34[open]>summary{border-bottom:1px solid #dbe4ec;margin-bottom:12px}
+.jl34 .jbar34,.jl34 .jfoot34{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:12px 0}
+.jl34 .jbar34 label,#wetter .jl34 .jbar34 label{display:grid;gap:5px;flex:1 1 165px;min-width:0;margin:0;color:#304c69;font-size:.86rem;font-weight:650}
+.jl34 .jbar34 :is(input,select){box-sizing:border-box;min-width:0;width:100%;border:1px solid #b6c8db;background:white;color:#16334e;border-radius:10px;font:inherit;font-size:16px;padding:9px;min-height:44px;margin:0}
+.jl34 :is(.jbar34,.jfoot34) button{font:inherit;font-weight:650;font-size:.9rem;cursor:pointer;background:white;color:#1b508e;min-height:44px;padding:9px 14px;border:1px solid #b4cbe4;border-radius:10px}
+.jl34 .jfoot34 button:first-child{background:#184f90;color:white;border-color:#184f90}
+.jl34 .jfoot34 button:last-child{margin-left:auto}
+.jl34 .jsub34,.chWarn .jl34 .jsub34{font-size:.89rem;line-height:1.45;margin:10px 0;color:#485f74}
+.jl34 [hidden]{display:none!important}
+.jl34 .jlTarget34{min-width:0}
+.jl34:focus-within{border-color:#87aacd}
+.jl34 :focus-visible{outline:3px solid #2e69b6;outline-offset:2px}
+.jl34 .cluster34{padding:9px 0;border-top:1px solid #c9d7e5}
+.cluster34>summary{line-height:1.5;color:#183f63;cursor:pointer}
+@media(max-width:540px){.jl34{padding:0 10px}.jl34 .jbar34 label{flex-basis:100%}.jl34 .jfoot34 button{flex:1 1 auto}.jl34>summary{font-size:.95rem}}
+
 </style>
 </head>
 
@@ -1105,13 +1123,6 @@ function readPanorama(data){
 
       <div class="gallery" id="gallery"></div>
 
-      <button
-        id="more"
-        class="more"
-        type="button"
-        hidden>
-        Weitere Bilder anzeigen
-      </button>
     </section>
 
     <section class="panel" id="kontakt">
@@ -1248,7 +1259,126 @@ function readPanorama(data){
     });
   })();
   </script>
-  <script type="module">
+  <script>
+window.JLists=(()=>{
+ const names={"warnings": "Wetterwarnungen", "own": "Eigene News", "all": "Alle Meldungen", "Schweiz": "Schweiz · Meldungen", "International": "International · Meldungen", "Wirtschaft": "Wirtschaft · Meldungen", "Technologie": "Technologie · Meldungen", "Wissenschaft": "Wissenschaft · Meldungen", "Wetter": "Wetter · Meldungen", "Verkehr": "Verkehr · Meldungen", "Cybersicherheit": "Cybersicherheit · Meldungen", "astra": "Strassenverkehr", "works": "Baustellen · ASTRA", "projects": "Kantonale Bauprojekte", "unplanned": "ÖV-Störungen", "planned": "Geplante Unterbrüche", "ojp": "Fahrplan · Ergebnisse", "hours": "Stundenprognose", "days": "Tagesprognose", "indices": "Indizes", "stocks": "Aktien", "crypto": "Krypto", "metals": "Edelmetalle", "fx": "Devisen", "gallery": "Bildergalerie"},cantons={"AG": "Aargau", "AR": "Appenzell Ausserrhoden", "AI": "Appenzell Innerrhoden", "BL": "Basel-Landschaft", "BS": "Basel-Stadt", "BE": "Bern", "FR": "Freiburg", "GE": "Genf", "GL": "Glarus", "GR": "Graubünden", "JU": "Jura", "LU": "Luzern", "NE": "Neuenburg", "NW": "Nidwalden", "OW": "Obwalden", "SH": "Schaffhausen", "SZ": "Schwyz", "SO": "Solothurn", "SG": "St. Gallen", "TG": "Thurgau", "TI": "Tessin", "UR": "Uri", "VD": "Waadt", "VS": "Wallis", "ZG": "Zug", "ZH": "Zürich"},states=new Map(),mounted=new WeakMap();
+ let prefs={};
+ const places={"AG": ["Aarau"], "UR": ["Altdorf"], "AI": ["Appenzell"], "BS": ["Basel"], "TI": ["Bellinzona", "Locarno", "Lugano"], "BE": ["Bern", "Biel", "Bienne", "Köniz", "Thun"], "GR": ["Chur", "Davos"], "JU": ["Delémont"], "ZH": ["Dübendorf", "Uster", "Winterthur", "Zürich"], "TG": ["Frauenfeld", "Kreuzlingen"], "FR": ["Freiburg", "Fribourg"], "GE": ["Genf", "Genève"], "GL": ["Glarus"], "AR": ["Herisau"], "NE": ["La Chaux-de-Fonds", "Neuenburg", "Neuchâtel"], "VD": ["Lausanne", "Montreux", "Yverdon-les-Bains"], "BL": ["Liestal"], "LU": ["Luzern"], "SO": ["Olten", "Solothurn"], "SG": ["Rapperswil-Jona", "St. Gallen"], "OW": ["Sarnen"], "SH": ["Schaffhausen"], "SZ": ["Schwyz"], "VS": ["Sitten", "Sion"], "NW": ["Stans"], "ZG": ["Zug"]};
+ let matchers=[];
+ function configure(){
+   matchers=Object.entries(cantons).map(([key,label])=>{
+     const terms=[label,...(places[key]||[]),...(typeof prefs.areas?.[key]==="string"?prefs.areas[key].split(","):[])].map(norm).filter(Boolean);
+     return [key,terms,new RegExp("\\b"+key+"\\b")]
+   });
+ }
+ const norm=x=>String(x??"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ configure();
+ const state=id=>{if(!states.has(id))states.set(id,{pages:1,q:"",filters:{}});return states.get(id)};
+ const size=(id,def=6)=>{const n=prefs[id]?.size;return Number.isInteger(n)&&n>0&&n<=48?n:def};
+ const opened=id=>state(id).open??(prefs[id]?.open===true);
+ function el(parent,tag,text){
+   const e=document.createElement(tag);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e
+ }
+ function button(parent,label,fn){const b=el(parent,"button",label);b.type="button";b.onclick=fn;return b}
+ function clear(host){
+   const old=mounted.get(host);
+   if(old){old.box.before(host);old.box.remove();mounted.delete(host)}
+   host.replaceChildren()
+ }
+ function mount(host,id,data,draw,opts={}){
+   const st=state(id),title=opts.title||names[id]||id;
+   clear(host);
+   if(!data.length){if(opts.empty)el(host,"p",opts.empty);return}
+   if(st.signature!==opts.signature){st.pages=1;st.signature=opts.signature;if(id==="gallery"||id==="ojp"){st.q="";st.filters={}}}
+   const box=el(null,"details");box.className="jl34";box.open=opened(id);
+   box.ontoggle=()=>{if(box.isConnected&&box.open!==opened(id))st.open=box.open};
+   host.before(box);
+   const summary=el(box,"summary"),bar=el(box,"div");bar.className="jbar34";
+   const fields=[],filters=opts.filters||[];
+   let input;
+   if(opts.search){
+     const label=el(bar,"label",opts.searchLabel||"Stichwort");
+     input=el(label,"input");input.type="search";input.maxLength=90;input.placeholder=opts.placeholder||"Suchen …";input.value=st.q;
+     input.oninput=()=>{st.q=input.value;st.pages=1;paint()}
+   }
+   for(const [key,label,options,accept] of filters){
+     const select=el(el(bar,"label",label),"select");
+     for(const [v,t] of options)select.add(new Option(t,v));
+     const old=st.filters[key]||"";
+     if(old&&!options.some(x=>x[0]===old))select.add(new Option(old+" · derzeit ohne Treffer",old));
+     select.value=old;select.onchange=()=>{st.filters[key]=select.value;st.pages=1;paint()};
+     fields.push([select,accept])
+   }
+   if(input||fields.length)button(bar,"Zurücksetzen",()=>{
+     st.q="";st.filters={};st.pages=1;if(input)input.value="";for(const [select] of fields)select.value="";paint();(input||fields[0][0]).focus()
+   });else bar.hidden=true;
+   if(opts.notice)el(box,"p",opts.notice).className="jsub34";
+   const status=el(box,"div");status.className="jsub34";status.role="status";
+   box.append(host);
+   const foot=el(box,"div");foot.className="jfoot34";
+   const more=button(foot,"Mehr anzeigen",()=>{st.pages++;paint();if(more.hidden)less.focus({preventScroll:true})});
+   const less=button(foot,"Weniger anzeigen",()=>{st.pages=1;paint();summary.focus()});
+   button(foot,"Einklappen",()=>{box.open=false;st.open=false;summary.focus()});
+   function paint(){
+     const terms=input?norm(st.q).split(" ").filter(Boolean):[];
+     const matches=data.filter(x=>fields.every(([s,f])=>!s.value||f(x,s.value))&&(!terms.length||terms.every(t=>norm(opts.search(x)).includes(t))));
+     const list=opts.prepare?opts.prepare(matches):matches,step=size(id,opts.step);
+     st.pages=Math.min(st.pages,Math.max(1,Math.ceil(list.length/step)));
+     const end=Math.min(step*st.pages,list.length);
+     const active=terms.length||fields.some(([s])=>s.value);
+     summary.textContent=title+" · "+(active?matches.length+" von ":"")+data.length+(active?" · gefiltert":"")+(opts.badge?" · "+opts.badge:"");
+     status.textContent=list.length?end+" von "+list.length+(opts.unit?" "+opts.unit:" angezeigt"):"Keine Treffer für diese Auswahl.";
+     host.replaceChildren();
+     for(let i=0;i<end;i++)draw(list[i],host,i);
+     more.hidden=end>=list.length;less.hidden=st.pages===1;
+     more.textContent="Mehr anzeigen (+"+Math.min(step,list.length-end)+")"
+   }
+   mounted.set(host,{box,paint,id});host.classList.add("jlTarget34");paint()
+ }
+ function cluster(box,items,render,id){
+   const body=el(box,"div");let index=0;
+   const next=button(box,"Weitere anzeigen",load);
+   function load(){
+     const end=Math.min(items.length,index+size(id));
+     while(index<end)render(items[index++],body);
+     next.hidden=index===items.length;
+     next.textContent="Weitere anzeigen · "+(items.length-index)+" offen"
+   }
+   box.ontoggle=()=>{if(box.open&&!index)load()}
+ }
+ function existing(host,id){
+   const children=Array.from(host.children);
+   mount(host,id,children,(child,p)=>p.append(child),{search:x=>x.textContent})
+ }
+ function settings(value){
+   prefs=value&&typeof value==="object"?value:{};configure();
+   for(const d of document.querySelectorAll("[data-fold34]"))d.open=opened(d.dataset.fold34);
+   for(const host of document.querySelectorAll(".jlTarget34")){
+     const m=mounted.get(host);if(m){m.box.open=opened(m.id);m.paint()}
+   }
+   document.dispatchEvent(new Event("lists34"))
+ }
+ function fold(host,id){
+   const d=el(null,"details");d.className="jl34";d.open=opened(id);host.before(d);
+   el(d,"summary",names[id]);d.append(host);d.ontoggle=()=>{if(d.isConnected&&d.open!==opened(id))state(id).open=d.open};
+   d.dataset.fold34=id;
+ }
+ function canton(text){
+   const t=" "+norm(text)+" ",found=[];
+   for(const [key,terms,code] of matchers){
+     if(terms.some(x=>t.includes(" "+x+" "))||code.test(text))found.push(key)
+   }
+   return found
+ }
+ function cantonFilter(get){
+   return ["kanton","Kanton · Textzuordnung",[["","Alle Kantone"],["?","Ohne Zuordnung"],...Object.entries(cantons).map(([k,v])=>[k,v+" ("+k+")"])],
+     (x,k)=>{const ids=canton(get(x));return k==="?"?!ids.length:ids.includes(k)}]
+ }
+ return {mount,cluster,clear,existing,fold,settings,cantonFilter,size,state,opened,norm}
+})();
+
+</script>
+<script type="module">
 const weatherCities = {
   "aarau": "Aarau (AG)",
   "altdorf": "Altdorf (UR)",
@@ -1560,7 +1690,7 @@ function startMarkets(fs,db){
        if(!host.isConnected)return;
        box.hidden=true;
        note.textContent="TradingView konnte nicht geladen werden. Die Einzelkurse sind unten verlinkt.";
-       links.open=true;
+       const detail=links.querySelector("details");if(detail)detail.open=true;
      }
      script.onerror=failed;
      script.onload=()=>{
@@ -1571,10 +1701,11 @@ function startMarkets(fs,db){
      setTimeout(()=>{if(host.isConnected&&!box.querySelector("iframe"))failed()},12000);
      button(host,"Widget schliessen",()=>{consent=false;render()});
    }
-   const links=add(main,"details");add(links,"summary","Einzelkurse direkt bei TradingView öffnen");
-   links.open=!stock||consent;
+   const links=add(main,"div");
+
    const groupLinks=add(links,"div","","mkLinks");
    for(const [s,d] of chosen)link(groupLinks,"https://www.tradingview.com/symbols/"+s.replace(":","-")+"/",d);
+   JLists.existing(groupLinks,group);
    if(stock)calculator(true);
  }
  function render(){
@@ -1587,7 +1718,7 @@ function startMarkets(fs,db){
      calculator(false);
      const compute=redraw,g=add(main,"div","","mkGrid");
      redraw=()=>{
-       compute();g.replaceChildren();
+       compute();JLists.clear(g);
        if(!rates())return;
        for(const c of cfg.codes.filter(c=>c!==currency)){
          const card=add(g,"article","","mkCard");
@@ -1595,6 +1726,7 @@ function startMarkets(fs,db){
          const n=convert(1,c,currency);
          add(card,"strong",currency+" "+n.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:6}));
        }
+       JLists.existing(g,"fx");
      };
    }
    if(group==="crypto"||group==="metals"){
@@ -1608,7 +1740,7 @@ function startMarkets(fs,db){
      redraw=()=>{
        const feeds=data?.feeds||{},errors=data?.errors||[];
        const visible=names.filter(k=>fresh(feeds[k])&&feeds[k].rows.some(x=>positive(x.usd)));
-       info.replaceChildren();grid.replaceChildren();
+       info.replaceChildren();JLists.clear(grid);
        const p=add(info,"p","","muted");
        link(p,crypto?"https://www.coinlore.com/":"https://gold-api.com/",crypto?"CoinLore":"Gold API");
        if(visible.length)p.append(" · Abruf "+date(Math.min(...visible.map(k=>feeds[k].at)))+" · keine Echtzeitgarantie");
@@ -1616,7 +1748,7 @@ function startMarkets(fs,db){
        else if(visible.length<names.length||names.some(k=>errors.includes(k)))add(info,"p","Daten fehlen oder stammen aus einem früheren Abruf. Bitte den Kursstand beachten.","mkWarn");
        if(crypto)add(info,"p","Top "+cfg.count+" nach Marktkapitalisierung · Änderungen in USD.","muted");
        for(const k of visible)for(const x of feeds[k].rows.slice(0,cfg.count))if(positive(x.usd))quote(grid,x);
-       compute();
+       JLists.existing(grid,group);compute();
      };
    }
    redraw();updateStamp();
@@ -1801,11 +1933,12 @@ function startMarkets(fs,db){
           ["Sonnenuntergang",set?swissClock.format(set)+" Uhr":"–"]]){
           const cell=el(stats,"div");el(cell,"dt",label);el(cell,"dd",val);
         }
-        const head=el(section,"div","","wx-hhead");
+        const body=el(section,"div");JLists.fold(body,"hours");
+        const head=el(body,"div","","wx-hhead");
         el(head,"h3","Nächste 24 Stunden");
         const buttons=el(head,"div");
-        el(section,"p","Temperatur in °C · Niederschlagswahrscheinlichkeit in % für die Stunde bis zur angegebenen Zeit. Dunkle Spalten zeigen die Nacht.","wx-foot");
-        const scroll=el(section,"div","","wx-scroll");
+        el(body,"p","Temperatur in °C · Niederschlagswahrscheinlichkeit in % für die Stunde bis zur angegebenen Zeit. Dunkle Spalten zeigen die Nacht.","wx-foot");
+        const scroll=el(body,"div","","wx-scroll");
         scroll.tabIndex=0;scroll.setAttribute("role","region");scroll.setAttribute("aria-label","Stundenprognose, horizontal scrollbar");
         for(const n of [-1,1]){
           const b=el(buttons,"button",n<0?"←":"→");b.type="button";
@@ -1950,6 +2083,7 @@ function startMarkets(fs,db){
           el(li,"strong",Math.round(d.max)+"° / "+Math.round(d.min)+"°");
           el(li,"small",one(d.rain)+" mm");
         }
+        JLists.mount(list,"days",Array.from(list.children),(child,p)=>p.append(child),{step:3,signature:id});
         el(out,"p","Höchst- und Tiefstwerte in °C · Niederschlag pro Tag","wx-foot");
       }
       function changePlace(id){
@@ -2276,7 +2410,7 @@ function startMarkets(fs,db){
         let quakes=0;
         for(const x of cards){
           const fixed=pinned.has(x.url);
-          if(mixed && x.source==="USGS" && !fixed && ++quakes>1){if(quakes===2)extraQuakes.push(x);continue;}
+          if(mixed && x.source==="USGS" && !fixed && ++quakes>1){extraQuakes.push(x);continue;}
           const category=x.category==="Zürich"?"Schweiz":x.category;
           (!overview || fixed || !topics.has(category) ? first : rest).push(x);
           topics.add(category);
@@ -2363,7 +2497,7 @@ function startMarkets(fs,db){
         const info=add(box,"p","");info.role="status";
         const gt=add(box,"p","");gt.className="mHint";gt.hidden=true;
         const list=add(box,"div","");list.className="mList";
-        const more=add(box,"button","Mehr anzeigen");more.type="button";more.hidden=true;
+        
         const journey=add(box,"div","");journey.hidden=true;
         const old=projects411(box);
         const links=box.querySelector(".roadLinks");
@@ -2376,15 +2510,15 @@ function startMarkets(fs,db){
         link(foot,"https://opentransportdata.swiss/","Open Data-Plattform Mobilität Schweiz");
         add(foot,"span"," · ");link(foot,"https://www.astra.admin.ch/","ASTRA");
         const titles={astra:"Strassenverkehr",works:"Baustellen",unplanned:"ÖV-Störungen",planned:"Geplante Unterbrüche",ojp:"Fahrplan"};
-        let mode="",opt,limit=6,seq=0,tick,feeds=[],refreshing=false;
+        let mode="",opt,seq=0,tick,feeds=[],refreshing=false;
         const stamp=(n,timeOnly=false)=>n?new Date(n).toLocaleString("de-CH",{timeZone:"Europe/Zurich",...(!timeOnly?{dateStyle:"short"}:{}),timeStyle:"short"}):"–";
         const key="jdotk.region.411";
         function saved(){try{return localStorage.getItem(key)}catch{return null}}
         function storeRegion(v){try{localStorage.setItem(key,v);remember.textContent="Gespeichert"}catch{remember.textContent="Nur für diese Sitzung"}}
-        region.oninput=()=>{remember.textContent="Auswahl merken";limit=opt.size;draw()};
+        region.oninput=()=>{remember.textContent="Auswahl merken";draw()};
         remember.onclick=()=>storeRegion(region.value.trim());
-        reset.onclick=()=>{region.value="";storeRegion("");limit=opt.size;draw()};
-        more.onclick=()=>{limit+=opt.size;draw()};
+        reset.onclick=()=>{region.value="";storeRegion("");draw()};
+        
         async function get(mode,a="",b=""){
           const params=new URLSearchParams({verkehr:mode});if(a)params.set("a",a);if(b)params.set("b",b);
           const r=await fetch("/api/news?"+params,{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(25000)});
@@ -2392,7 +2526,7 @@ function startMarkets(fs,db){
         }
         function draw(){
           if(!opt||!mode||mode==="ojp"||!feeds.length)return;
-          list.replaceChildren();more.hidden=true;
+          JLists.clear(list);
           const q=words(region.value.trim()),seen=new Set(),rows=[],messages=[];
           for(const [source,d] of feeds){
             const label=source==="astra"?"ASTRA":"ÖV";
@@ -2411,12 +2545,28 @@ function startMarkets(fs,db){
           if(mode==="planned"||mode==="works")rows.sort((a,b)=>(Math.max(0,a.start-Date.now())-Math.max(0,b.start-Date.now()))||b.updated-a.updated);
           info.textContent=messages.join(" · ")+(rows.length?" · "+rows.length+" Treffer":"");
           if(!rows.length&&feeds[feeds.length-1]?.[1])add(list,"p",q?"Kein Treffer im Meldungstext. Versuche einen anderen Orts- oder Streckennamen.":"Keine passenden Einträge im verfügbaren Datenbestand.");
-          for(const x of rows.slice(0,limit)){
-            const row=add(list,"article",""),when=add(row,"small",x.start>Date.now()?"Ab "+stamp(x.start):x.start?"Seit "+stamp(x.start):titles[mode]);
+          function showRoad(x,dest){
+            const row=add(dest,"article",""),when=add(row,"small",x.start>Date.now()?"Ab "+stamp(x.start):x.start?"Seit "+stamp(x.start):titles[mode]);
             if(x.end)when.textContent+=" · bis "+stamp(x.end);
             add(row,"h4",x.title);if(x.detail)add(row,"p",x.detail);
           }
-          more.hidden=rows.length<=limit;
+          JLists.mount(list,mode,rows,(batch,host)=>{
+            if(batch.length===1)return showRoad(batch[0],host);
+            const details=add(host,"details","");details.className="cluster34";
+            add(details,"summary",batch[0].title+" · "+batch.length+" Meldungen");
+            JLists.cluster(details,batch,showRoad,mode);
+          },{step:opt.size,signature:q,prepare:matches=>{
+            const groups=new Map();
+            for(const x of matches){
+              const key=JSON.stringify([x.title,x.start,x.end]);
+              if(!groups.has(key))groups.set(key,[]);
+              groups.get(key).push(x)
+            }
+            return [...groups.values()]
+          },unit:"Gruppen",filters:[
+            ["phase","Zeitraum",[["","Alle Zeiträume"],["active","Laufend"],["future","Angekündigt"],["unknown","Beginn unbekannt"]],(x,k)=>!x.start?k==="unknown":x.start>Date.now()?k==="future":k==="active"],
+            JLists.cantonFilter(x=>x.title+" "+(x.detail||""))
+          ],notice:"Kantone werden anhand des Meldungstexts gefiltert. Ortsangaben können fehlen."});
         }
         const form=add(journey,"form","");form.className="roadForm";
         const stops=[];
@@ -2430,7 +2580,7 @@ function startMarkets(fs,db){
         const submit=add(form,"button","Jetzt suchen");submit.type="submit";
         const out=add(journey,"div","");out.className="mList";
         let request=0;
-        const invalidate=()=>{request++;submit.disabled=false;out.replaceChildren();info.textContent="Haltestellen eingeben und ab jetzt suchen."};
+        const invalidate=()=>{request++;submit.disabled=false;JLists.clear(out);info.textContent="Haltestellen eingeben und ab jetzt suchen."};
         for(const s of stops){s.input.oninput=()=>{s.select.replaceChildren();s.select.hidden=true;invalidate()};s.select.onchange=invalidate}
         swap.onclick=()=>{const [a,b]=stops;const x=stops.map(s=>s.select.selectedOptions[0]?.text||s.input.value);if(!x[1])return;
           a.input.value=x[1];b.input.value=x[0];a.input.oninput();b.input.oninput()};
@@ -2439,7 +2589,7 @@ function startMarkets(fs,db){
           return stamp(x.actual||x.plan,true)+(delta?" ("+(delta>0?"+":"")+delta+" Min.)":"")+(x.quay?" · Gleis/Kante "+x.quay:"");
         }
         form.onsubmit=async e=>{
-          e.preventDefault();const id=++request;submit.disabled=true;out.replaceChildren();info.textContent="Haltestellen werden gesucht …";
+          e.preventDefault();const id=++request;submit.disabled=true;JLists.clear(out);info.textContent="Haltestellen werden gesucht …";
           try{
             let choose=false;
             for(const s of stops){
@@ -2457,7 +2607,7 @@ function startMarkets(fs,db){
             const d=await get(b?"trip":"board",a,b);if(id!==request)return;
             info.textContent=(b?"Verbindungen":"Abfahrten")+" · OJP · "+stamp(d.checked)+" · Prognosen, soweit verfügbar";
             if(!d.items.length)add(out,"p","Keine passenden Fahrten erhalten. Bitte prüfe den SBB-Fahrplan.");
-            for(const x of d.items){
+            JLists.mount(out,"ojp",d.items,x=>{
               const row=add(out,"article","");
               if(x.cancelled)add(row,"strong","Ausfall oder Verbindung nicht verfügbar").className="mAlert";
               if(b){
@@ -2465,17 +2615,17 @@ function startMarkets(fs,db){
                 add(row,"h4",stamp(first.from.actual||first.from.plan)+" → "+stamp(last.to.actual||last.to.plan)+" · "+(x.legs.length===1?"Direkt":(x.legs.length-1)+"× umsteigen"));
                 for(const leg of x.legs)add(row,"p",leg.line+" · "+leg.from.name+" "+showTime(leg.from)+" → "+leg.to.name+" "+showTime(leg.to));
               }else{add(row,"small",stamp(x.actual||x.plan).split(",")[0]+" · "+showTime(x));add(row,"h4",x.line+" → "+(x.to||"Ziel nicht angegeben"))}
-            }
+            },{signature:[a,b].join("|"),search:x=>[x.line,x.to,...(x.legs||[]).flatMap(l=>[l.line,l.from.name,l.to.name])].join(" "),filters:[["status","Fahrt",[["","Alle Fahrten"],["cancel","Ausfall / nicht verfügbar"],["normal","Übrige Fahrten"]],(x,k)=>!!x.cancelled===(k==="cancel")]]});
           }catch{if(id===request)info.textContent="Fahrplan zurzeit nicht verfügbar. Bitte SBB verwenden."}
           finally{if(id===request)submit.disabled=false}
         };
         link(journey,"https://www.sbb.ch/de","Fahrplan bei der SBB öffnen");
         async function load(k){
-          const id=++seq;mode=k;limit=opt.size;feeds=[];list.replaceChildren();more.hidden=true;gt.hidden=true;
+          const id=++seq;mode=k;feeds=[];JLists.clear(list);gt.hidden=true;
           for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.key===k));
           journey.hidden=k!=="ojp";bar.hidden=!k||k==="ojp";old(k==="works");
           if(!k){info.textContent="Keine Angebote aktiviert.";return}
-          if(k!=="ojp"){request++;submit.disabled=false;out.replaceChildren()}
+          if(k!=="ojp"){request++;submit.disabled=false;JLists.clear(out)}
           if(k==="ojp"){
             if(!stops[0].input.value)stops[0].input.value=region.value||"Zürich HB";
             info.textContent=out.children.length?"Für aktuelle Zeiten erneut suchen.":"Haltestellen eingeben und ab jetzt suchen.";return;
@@ -2686,12 +2836,12 @@ function startMarkets(fs,db){
         const target=add(directory,"p","");
         const status=add(panel,"p","");status.role="status";
         const grid=add(panel,"div","");grid.className="roadGrid";
-        const more=add(panel,"button","Weitere Baustellen anzeigen");more.type="button";more.hidden=true;
+        
         const foot=add(panel,"div","");foot.className="roadFoot";
         const fmt=s=>s.split("-").reverse().join(".");
         const day=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zurich"}).format(Date.now());
         const data={},loading=new Set();
-        let limit=6;
+        
         function draw(){
           const today=day(),until=new Date(Date.parse(today+"T00:00:00Z")+30*86400000).toISOString().slice(0,10);
           const rows=[],issues=[],query=words(search.value||"");
@@ -2703,7 +2853,7 @@ function startMarkets(fs,db){
             if(external)add(target,"span","Für diesen Kanton findest du die Informationen direkt bei der zuständigen Stelle. ");
             link(target,selected[1],selected[0]+" · "+selected[2]);
           }
-          if(external){grid.replaceChildren();more.hidden=true;status.textContent="";return}
+          if(external){JLists.clear(grid);status.textContent="";return}
           for(const [region,[name,url,canton,credit,license]] of Object.entries(sources)){
             if(area.value!=="all"&&area.value!==canton)continue;
             const d=data[region],line=add(foot,"div","");
@@ -2720,9 +2870,8 @@ function startMarkets(fs,db){
             }
           }
           rows.sort((a,b)=>(period.value==="today"?b.start.localeCompare(a.start):a.start.localeCompare(b.start))||a.title.localeCompare(b.title,"de-CH"));
-          status.textContent=[rows.length?Math.min(limit,rows.length)+" von "+rows.length+" Projekten":issues.length?"":"Keine passenden Projekte für diese Auswahl.",...issues].filter(Boolean).join(" · ");
-          grid.replaceChildren();more.hidden=limit>=rows.length;
-          for(const x of rows.slice(0,limit)){
+          status.textContent=[rows.length?rows.length+" Projekte":issues.length?"":"Keine passenden Projekte für diese Auswahl.",...issues].filter(Boolean).join(" · ");
+          JLists.mount(grid,"projects",rows,x=>{
             const card=add(grid,"article","");
             add(card,"small",x.name);
             add(card,"h4",x.title).lang=x.region==="ge"?"fr":"de";
@@ -2733,7 +2882,7 @@ function startMarkets(fs,db){
             }
             add(card,"div",fmt(x.start)+(x.end.startsWith("2099")?" · Ende offen":" – "+fmt(x.end))).className="roadDate";
             if(x.region==="zh"&&/^https:\/\/www\.stadt-zuerich\.ch\/de\/planen-und-bauen\/projekte-und-ausschreibungen\/strassen-freiraum\/baustellen\/baustellen-info\.html\?id=\d+$/.test(x.url))link(card,x.url,"Zum Bauprojekt");
-          }
+          },{signature:[area.value,period.value,query].join("|")});
         }
         async function load(region){
           loading.add(region);
@@ -2746,9 +2895,9 @@ function startMarkets(fs,db){
             data[region]=d;
           }catch{delete data[region]}finally{loading.delete(region);if(!panel.hidden)draw()}
         }
-        function reset(){limit=6;draw()}
+        function reset(){draw()}
         area.addEventListener("change",reset);period.addEventListener("change",reset);search.addEventListener("input",reset);
-        more.addEventListener("click",()=>{limit+=6;draw()});
+        
         return visible=>{
           panel.hidden=!visible;if(!visible)return;
           for(const region of Object.keys(sources))if(!loading.has(region)&&(!data[region]||Date.now()-data[region].checked>=1800000))load(region);
@@ -2926,8 +3075,8 @@ function startMarkets(fs,db){
             if(topic!=="Schweiz") return x.category===topic;
             return place.value ? ids.includes(place.value) : x.category==="Schweiz" || ids.length>0;
           });
-          const cards=selectItems(matches,pinned,international?matches.length:c.limit,!topic);
-          const shown=international?cards.slice(0,c.limit):cards;
+          const cards=selectItems(matches,pinned,matches.length,!topic);
+          const shown=cards;
             const lastSuccess = Math.max(0, ...shown.map(x => data.status[x.source]));
             info.textContent = shown.length
               ? "Letzte Aktualisierung am " + date(lastSuccess) + " · Schweizer Zeit"
@@ -2951,8 +3100,7 @@ function startMarkets(fs,db){
               link(add(info,"span"," "),"https://news.google.com/search?q="+query+"&hl=de&gl=CH&ceid=CH:de",
                 "Extern bei Google News nach "+topic+" suchen");
             }
-            grid.replaceChildren();
-            for (const x of shown) {
+            JLists.mount(grid,topic||"all",shown,x=>{
               const card = add(grid, "article", "");
               add(card, "small", (pinned.has(x.url) ? "Angeheftet · " : "") + (x.category==="Zürich"?"Schweiz":x.category)).className = badges[x.category] || "";
               add(card, "h4", displayTitle(x));
@@ -2972,7 +3120,12 @@ function startMarkets(fs,db){
                   link(row,item.url,(pinned.has(item.url)?"Angeheftet · ":"")+"Meldung "+(i+1)+" · "+published(item));
                 });
               }
-            }
+            },{step:c.limit,signature:[place.value,queryWorld.value,kind.value,magnitude.value,sinceWorld.value].join("|"),
+            notice:international?"":"Der Kantonsfilter berücksichtigt nur erkennbare Ortsangaben.",search:international?null:x=>[displayTitle(x),x.title,x.category,x.publisher,labels[x.source]].join(" "),
+            filters:[
+              ["source","Quelle",[["","Alle Quellen"],...[...new Set(shown.map(x=>x.source))].map(k=>[k,labels[k]||k])],(x,k)=>x.source===k],
+              ...international?[]:[JLists.cantonFilter(x=>x.title+" "+(x.cityIds||[]).toString()),["age","Veröffentlicht",[["","Alle Zeiträume"],["24","Letzte 24 Stunden"],["72","Letzte 3 Tage"],["168","Letzte 7 Tage"]],(x,v)=>x.time>=Date.now()-Number(v)*hour]]
+            ]});
         }
         render();
 
@@ -2993,7 +3146,7 @@ function startMarkets(fs,db){
           } catch {
             if (current === controller && !root.hidden) {
               feedData = null;
-              grid.replaceChildren();
+              JLists.clear(grid);
               info.hidden=false;
               info.textContent = "Externe Meldungen sind momentan nicht verfügbar.";
             }
@@ -3072,7 +3225,7 @@ function startMarkets(fs,db){
 
     let images = [];
     let selectedCategory = "";
-    let imageLimit = 24;
+    
     let loaded = false;
     let loadError = false;
 
@@ -3087,14 +3240,7 @@ function startMarkets(fs,db){
           image.category === selectedCategory
       );
 
-      $("gallery").replaceChildren();
-
-      for (
-        const image of matching.slice(
-          0,
-          imageLimit
-        )
-      ) {
+      JLists.mount($("gallery"),"gallery",matching,image=>{
         const figure = node("figure");
         figure.className = "photo";
 
@@ -3152,11 +3298,7 @@ function startMarkets(fs,db){
         }
 
         $("gallery").append(figure);
-      }
-
-      $("more").hidden =
-        imageLimit >= matching.length;
-
+      },{signature:selectedCategory,title:displayName(selectedCategory)||"Galerie",step:12,search:x=>[x.title,x.description,x.path].join(" ")});
       $("galleryStatus").textContent =
         loadError
           ? "Bilder können momentan nicht geladen werden."
@@ -3165,7 +3307,7 @@ function startMarkets(fs,db){
             : !loaded
               ? "Bilder werden geladen ..."
               : matching.length
-                ? `${Math.min(imageLimit, matching.length)} von ${matching.length} Fotos angezeigt.`
+                ? `${matching.length} Fotos in dieser Kategorie.`
                 : "In dieser Kategorie sind noch keine zugeordneten Fotos vorhanden.";
 
       updateCategoryButtons();
@@ -3196,21 +3338,13 @@ function startMarkets(fs,db){
             selectedCategory === category
               ? ""
               : category;
-          imageLimit = 24;
+
           renderGallery();
         });
 
         $("filters").append(button);
       }
     }
-
-    $("more").addEventListener(
-      "click",
-      () => {
-        imageLimit += 24;
-        renderGallery();
-      }
-    );
 
     // FOTO ÖFFNEN UND SCHLIESSEN, AUCH AUF DEM NATEL
 
@@ -3290,9 +3424,8 @@ function startMarkets(fs,db){
             (b.createdAt?.seconds || 0) -
             (a.createdAt?.seconds || 0)
         )
-        .slice(0, 12);
-
-      for (const item of items) {
+        ;
+      JLists.mount($("newsList"),"own",items,item=>{
         const article = node("article");
 
         article.append(
@@ -3322,7 +3455,7 @@ function startMarkets(fs,db){
         );
 
         $("newsList").append(article);
-      }
+      },{search:x=>[x.title,x.body].join(" "),filters:[["age","Zeitraum",[["","Alle Beiträge"],["7","Letzte 7 Tage"],["30","Letzte 30 Tage"],["365","Letztes Jahr"]],(x,k)=>x.createdAt?.seconds*1000>=Date.now()-Number(k)*86400000]]});
     }
 
     // FIREBASE VERBINDEN
@@ -3397,6 +3530,7 @@ function startMarkets(fs,db){
 
           $("siteName").textContent = title;
           $("footerName").textContent = title;
+          JLists.settings(data.lists34);
           showVisits30(data.counter30);
           document.title = title;
 
@@ -3423,7 +3557,7 @@ function startMarkets(fs,db){
           renderNews(snapshot.docs),
 
         error => {
-          console.error("News:", error);
+          console.error("News:", error);JLists.clear($("newsList"));
 
           $("newsList").replaceChildren(
             node(
@@ -3596,7 +3730,7 @@ function startMarkets(fs,db){
     },Math.max(100,next-now+100));
     for(const b of boxes){
       if(b.closest("[hidden]"))continue;
-      const expanded=b.querySelector("details")?.open;
+
       b.replaceChildren();
       b.classList.toggle("hasWarnings",rows.length>0);
       const top=add(b,"div","");top.className="warnHead";
@@ -3607,15 +3741,47 @@ function startMarkets(fs,db){
         rows.length?"Schweizweite Übersicht für alle Orte. Massgebend ist die offizielle Warnkarte.":
         "Keine Einträge im Schweizer Feed. Das ist keine Entwarnung.").role="status";
       if(rows.length){
-        const list=add(b,"details","");list.open=expanded??true;
-        add(list,"summary",rows.length===1?"1 Eintrag":rows.length+" Einträge");
-        for(const row of rows){
-          const entry=add(list,"div","");entry.className="warnEntry";
-          if(["Minor","Moderate","Severe","Extreme"].includes(row.severity))entry.setAttribute("data-level",row.severity);
-          add(entry,"strong",row.area);
+        const rank={Extreme:4,Severe:3,Moderate:2,Minor:1};
+        const level=x=>severityDE.get(warnKey(x.severity))||x.severity;
+        const event=x=>hazards.get(warnKey(x.event))||x.event;
+        const running=x=>x.onset<=now;
+        const sorted=rows.slice().sort((a,b)=>(rank[b.severity]||0)-(rank[a.severity]||0)||Number(running(b))-Number(running(a))||a.onset-b.onset||a.area.localeCompare(b.area,"de-CH"));
+        const n=sorted.filter(running).length;
+        add(b,"p",n+" aktiv · "+(sorted.length-n)+" angekündigt · Höchster Schweregrad im Feed: "+level(sorted[0]));
+        const list=add(b,"div","");
+        const choices=(label,f)=>[["",label],...[...new Set(sorted.map(f))].sort((a,b)=>a.localeCompare(b,"de-CH")).map(s=>[s,s])];
+        function drawEntry(row,root){
+          const entry=add(root,"div","");entry.className="warnEntry";
+          if(Object.hasOwn(rank,row.severity))entry.setAttribute("data-level",row.severity);
+          add(entry,"strong",row.area+" · "+(running(row)?"Aktiv":"Angekündigt"));
           warningDE(entry,row);
           add(entry,"small","Von "+date(row.onset)+" bis "+date(row.expires)+" · Schweizer Zeit");
         }
+        JLists.mount(list,"warnings",sorted,(group,p)=>{
+          if(group.length===1)return drawEntry(group[0],p);
+          const first=group[0],box=add(p,"details","");box.className="cluster34";
+          add(box,"summary",event(first)+" · "+level(first)+" · "+(running(first)?"Aktiv":"Angekündigt")+" · "+group.length+" Meldungen · "+date(first.onset)+" – "+date(first.expires));
+          JLists.cluster(box,group,drawEntry,"warnings")
+        },{
+          search:x=>[x.area,x.title,event(x),level(x)].join(" "),searchLabel:"Gebiet oder Gefahr",
+          filters:[
+            ["phase","Gültigkeit",[["","Alle Zeiträume"],["active","Aktiv"],["future","Angekündigt"]],(x,k)=>running(x)===(k==="active")],
+            ["severity","Schweregrad",choices("Alle Stufen",level),(x,v)=>level(x)===v],
+            ["hazard","Gefahr",choices("Alle Gefahren",event),(x,v)=>event(x)===v],
+            JLists.cantonFilter(x=>x.area),
+            ["area","Warngebiet",choices("Alle Gebiete",x=>x.area),(x,v)=>x.area===v]
+          ],
+          notice:"Der Kantonsfilter nutzt Gebietsnamen, Kürzel und hinterlegte Ortsnamen. Die Zuordnung ist unvollständig. Prüfe auch «Ohne Zuordnung» und die offizielle Warnkarte.",
+          unit:"Gruppen",prepare:items=>{
+            const groups=new Map();
+            for(const x of items){
+              const k=JSON.stringify([x.event,x.severity,x.onset,x.expires,x.title.split(/\s+[-–—]\s+/)[0]]);
+              if(!groups.has(k))groups.set(k,[]);
+              groups.get(k).push(x)
+            }
+            return [...groups.values()]
+          }
+        })
       }
       const foot=add(b,"small",fresh?"Abruf "+date(data.checked)+" · Feedstand "+date(data.updated)+" · Schweizer Zeit · ":"");
       foot.append("Quelle: MeteoSchweiz via ");
