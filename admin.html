@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="3.4">
+<html lang="de-CH" data-version="3.4.1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration 3.4 – jdotk.ch</title>
+<title>Administration 3.4.1 – jdotk.ch</title>
 
 <style>
 :root {
@@ -912,7 +912,7 @@ button:disabled {
 
 <header>
   <div class="top">
-    <h1>Administration 3.4</h1>
+    <h1>Administration 3.4.1</h1>
     <a href="/">Zur Startseite</a>
   </div>
 </header>
@@ -1002,7 +1002,7 @@ button:disabled {
         <!-- TEXTE -->
 
         <p id="dirty30" hidden role="status"></p><section id="tab-uebersicht">
-  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
+  <div class="top30"><div><small>JDOTK.CH · ADMIN 3.4.1</small><h2>Übersicht</h2></div><button type="button" id="check30">Aktualisieren</button></div>
   <p id="clock30" role="status" class="muted"></p>
   <div class="tiles30">
     <button data-go="statistik"><span id="dayTitle31">Besuche · 24 Std.</span><b id="day30">–</b><small id="dayHint31">Cloudflare Analytics</small></button>
@@ -1808,7 +1808,7 @@ button:disabled {
               Cloudflare Web Analytics öffnen
             </a>
 
-            · Administration Version 3.4 · Statistik-Worker 2.3
+            · Administration Version 3.4.1 · Statistik-Worker 2.3
 
           </p>
 
@@ -3963,8 +3963,23 @@ async function dashboard30(){
   }
   const sources=$("sources30");sources.replaceChildren();
   const slot=()=>{const d=node("div");sources.append(d);return d};
+  const guard=slot();
+  task(()=>json30("/api/news?kv=status"),d=>{
+    const title="KV-Schreibzugriffe · jdotk-news";
+    if(!Number.isInteger(d?.attempts)||!d.budget){
+      const hints={D1_FEHLT:"D1-Bindung JDOTK_VISITS prüfen.",WARTE_AUF_CRON:"Ersten Zeitlauf abwarten.",D1_FEHLER:"D1 und Worker-Protokoll prüfen."};
+      row30(guard,title,"Prüfen",hints[d?.state]||"News-Worker 1.8.0 und Statusabfrage prüfen.","bad30");
+      return;
+    }
+    const pct=Math.floor(100*d.attempts/d.budget),paused=d.state!=="OK";
+    const label=d.state==="KV_429"?"KV 429 · Pause":paused?"Tagesbudget erreicht":pct>=80?"Ab 80 %":pct>=50?"Ab 50 %":"Im Budget";
+    const detail=[num30(d.attempts)+" von "+num30(d.budget)+" reserviert ("+pct+" %)","Fehler "+num30(d.errors),"Neustart "+time30(d.reset),
+      "Seit Aktivierung, jeweils ab 00:00 UTC. Das Cloudflare-Kontolimit von 1’000 pro Tag umfasst auch andere Worker. Kontostand im Cloudflare-Dashboard prüfen."];
+    if(paused)detail.push("News und Verkehr pausieren bis zum Neustart. Gespeicherte Daten können ablaufen.");
+    row30(guard,title,label,detail.join(" · "),paused||pct>=80||d.errors?"bad30":pct>=50?"":"ok30");
+  });
   const news=slot(),weather=slot(),markets=slot(),analytics=slot();
-  const versions=["Admin 3.4"];
+  const versions=["Admin 3.4.1"];
   const archiveSlot=slot(),todaySlot=slot(),monthSlot=slot();
   task(async()=>json30(statsEndpoint+"/archive",{Authorization:"Bearer "+await user.getIdToken()}),d=>{
     if(!d?.log){row30(archiveSlot,"Archiv","Prüfen","Statistik-Worker 2.3 und D1-Bindung JDOTK_VISITS prüfen.","bad30");return}
@@ -4112,7 +4127,7 @@ $("counterForm30").onsubmit=async e=>{
     if(seq!==counterSeq30||!isAdmin)return;
     changed30("zaehler",false);await loadCounter30();
     if(seq+1===counterSeq30&&!msg.textContent)msg.textContent="Zähler gespeichert.";
-  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.7.8 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
+  }catch{if(seq===counterSeq30){msg.textContent="Speichern fehlgeschlagen. "+(c.mode==="auto"?"News-Worker 1.8.0 und D1-Bindung JDOTK_VISITS sowie ":"")+"Firestore prüfen.";fields.disabled=false}}
 };
 
 
