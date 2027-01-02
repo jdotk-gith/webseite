@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH" data-version="4.14.0">
+<html lang="de-CH" data-version="4.14.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3028,6 +3028,10 @@ function startMarkets(fs,db){
           link(local,search,"Google News · "+name);
         }
         const note=add(root,"p","Themen und Kurzangaben werden automatisch zugeordnet. Die vollständigen Meldungen findest du bei den Quellen.");note.className="muted";
+        const delayNote=add(root,"p","Externe Meldungen und Verkehrsdaten können sich verzögern. Bitte beachte den jeweiligen Datenstand.");
+        delayNote.className="muted";
+        delayNote.role="status";
+        delayNote.hidden=true;
         const info = add(root, "p", "Meldungen werden geladen …");
         info.role = "status";
         info.className = "muted";
@@ -3141,10 +3145,12 @@ function startMarkets(fs,db){
             const data = await res.json();
             if (current !== controller || root.hidden) return;
             if (!Array.isArray(data.items) || !Number.isFinite(data.checked)) throw Error();
+            delayNote.hidden=res.headers?.get?.("X-Jdotk-Updates")!=="delayed";
             feedData = data;
             render();
           } catch {
             if (current === controller && !root.hidden) {
+              delayNote.hidden=true;
               feedData = null;
               JLists.clear(grid);
               info.hidden=false;
